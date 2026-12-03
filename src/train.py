@@ -1,0 +1,334 @@
+"""Fine-tune SegFormer, chọn best.pt trên minival và tự resume từ last.pt."""
+
+import argparse
+import csv
+import json
+from hashlib import file_digest, sha256
+from importlib import metadata
+import math
+import random
+from time import monotonic
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader, Sampler, Subset
+
+from .constants import IGNORE
+from .datasets import BDDSegDataset, validate_splits
+from .evaluate import loader_for, measure, save_metrics
+from .metrics import summarize
+from .models import build_model, loss_sum
+from .transforms import SegTransform
+from .utils import atomic_write, checkpoint_dir, data_config, load_yaml, run_dir, write_yaml
+
+LOG_FIELDS = ("iter", "loss", "lr", "sec_per_iter", "minival_miou")
+
+
+class EpochSamples(Sampler):
+    """Xáo trộn theo epoch và bắt đầu đúng batch mà last.pt đã lưu."""
+
+    def __init__(self, size, count, seed, epoch, offset):
+        self.size, self.count = size, count
+        self.seed, self.epoch, self.offset = seed, epoch, offset
+
+    def __iter__(self):
+        generator = torch.Generator().manual_seed(self.seed + self.epoch)
+        indices = torch.randperm(self.size, generator=generator).tolist()
+        for index in indices[self.offset:self.count]:
+            yield index, (self.seed + self.epoch) * self.size + index
+
+    def __len__(self):
+        return self.count - self.offset
+
+
+def training_batches(dataset, hw, seed, consumed, device):
+    size, batch = len(dataset), hw["batch_size"]
+    batches_per_epoch = size // batch
+    if not batches_per_epoch:
+        raise ValueError(f"Có {size} ảnh train nhưng batch = {batch}. Hãy bổ sung mask hoặc giảm batch.")
+    epoch, offset = divmod(consumed, batches_per_epoch)
+    while True:
+        sampler = EpochSamples(size, batches_per_epoch * batch, seed, epoch, offset * batch)
+        loader = DataLoader(
+            dataset, sampler=sampler, batch_size=batch, num_workers=hw["num_workers"],
+            pin_memory=device.type == "cuda",
+            generator=torch.Generator().manual_seed(seed + epoch),
+        )
+        yield from loader
+        epoch, offset = epoch + 1, 0
+
+
+def set_lr(optimizer, iteration, warmup, total):
+    if iteration < warmup:
+        factor = (iteration + 1) / warmup
+    elif total is None:
+        factor = 1.0
+    else:
+        factor = max(0.0, (total - iteration) / max(1, total - warmup))
+    for group in optimizer.param_groups:
+        group["lr"] = group["base_lr"] * factor
+
+
+def make_optimizer(model, config):
+    if config["loss"] != "ce":
+        raise ValueError(f"Loss chưa được hỗ trợ: {config['loss']}")
+    lr = config["lr"]
+    groups = [
+        {"params": model.segformer.parameters(), "base_lr": lr},
+        {"params": model.decode_head.parameters(), "base_lr": lr * config["head_lr_mult"]},
+    ]
+    return torch.optim.AdamW(groups, lr=lr, weight_decay=config["weight_decay"])
+
+
+def step(model, optimizer, scaler, batches, precision, device):
+    # Chia cho tổng pixel có nhãn của tất cả micro-batch để ignore không đổi trọng số giữa batch.
+    counts = [int((masks != IGNORE).sum()) for _, masks, _ in batches]
+    pixels = sum(counts)
+    optimizer.zero_grad(set_to_none=True)
+    if pixels == 0:
+        return 0.0
+    total_loss = torch.zeros((), device=device)
+    for (images, masks, _), count in zip(batches, counts):
+        if count == 0:
+            continue
+        images, masks = images.to(device, non_blocking=True), masks.to(device, non_blocking=True)
+        loss = loss_sum(model, images, masks, precision) / pixels
+        scaler.scale(loss).backward()
+        total_loss += loss.detach()
+    scaler.step(optimizer)
+    scaler.update()
+    return float(total_loss)
+
+
+def dataset_signature(dataset):
+    """Từ chối resume nếu nguồn ảnh hoặc tập mask đã đổi giữa các phiên."""
+    digest = sha256()
+    for stem, image, mask in dataset.samples:
+        # Mỗi phiên giải nén lại ảnh, nên mtime của JPG có thể khác.
+        digest.update(f"{stem}\t{image.stat().st_size}\t".encode())
+        # Đọc mask theo luồng để phát hiện cả thay đổi giữ nguyên tên và kích thước.
+        with mask.open("rb") as stream:
+            digest.update(file_digest(stream, "sha256").digest())
+    return digest.hexdigest()
+
+
+def write_log(path, iteration):
+    rows = []
+    if path.exists():
+        with path.open(newline="", encoding="utf-8") as stream:
+            rows = [row for row in csv.DictReader(stream) if int(row["iter"]) <= iteration]
+
+    def writer(temp):
+        with temp.open("w", newline="", encoding="utf-8") as stream:
+            output = csv.DictWriter(stream, fieldnames=LOG_FIELDS)
+            output.writeheader()
+            output.writerows(rows)
+
+    atomic_write(path, writer)
+
+
+def run_config(args):
+    return {
+        "run_name": args.run_name, "model": load_yaml(args.model), "hw": load_yaml(args.hw),
+        "data": data_config(args.data), "pretrained_only": False, "seed": 42,
+        "total_iters": args.max_iters, "timing_seconds": 0.0,
+    }
+
+
+def new_scaler(device, precision):
+    return torch.amp.GradScaler("cuda", enabled=device.type == "cuda" and precision == "fp16")
+
+
+def smoke(args, device):
+    cfg = run_config(args)
+    data, hw, mcfg = cfg["data"], cfg["hw"], cfg["model"]
+    augmented = BDDSegDataset(data, "train", SegTransform(data, hw, train=True))
+    if len(augmented) < 8:
+        raise ValueError("Smoke test cần ít nhất 8 ảnh có mask.")
+    model = build_model(mcfg).to(device)
+    optimizer, scaler = make_optimizer(model, mcfg), new_scaler(device, hw["precision"])
+    batch_stream = training_batches(augmented, hw, cfg["seed"], 0, device)
+    loss = step(model, optimizer, scaler, [next(batch_stream) for _ in range(hw["accum"])],
+                hw["precision"], device)
+    batch_stream.close()
+    if not math.isfinite(loss):
+        raise ValueError("Loss không hữu hạn ở bước train đầu.")
+
+    # Tắt augmentation để kiểm tra model học được trên đúng 8 ảnh, không dùng test.
+    plain = BDDSegDataset(data, "train", SegTransform(data, hw))
+    eight = Subset(plain, list(range(8)))
+    loader = DataLoader(eight, batch_size=min(hw["eval_batch_size"], 8))
+    before = summarize(measure(model, loader, hw["precision"], device))["miou"]
+    model.train()
+    set_lr(optimizer, mcfg["warmup_iters"], mcfg["warmup_iters"], None)
+    iterator = iter(loader)
+    for _ in range(args.smoke_iters):
+        batch = next(iterator, None)
+        if batch is None:
+            iterator = iter(loader)
+            batch = next(iterator)
+        step(model, optimizer, scaler, [batch], hw["precision"], device)
+    after = summarize(measure(model, loader, hw["precision"], device))["miou"]
+    print(f"Smoke test: loss {loss:.4f} | mIoU 8 ảnh {before:.2%} → {after:.2%}")
+    if after <= 0.6:
+        raise ValueError("Smoke test cần mIoU > 60% trên 8 ảnh train sau overfit.")
+
+
+def train(args, device):
+    cfg = run_config(args)
+    out = run_dir(args.run_name)
+    checkpoints = checkpoint_dir(args.run_name)
+    last_path, best_path = checkpoints / "last.pt", checkpoints / "best.pt"
+    progress = torch.load(last_path, map_location="cpu", weights_only=True) if last_path.exists() else None
+    if progress:
+        for key in ("run_name", "model", "data", "hw", "seed"):
+            if cfg[key] != progress["config"][key]:
+                raise ValueError(f"Config resume đổi mục {key}. Dùng cùng config hoặc đổi run-name.")
+        if args.max_iters is not None and args.max_iters != progress["config"]["total_iters"]:
+            raise ValueError("Không đổi --max-iters khi resume. Hãy tạo run mới.")
+        cfg = progress["config"]
+    elif best_path.exists() or (out / "metrics_test.json").exists():
+        raise ValueError("Run đã có kết quả nhưng thiếu last.pt. Kiểm tra thư mục checkpoint hoặc đổi run-name.")
+
+    data, hw, mcfg = cfg["data"], cfg["hw"], cfg["model"]
+    validate_splits(data["splits_dir"])
+    dataset = BDDSegDataset(data, "train", SegTransform(data, hw, train=True))
+    signature = dataset_signature(dataset)
+    if progress and signature != progress["train_sha256"]:
+        raise ValueError("Ảnh hoặc mask train đã đổi. Hãy dùng dữ liệu cũ hoặc tạo run mới.")
+
+    random.seed(cfg["seed"])
+    np.random.seed(cfg["seed"])
+    torch.manual_seed(cfg["seed"])
+    model = build_model(mcfg, progress).to(device)
+    optimizer, scaler = make_optimizer(model, mcfg), new_scaler(device, hw["precision"])
+    iteration, best, train_seconds = 0, -1.0, 0.0
+    pending_minival = None
+    if progress:
+        optimizer.load_state_dict(progress["optimizer"])
+        scaler.load_state_dict(progress["scaler"])
+        iteration, best, train_seconds = progress["iter"], progress["best_miou"], progress["train_seconds"]
+        torch.set_rng_state(progress["cpu_rng"])
+        if device.type == "cuda" and progress["cuda_rng"] is not None:
+            torch.cuda.set_rng_state(progress["cuda_rng"], device)
+        # Nếu phiên ngắt ngay sau khi ghi last.pt, hoàn tất giao dịch best.pt đang chờ.
+        if progress["new_best"]:
+            if not best_path.exists() or best_path.stat().st_mtime <= last_path.stat().st_mtime:
+                persist_best(best_path, progress)
+            report = out / "metrics_minival.json"
+            if not report.exists() or json.loads(report.read_text(encoding="utf-8"))["iter"] != iteration:
+                pending_minival = progress["best_matrix"].numpy()
+        print(f"Resume từ iter {iteration}, best minival {best:.2%}")
+        del progress
+
+    cfg["train_source"] = data["train_source"]
+    cfg["train_images"] = len(dataset)
+    cfg["train_sha256"] = signature
+    out.mkdir(parents=True, exist_ok=True)
+    write_yaml(out / "config.yaml", cfg)
+    log_path = out / "train_log.csv"
+    write_log(log_path, iteration)
+    packages = ("torch", "transformers", "numpy", "Pillow")
+    (out / "env.txt").write_text(
+        "\n".join(f"{name}=={metadata.version(name)}" for name in packages)
+        + f"\ndevice: {torch.cuda.get_device_name(device) if device.type == 'cuda' else 'cpu'}\n",
+        encoding="utf-8",
+    )
+
+    total, warmup = cfg["total_iters"], mcfg["warmup_iters"]
+    batches = training_batches(dataset, hw, cfg["seed"], iteration * hw["accum"], device)
+    validation = loader_for(cfg, "minival", device)
+    if pending_minival is not None:
+        save_metrics(cfg, "minival", pending_minival, len(validation.dataset), iteration)
+    last_saved, window_time, window_loss, window_count = monotonic(), 0.0, 0.0, 0
+    architecture = model.config.to_dict()
+    while total is None or iteration < total:
+        model.train()
+        warmup_steps = min(warmup, max(1, total // 2)) if total is not None else warmup
+        set_lr(optimizer, iteration, warmup_steps, total)
+        start = monotonic()
+        loss = step(model, optimizer, scaler, [next(batches) for _ in range(hw["accum"])],
+                    hw["precision"], device)
+        if not math.isfinite(loss):
+            raise ValueError(f"Loss không hữu hạn ở iter {iteration + 1}. Kiểm tra mask hoặc precision.")
+        iteration += 1
+        elapsed = monotonic() - start
+        train_seconds += elapsed
+        window_time += elapsed
+        window_loss += loss
+        window_count += 1
+
+        if total is None:
+            if iteration > 10:
+                cfg["timing_seconds"] += elapsed
+            if iteration == 50:
+                sec_per_iter = cfg["timing_seconds"] / 40
+                budget = hw["time_budget_hours"] * 3600 * 0.85
+                estimate = int(budget / sec_per_iter) // 500 * 500
+                total = cfg["total_iters"] = min(hw["max_iters"], max(50, estimate))
+                write_yaml(out / "config.yaml", cfg)
+                print(f"Ngân sách: {sec_per_iter:.3f}s/iter, chốt {total} iter.", flush=True)
+                if total < 8000:
+                    print("Ngân sách dưới mức 8.000 iter trong pipeline nhóm.", flush=True)
+
+        miou, improved = None, False
+        if total is not None and (iteration % hw["eval_interval"] == 0 or iteration == total):
+            matrix = measure(model, validation, hw["precision"], device)
+            miou = summarize(matrix)["miou"]
+            if miou > best:
+                best, improved = miou, True
+
+        if iteration % 50 == 0 or miou is not None:
+            row = (iteration, window_loss / window_count, optimizer.param_groups[0]["lr"],
+                   window_time / window_count, miou)
+            with log_path.open("a", newline="", encoding="utf-8") as stream:
+                csv.writer(stream).writerow(row)
+            print(f"Iter {iteration}/{total or '?'} | loss {row[1]:.4f} | "
+                  f"{row[3]:.3f}s/iter | minival {f'{miou:.2%}' if miou is not None else '—'}", flush=True)
+            window_time, window_loss, window_count = 0.0, 0.0, 0
+
+        if improved or iteration % 1000 == 0 or iteration == total or monotonic() - last_saved >= 900:
+            payload = {
+                "model": model.state_dict(), "architecture": architecture, "config": cfg,
+                "optimizer": optimizer.state_dict(), "scaler": scaler.state_dict(),
+                "iter": iteration, "best_miou": best, "new_best": improved,
+                "train_seconds": train_seconds, "train_sha256": signature,
+                "best_matrix": torch.from_numpy(matrix) if improved else None,
+                "cpu_rng": torch.get_rng_state(),
+                "cuda_rng": torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
+            }
+            atomic_write(last_path, lambda temp: torch.save(payload, temp))
+            if improved:
+                persist_best(best_path, payload)
+                save_metrics(cfg, "minival", matrix, len(validation.dataset), iteration)
+            last_saved = monotonic()
+    batches.close()
+    print(f"Hoàn tất {iteration} iter | best minival {best:.2%} | {best_path}")
+
+
+def persist_best(path, payload):
+    fields = ("model", "architecture", "config", "iter", "best_miou")
+    atomic_write(path, lambda temp: torch.save({key: payload[key] for key in fields}, temp))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", default="configs/models/segformer_b0.yaml")
+    parser.add_argument("--hw", default="configs/hw/colab_free.yaml")
+    parser.add_argument("--data", default="configs/data.yaml")
+    parser.add_argument("--run-name", default="segformer_b0__colab_free__vanh")
+    parser.add_argument("--device", default="cuda", choices=("cpu", "cuda"))
+    parser.add_argument("--max-iters", type=int, help="Số optimizer step cố định cho run thử")
+    parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--smoke-iters", type=int, default=300)
+    args = parser.parse_args()
+    if (args.max_iters is not None and args.max_iters < 1) or args.smoke_iters < 1:
+        parser.error("Số iter phải dương.")
+    if args.device == "cuda" and not torch.cuda.is_available():
+        parser.error("Chưa thấy CUDA. Trên Colab hãy chọn runtime GPU.")
+    torch.manual_seed(42)
+    (smoke if args.smoke else train)(args, torch.device(args.device))
+
+
+if __name__ == "__main__":
+    main()

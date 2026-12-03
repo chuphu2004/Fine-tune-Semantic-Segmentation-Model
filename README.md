@@ -15,6 +15,48 @@ Fine-tune một model semantic segmentation bằng mask do học viên tự gán
 
 ---
 
+## Chạy SegFormer-B0 trên nhánh `vanh`
+
+Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-tune-Semantic-Segmentation-Model/blob/vanh/notebooks/colab_train.ipynb), chọn GPU rồi sửa ô cấu hình Drive. Nhánh này dùng SegFormer-B0 Cityscapes cho cả baseline và pilot. Các run lưu riêng dưới `MyDrive/M33/vanh/`, với checkpoint và kết quả ở hai thư mục khác nhau.
+
+1. Đưa ZIP BDD100K semantic segmentation lên Drive. Notebook chờ cấu trúc `bdd100k_seg/bdd100k/seg/{images,labels}/{train,val}` sau giải nén. Nếu dùng một bản lưu trữ khác, sửa đường dẫn trong notebook và cấu hình dữ liệu, rồi kiểm tra ID ảnh bằng `scripts.check_data`.
+2. Đưa mask học viên vào `MyDrive/M33/student_masks/train/`. Mỗi mask có tên `<image_id>_train_id.png`. Chỉ gán nhãn ảnh trong `splits/train.txt`. Pipeline lấy các ảnh có mask học viên để train và dùng nhãn gốc BDD100K cho minival/test.
+3. Chạy lần lượt các ô chuẩn bị, baseline minival, smoke test và train. Giữ cùng tên run, đường dẫn và mask khi resume. Pilot lưu `last.pt` để tiếp tục train và `best.pt` theo mIoU minival.
+4. Bật `FINAL_TEST` khi đã chốt run. Notebook đo baseline và pilot trên test, tạo benchmark và gói ZIP chứa kết quả. Khi giải nén ZIP vào repo, dữ liệu nằm dưới `results/`. Checkpoint vẫn ở Drive.
+
+### Các thành phần
+
+| Thư mục | Nội dung |
+|---|---|
+| `configs/` | Layout dữ liệu Kaggle, SegFormer-B0 Cityscapes và profile Colab GPU FP16. |
+| `splits/` | 6.500 ID train, 500 minival, 1.000 test và 24 ảnh visualization. Danh sách lấy nguyên từ split chung của nhóm tại commit `ad94b91`. |
+| `scripts/` | Chuẩn bị ZIP, kiểm tra dữ liệu, thống kê lớp và tổng hợp benchmark. |
+| `src/` | Dataset, augmentation, train, resume, metric, đánh giá, biểu đồ và sinh mask pre-label. |
+| `notebooks/` | Điều phối các bước trên Colab và xuất ZIP kết quả. |
+
+Để chạy từng bước bằng CLI từ root repo, cài `requirements.txt` và dùng PyTorch CUDA 2.6 trở lên. Đặt `M33_DATA_ROOT`, `M33_STUDENT_MASK_DIR`, `M33_RESULTS_DIR` và `M33_CHECKPOINT_DIR` theo thư mục của bạn.
+
+```bash
+python -m scripts.check_data --n-masks 500
+python -m src.evaluate --model configs/models/segformer_b0.yaml --pretrained-only --split minival
+python -m src.train --smoke
+python -m src.train --run-name segformer_b0__colab_free__vanh
+python -m src.evaluate --run-name segformer_b0__colab_free__vanh --split minival
+```
+
+Sau khi chốt pilot, chạy thêm hai lệnh `src.evaluate` ở chế độ `--split test`, một cho baseline và một cho pilot. Dùng `src.visualize --compare segformer_b0__zeroshot segformer_b0__colab_free__vanh` để xuất ảnh so sánh và dùng `scripts.update_leaderboard --pilots segformer_b0__colab_free__vanh` để tạo `leaderboard.csv`. Giá trị IoU trong JSON và CSV nằm trong khoảng 0–1. `delta_vs_baseline` là chênh lệch tuyệt đối trên cùng thang đo.
+
+### Dùng checkpoint để pre-label
+
+```bash
+python -m src.prelabel --run-name segformer_b0__colab_free__vanh \
+  --images /content/demo.jpg --output /content/predicted_masks
+```
+
+Lệnh xuất PNG một kênh theo kích thước ảnh gốc. Có thể dùng `--min-confidence` để chuyển pixel có điểm thấp thành 255 trước khi người gán nhãn review. Giữ cả `best.pt` và `config.yaml` khi mang model sang môi trường khác. Có thể thêm `--device cpu` để thử inference trên máy cá nhân.
+
+---
+
 ## 1. Phạm vi
 
 **Trong phạm vi**
@@ -110,7 +152,7 @@ Mask học viên phải đúng format ground truth gốc để dùng chung code 
 
 - Model đề xuất (chốt khi họp): SegFormer, checkpoint [`nvidia/segformer-b0-finetuned-cityscapes-1024-1024`](https://huggingface.co/nvidia/segformer-b0-finetuned-cityscapes-1024-1024). Lý do: model này dùng cùng 19 class Cityscapes với BDD100K, nên baseline chạy được ngay mà không cần đổi lớp output.
 - Run tham chiếu tách riêng ảnh hưởng của chất lượng mask: chênh lệch giữa run tham chiếu và pilot là phần mất đi do mask học viên kém chính xác hơn ground truth.
-- Không train và không chọn checkpoint trên `seg/val`. Nếu cần chọn checkpoint hay hyperparameter, tách 10% dữ liệu train làm tập dev.
+- Không train và không chọn checkpoint trên `seg/val`. Dùng `splits/minival.txt` chung của nhóm để chọn checkpoint và hyperparameter.
 - Ghi lại cho mỗi run: model, số ảnh train, số epoch, learning rate, batch size, input size, seed.
 
 ---
@@ -118,7 +160,7 @@ Mask học viên phải đúng format ground truth gốc để dùng chung code 
 ## 5. Cách đo
 
 - Cộng dồn một confusion matrix 19×19 trên toàn bộ 1000 ảnh `seg/val`. Không tính IoU từng ảnh rồi lấy trung bình.
-- Đo ở độ phân giải gốc 1280×720. Nếu model dự đoán ở kích thước khác, resize prediction về 1280×720 bằng nearest neighbor trước khi đo.
+- Đo ở độ phân giải gốc 1280×720. Nội suy logits bằng bilinear về 1280×720 trước khi lấy argmax và tính IoU.
 - Bỏ mọi pixel có ground truth bằng `255`.
 - `IoU_c = TP_c / (TP_c + FP_c + FN_c)`.
 - `mIoU` = trung bình `IoU_c` của 19 class.
