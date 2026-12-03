@@ -37,6 +37,7 @@ def main():
                 raise ValueError(f"{name}: điều kiện đánh giá {key} khác baseline.")
         rows.append((
             name, cfg["model"]["name"], cfg["model"]["init"], cfg["hw"]["name"],
+            "" if cfg["pretrained_only"] else cfg["model"]["loss"],
             0 if cfg["pretrained_only"] else cfg["total_iters"], cfg.get("train_images", 0),
             minival["miou"], test["miou"], test["miou"] - baseline["miou"],
         ))
@@ -51,7 +52,7 @@ def main():
                     [compare_class(cls) for cls in CLASS_NAMES])
     write_table(
         base_dir / "leaderboard.csv",
-        ("run_name", "model", "init", "hw", "total_iters", "train_images",
+        ("run_name", "model", "init", "hw", "loss", "total_iters", "train_images",
          "miou_minival", "miou_test", "delta_vs_baseline"),
         rows,
     )

@@ -1,0 +1,9 @@
+arch: segformer
+name: segformer_b0
+init: cityscapes
+hf_id: nvidia/segformer-b0-finetuned-cityscapes-1024-1024
+lr: 0.00006
+weight_decay: 0.01
+head_lr_mult: 10
+loss: weighted_ce  # Trọng số theo tần suất pixel trên train BDD100K.
+warmup_iters: 1500

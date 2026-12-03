@@ -39,6 +39,6 @@ def logits_at(model, images, size, precision):
     return F.interpolate(logits.float(), size=size, mode="bilinear", align_corners=False)
 
 
-def loss_sum(model, images, masks, precision):
+def loss_sum(model, images, masks, precision, class_weights=None):
     logits = logits_at(model, images, masks.shape[-2:], precision)
-    return F.cross_entropy(logits, masks, ignore_index=IGNORE, reduction="sum")
+    return F.cross_entropy(logits, masks, weight=class_weights, ignore_index=IGNORE, reduction="sum")

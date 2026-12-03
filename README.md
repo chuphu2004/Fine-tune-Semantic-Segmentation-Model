@@ -21,17 +21,23 @@ Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-t
 
 1. Giữ `DATA_SOURCE = "auto"` và `DATA_LAYOUT = "kaggle"`. Notebook dùng ZIP trên Drive nếu có sẵn, hoặc tải thẳng bản Kaggle version 2 vào Colab nếu chưa có. Bản tải khoảng 8,2 GB, chỉ giải nén ảnh và mask segmentation phục vụ train và đánh giá. Chọn `DATA_LAYOUT = "official"` nếu Drive đã có hai ZIP `bdd100k_images_10k.zip` và `bdd100k_sem_seg_labels_trainval.zip`.
 2. Chạy bước kiểm tra dữ liệu. Script đối chiếu ID của ảnh và mask gốc với split chung để xác nhận bản tải tương thích.
-3. Chạy lần lượt các ô chuẩn bị, baseline minival, smoke test và hai run fine-tune. Mỗi run có `last.pt` để resume và `best.pt` được chọn theo mIoU minival. Giữ cùng tên run, đường dẫn và mask khi chạy tiếp.
-4. Xem `pilot_minival.csv` để so sánh hai run. Khi đã chốt pilot, bật `FINAL_TEST` để đo baseline và pilot được chọn trên test, tạo benchmark và gói ZIP chứa kết quả. Khi giải nén ZIP vào repo, dữ liệu nằm dưới `results/`. Checkpoint vẫn ở Drive.
+3. Xem phân tích dữ liệu và baseline minival trước khi bật `RUN_TRAIN`. Mỗi run có `last.pt` để resume và `best.pt` được chọn theo mIoU minival. Giữ cùng tên run, đường dẫn và mask khi chạy tiếp.
+4. So mIoU trong `pilot_minival.csv` và IoU từng lớp trong `pilot_minival_per_class.csv`. Khi đã chốt pilot, bật `FINAL_TEST` để đo baseline và pilot được chọn trên test, tạo benchmark và gói ZIP chứa kết quả. Khi giải nén ZIP vào repo, dữ liệu nằm dưới `results/`. Checkpoint vẫn ở Drive.
+
+### Phân tích dữ liệu trước khi fine-tune
+
+Bộ BDD100K có mask gốc cho 19 lớp và dùng cùng thứ tự trainId với checkpoint Cityscapes. Đây là điều kiện để giữ nguyên head khi fine-tune. Trên split train, các lớp như mặt đường và bầu trời chiếm nhiều pixel, còn xe đạp, người đi xe và tàu hỏa có ít pixel. `scripts.class_stats` xuất tỉ lệ pixel, số ảnh chứa từng lớp ở train và minival, tỉ lệ ignore và ảnh overlay. Các lớp có ít ảnh minival cần được đọc cùng số lượng mẫu khi so IoU.
 
 ### Hai cấu hình fine-tune
 
-| Run | LR backbone | LR head |
-|---|---:|---:|
-| B0 cấu hình ban đầu | `6e-5` | `6e-4` |
-| B0 giảm LR backbone | `3e-5` | `6e-4` |
+| Run | Loss | Giả thuyết |
+|---|---|---|
+| B0 + CE | Cross-Entropy | Mốc đối chứng sau fine-tune bằng cùng lịch train. |
+| B0 + weighted CE | Weighted Cross-Entropy | Tăng đóng góp của pixel lớp hiếm có thể cải thiện IoU của các lớp đó. |
 
-Hai run khởi tạo độc lập từ cùng checkpoint Cityscapes. Notebook dùng seed `42`, cùng split, batch hiệu dụng 8, cùng lịch LR và mặc định `TRAIN_STEPS = 8_000` cho mỗi run. Tên run gồm cả số bước để checkpoint của các thí nghiệm khác ngân sách luôn lưu riêng. Khi minival hòa điểm, ưu tiên cấu hình ban đầu.
+Hai run khởi tạo độc lập từ B0 Cityscapes. Cả hai giữ LR backbone `6e-5`, LR head `6e-4`, seed `42`, cùng split, batch hiệu dụng 8 và mặc định `TRAIN_STEPS = 8_000` mỗi run. Run weighted CE đọc trọng số log nghịch đảo theo tần suất pixel train, với trung bình trọng số bằng 1. Danh sách trọng số được lưu trong config của run để resume có thể dùng đúng cấu hình gốc.
+
+Đọc mIoU và IoU từng lớp để xem weighted CE giúp lớp hiếm ra sao và có làm giảm điểm ở lớp phổ biến hay không. Chọn pilot theo mIoU minival. Khi hòa điểm, ưu tiên CE thường.
 
 ### Các thành phần
 
@@ -47,13 +53,14 @@ Hai run khởi tạo độc lập từ cùng checkpoint Cityscapes. Notebook dù
 
 ```bash
 python -m scripts.check_data --n-masks 500
+python -m scripts.class_stats
 python -m src.evaluate --model configs/models/segformer_b0.yaml --pretrained-only --split minival
 python -m src.train --smoke
-RUN_A=segformer_b0__colab_free__vanh_lr6e-5__8000step
-RUN_B=segformer_b0__colab_free__vanh_lr3e-5__8000step
+RUN_A=segformer_b0__colab_free__vanh_ce__8000step
+RUN_B=segformer_b0__colab_free__vanh_weighted_ce__8000step
 python -m src.train --run-name "$RUN_A" --max-iters 8000
-python -m src.train --model configs/models/segformer_b0_backbone_lr3e-5.yaml --run-name "$RUN_B" --max-iters 8000
-python -m scripts.select_pilot --pilots "$RUN_A" "$RUN_B"
+python -m src.train --model configs/models/segformer_b0_weighted.yaml --run-name "$RUN_B" --max-iters 8000
+python -m scripts.select_pilot --vary loss --pilots "$RUN_A" "$RUN_B"
 ```
 
 Sau khi chốt pilot, lấy tên run ở trường `winner` trong `pilot_selection.json` để điền vào biến `PILOT`.

@@ -1,5 +1,6 @@
 """Ghép ảnh với mask gốc BDD100K theo stem và danh sách split chung."""
 
+from hashlib import file_digest, sha256
 from pathlib import Path
 import re
 
@@ -42,17 +43,33 @@ def paired_paths(cfg, split):
         yield stem, images / f"{stem}.jpg", masks / f"{stem}{suffix}"
 
 
+def sample_signature(samples):
+    """Nhận diện split và nội dung mask để kiểm tra thống kê và checkpoint."""
+    digest = sha256()
+    for stem, image, mask in samples:
+        # Mỗi lần giải nén ảnh có thể đổi mtime, nên chỉ dùng ID và cỡ file ảnh.
+        digest.update(f"{stem}\t{image.stat().st_size}\t".encode())
+        with mask.open("rb") as stream:
+            digest.update(file_digest(stream, "sha256").digest())
+    return digest.hexdigest()
+
+
+def read_mask(mask_path, shape):
+    with Image.open(mask_path) as source:
+        mask = np.array(source)
+    if mask.shape != tuple(shape) or mask.dtype != np.uint8:
+        raise ValueError(f"Mask sai kích thước hoặc không phải PNG 1 kênh uint8: {mask_path}")
+    if np.any((mask >= NUM_CLASSES) & (mask != IGNORE)):
+        raise ValueError(f"Mask có trainId ngoài 0–18/255: {mask_path}")
+    return mask
+
+
 def read_pair(image_path, mask_path, shape):
     with Image.open(image_path) as original:
         image = original.convert("RGB")
-    with Image.open(mask_path) as source:
-        mask = np.array(source)
-    if image.size != tuple(reversed(shape)) or mask.shape != tuple(shape) or mask.dtype != np.uint8:
-        raise ValueError(f"Cặp ảnh/mask sai kích thước hoặc mask không phải PNG 1 kênh uint8: {mask_path}")
-    if np.any((mask >= NUM_CLASSES) & (mask != IGNORE)):
-        raise ValueError(f"Mask có trainId ngoài 0–18/255: {mask_path}")
-    return image, Image.fromarray(mask)
-
+    if image.size != tuple(reversed(shape)):
+        raise ValueError(f"Ảnh sai kích thước: {image_path}")
+    return image, Image.fromarray(read_mask(mask_path, shape))
 
 class BDDSegDataset(Dataset):
     def __init__(self, cfg, split, transform):

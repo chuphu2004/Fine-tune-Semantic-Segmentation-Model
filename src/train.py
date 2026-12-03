@@ -3,7 +3,6 @@
 import argparse
 import csv
 import json
-from hashlib import file_digest, sha256
 from importlib import metadata
 import math
 import random
@@ -13,8 +12,8 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, Sampler, Subset
 
-from .constants import IGNORE
-from .datasets import BDDSegDataset, validate_splits
+from .constants import CLASS_NAMES, IGNORE, NUM_CLASSES
+from .datasets import BDDSegDataset, sample_signature, validate_splits
 from .evaluate import loader_for, measure, save_metrics
 from .metrics import summarize
 from .models import build_model, loss_sum
@@ -70,8 +69,6 @@ def set_lr(optimizer, iteration, warmup, total):
 
 
 def make_optimizer(model, config):
-    if config["loss"] != "ce":
-        raise ValueError(f"Loss chưa được hỗ trợ: {config['loss']}")
     lr = config["lr"]
     groups = [
         {"params": model.segformer.parameters(), "base_lr": lr},
@@ -80,37 +77,55 @@ def make_optimizer(model, config):
     return torch.optim.AdamW(groups, lr=lr, weight_decay=config["weight_decay"])
 
 
-def step(model, optimizer, scaler, batches, precision, device):
-    # Chia cho tổng pixel có nhãn của tất cả micro-batch để ignore không đổi trọng số giữa batch.
-    counts = [int((masks != IGNORE).sum()) for _, masks, _ in batches]
-    pixels = sum(counts)
+def resolve_class_weights(cfg, samples, signature=None):
+    """Tính CE thường hoặc đọc trọng số đã chốt từ thống kê train."""
+    loss = cfg["model"]["loss"]
+    if loss == "ce":
+        return None
+    if loss != "weighted_ce":
+        raise ValueError(f"Loss chưa được hỗ trợ: {loss}")
+
+    if "class_weights" not in cfg:
+        stats = run_dir("data_stats")
+        summary = json.loads((stats / "summary.json").read_text(encoding="utf-8"))
+        if summary.get("train_sha256") != (signature or sample_signature(samples)):
+            raise ValueError("Thống kê không khớp split và mask train. Chạy lại scripts.class_stats.")
+        weights = json.loads((stats / "class_weights.json").read_text(encoding="utf-8"))
+        # File lưu theo tên lớp, còn Cross-Entropy nhận trọng số theo thứ tự trainId.
+        cfg["class_weights"] = [weights[name] for name in CLASS_NAMES]
+    weights = torch.tensor(cfg["class_weights"], dtype=torch.float32)
+    if weights.shape != (NUM_CLASSES,) or not torch.isfinite(weights).all() or not (weights > 0).all():
+        raise ValueError("Cần 19 class weights hữu hạn và dương.")
+    return weights
+
+
+def step(model, optimizer, scaler, batches, precision, device, class_weights=None):
+    valid = [masks.ne(IGNORE) for _, masks, _ in batches]
+    if class_weights is None:
+        amounts = [int(pixels.sum()) for pixels in valid]
+        loss_weights = None
+    else:
+        # Với weighted CE, chuẩn hóa bằng tổng trọng số pixel qua các micro-batch.
+        amounts = [
+            float(torch.bincount(masks[pixels], minlength=NUM_CLASSES).float() @ class_weights)
+            for (_, masks, _), pixels in zip(batches, valid)
+        ]
+        loss_weights = class_weights.to(device)
+    normalizer = sum(amounts)
     optimizer.zero_grad(set_to_none=True)
-    if pixels == 0:
+    if normalizer == 0:
         return 0.0
     total_loss = torch.zeros((), device=device)
-    for (images, masks, _), count in zip(batches, counts):
-        if count == 0:
+    for (images, masks, _), amount in zip(batches, amounts):
+        if amount == 0:
             continue
         images, masks = images.to(device, non_blocking=True), masks.to(device, non_blocking=True)
-        loss = loss_sum(model, images, masks, precision) / pixels
+        loss = loss_sum(model, images, masks, precision, loss_weights) / normalizer
         scaler.scale(loss).backward()
         total_loss += loss.detach()
     scaler.step(optimizer)
     scaler.update()
     return float(total_loss)
-
-
-def dataset_signature(dataset):
-    """Từ chối resume nếu nguồn ảnh hoặc tập mask đã đổi giữa các phiên."""
-    digest = sha256()
-    for stem, image, mask in dataset.samples:
-        # Mỗi phiên giải nén lại ảnh, nên mtime của JPG có thể khác.
-        digest.update(f"{stem}\t{image.stat().st_size}\t".encode())
-        # Đọc mask theo luồng để phát hiện cả thay đổi giữ nguyên tên và kích thước.
-        with mask.open("rb") as stream:
-            digest.update(file_digest(stream, "sha256").digest())
-    return digest.hexdigest()
-
 
 def write_log(path, iteration):
     rows = []
@@ -143,13 +158,14 @@ def smoke(args, device):
     cfg = run_config(args)
     data, hw, mcfg = cfg["data"], cfg["hw"], cfg["model"]
     augmented = BDDSegDataset(data, "train", SegTransform(data, hw, train=True))
+    weights = resolve_class_weights(cfg, augmented.samples)
     if len(augmented) < 8:
         raise ValueError("Smoke test cần ít nhất 8 ảnh có mask.")
     model = build_model(mcfg).to(device)
     optimizer, scaler = make_optimizer(model, mcfg), new_scaler(device, hw["precision"])
     batch_stream = training_batches(augmented, hw, cfg["seed"], 0, device)
     loss = step(model, optimizer, scaler, [next(batch_stream) for _ in range(hw["accum"])],
-                hw["precision"], device)
+                hw["precision"], device, weights)
     batch_stream.close()
     if not math.isfinite(loss):
         raise ValueError("Loss không hữu hạn ở bước train đầu.")
@@ -167,7 +183,7 @@ def smoke(args, device):
         if batch is None:
             iterator = iter(loader)
             batch = next(iterator)
-        step(model, optimizer, scaler, [batch], hw["precision"], device)
+        step(model, optimizer, scaler, [batch], hw["precision"], device, weights)
     after = summarize(measure(model, loader, hw["precision"], device))["miou"]
     print(f"Smoke test: loss {loss:.4f} | mIoU 8 ảnh {before:.2%} → {after:.2%}")
     if after <= 0.6:
@@ -193,9 +209,10 @@ def train(args, device):
     data, hw, mcfg = cfg["data"], cfg["hw"], cfg["model"]
     validate_splits(data["splits_dir"])
     dataset = BDDSegDataset(data, "train", SegTransform(data, hw, train=True))
-    signature = dataset_signature(dataset)
+    signature = sample_signature(dataset.samples)
     if progress and signature != progress["train_sha256"]:
         raise ValueError("Ảnh hoặc mask train đã đổi. Hãy dùng dữ liệu cũ hoặc tạo run mới.")
+    weights = resolve_class_weights(cfg, dataset.samples, signature)
 
     random.seed(cfg["seed"])
     np.random.seed(cfg["seed"])
@@ -247,7 +264,7 @@ def train(args, device):
         set_lr(optimizer, iteration, warmup_steps, total)
         start = monotonic()
         loss = step(model, optimizer, scaler, [next(batches) for _ in range(hw["accum"])],
-                    hw["precision"], device)
+                    hw["precision"], device, weights)
         if not math.isfinite(loss):
             raise ValueError(f"Loss không hữu hạn ở iter {iteration + 1}. Kiểm tra mask hoặc precision.")
         iteration += 1

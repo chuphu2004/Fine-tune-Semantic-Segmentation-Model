@@ -5,12 +5,13 @@ import json
 from math import isclose
 
 from scripts.update_leaderboard import write_table
+from src.constants import CLASS_NAMES
 from src.evaluate import read_metrics
 from src.utils import load_yaml, run_dir, write_json
 
 
-def select_pilot(pilots):
-    rows = []
+def select_pilot(pilots, vary="backbone_lr"):
+    rows, per_class = [], []
     reference = None
     for name in pilots:
         directory = run_dir(name)
@@ -23,9 +24,9 @@ def select_pilot(pilots):
             raise ValueError(f"{name}: cần run đã hoàn tất và kết quả minival từ best.pt.")
 
         head_lr = mcfg["lr"] * mcfg["head_lr_mult"]
-        # Các điều kiện phải bằng nhau để chênh lệch chính là LR backbone.
+        # Cố định mọi điều kiện ngoài yếu tố đang thử để giải thích được chênh lệch.
         comparable = {
-            "model": {key: value for key, value in mcfg.items() if key not in ("lr", "head_lr_mult")},
+            "model": {key: value for key, value in mcfg.items() if key not in ("lr", "head_lr_mult", "loss")},
             "head_lr": head_lr,
             "hw": cfg["hw"],
             "seed": cfg["seed"],
@@ -36,6 +37,11 @@ def select_pilot(pilots):
             "eval_res": metrics["eval_res"],
             "tta": metrics["tta"],
         }
+        if vary == "loss":
+            comparable["backbone_lr"] = mcfg["lr"]
+        else:
+            comparable["loss"] = mcfg["loss"]
+            comparable["class_weights"] = cfg.get("class_weights")
         if reference is None:
             reference = comparable
         else:
@@ -43,22 +49,29 @@ def select_pilot(pilots):
             if different:
                 raise ValueError(f"{name}: điều kiện khác run đầu ở {', '.join(different)}.")
         rows.append({
-            "run_name": name, "backbone_lr": mcfg["lr"], "head_lr": head_lr,
+            "run_name": name, "loss": mcfg["loss"], "backbone_lr": mcfg["lr"], "head_lr": head_lr,
             "seed": cfg["seed"], "total_iters": cfg["total_iters"],
             "best_iter": metrics["iter"], "miou_minival": metrics["miou"],
         })
+        per_class.append(metrics["per_class"])
 
-    if len({row["backbone_lr"] for row in rows}) != len(rows):
-        raise ValueError("Các run cần có learning rate backbone khác nhau.")
+    if len({row[vary] for row in rows}) != len(rows):
+        raise ValueError(f"Các run cần có giá trị {vary} khác nhau.")
     # max giữ thứ tự nhập khi hòa điểm, notebook ưu tiên cấu hình ban đầu.
     winner = max(rows, key=lambda row: row["miou_minival"])["run_name"]
     results = run_dir(pilots[0]).parent
     columns = (*rows[0].keys(), "selected")
     table = [(*row.values(), row["run_name"] == winner) for row in rows]
     write_table(results / "pilot_minival.csv", columns, table)
-    write_json(results / "pilot_selection.json", {"criterion": "miou_minival", "winner": winner, "runs": rows})
+    write_table(
+        results / "pilot_minival_per_class.csv", ("class", *pilots),
+        [(name, *(scores[name] for scores in per_class)) for name in CLASS_NAMES],
+    )
+    write_json(results / "pilot_selection.json", {
+        "criterion": "miou_minival", "changed": vary, "winner": winner, "runs": rows,
+    })
     for row in rows:
-        print(f"{row['run_name']} | LR backbone {row['backbone_lr']:.1e} | "
+        print(f"{row['run_name']} | {row['loss']} | LR backbone {row['backbone_lr']:.1e} | "
               f"minival {row['miou_minival']:.2%}")
     print(f"Pilot được chọn: {winner}")
 
@@ -66,10 +79,11 @@ def select_pilot(pilots):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pilots", nargs="+", required=True)
+    parser.add_argument("--vary", choices=("backbone_lr", "loss"), default="backbone_lr")
     args = parser.parse_args()
     if len(set(args.pilots)) < 2 or len(set(args.pilots)) != len(args.pilots):
         parser.error("Cần ít nhất hai tên run khác nhau.")
-    select_pilot(args.pilots)
+    select_pilot(args.pilots, args.vary)
 
 
 if __name__ == "__main__":
