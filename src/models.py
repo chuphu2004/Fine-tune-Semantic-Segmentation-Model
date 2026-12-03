@@ -13,6 +13,8 @@ class SegModel(nn.Module):
     """compute_loss(images [B,3,H,W] normalized, masks [B,H,W] long) -> scalar.
     predict_logits(images) -> [B,19,h,w] (any h,w; caller upsamples bilinear to 720x1280)."""
 
+    SCORES = False  # True if predict_logits returns non-negative scores, not logits (Mask2Former): ensemble.py
+
     def __init__(self, model_cfg):
         super().__init__()
         loss = model_cfg.get("loss", "ce")

@@ -336,7 +336,8 @@ Sau khi có `metrics_test.json`: chạy `python scripts/update_leaderboard.py` �
 6. Có lệch so với tài liệu (đường dẫn, version, kết quả lạ) → ghi vào "Nhật ký sai lệch" ở cuối `data.md` hoặc mục dưới.
 
 ### Nhật ký sai lệch pipeline
-- **2026-12-03 — notebook local:** `notebooks/train_gpu_local.ipynb` (RTX 3060, profile `gpu_12g`) thay cho `colab_train.ipynb`. Chưa có notebook Colab, chưa có `scripts/prepare_data.sh`, `src/ensemble.py`, các profile khác ngoài `gpu_12g`.
+- **2026-12-03 — notebook local:** `notebooks/train_gpu_local.ipynb` (RTX 3060, profile `gpu_12g`) thay cho `colab_train.ipynb`. Chưa có notebook Colab, chưa có `scripts/prepare_data.sh`, các profile khác ngoài `gpu_12g`.
+- **2026-12-03 — `src/ensemble.py`:** tune trên **200 ảnh đầu** của `minival.txt` (đã sort), ở 360×640 (GT thu nhỏ bằng nearest). ≤ 4 model: grid simplex bước 0.1; > 4 model: coordinate ascent 2 vòng. Đầu ra `results/ensemble__<tên>/`: `metrics_test.json` = trọng số tuned, `metrics_test_equal.json`, `metrics_minival*.json`, `members.json` (trọng số + leave-one-out = tuned bỏ 1 model rồi chuẩn hoá lại), `vis/preds/`. Model trả score (Mask2Former) phải đặt `SCORES = True` trong class. `--ckpt-root` để trỏ tới `best.pt` tải về từ Drive.
 - **2026-12-03 — REGISTRY hiện chỉ có `segformer`** (config b0–b3). Các họ smp / UperNet / Mask2Former: thành viên tự thêm theo §5.
 - **2026-12-03 — transform train:** bước 1 (resize cạnh ngắn = `base_short`) và bước 2 (random scale) của data.md §7 gộp thành **một** lần resize. Kích thước ra giống hệt, chỉ nội suy một lần.
 - **2026-12-03 — LR schedule** tính thẳng từ `iter` (warmup tuyến tính → poly 1.0). `last.pt` lưu tham số schedule thay vì state_dict của scheduler. Warmup cố định **1500 iter**, chưa dùng phương án "5% total" → team cần chốt.

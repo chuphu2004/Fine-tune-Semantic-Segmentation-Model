@@ -18,16 +18,18 @@ from .datasets import make_dataset
 from .metrics import confusion, summarize
 from .models import build_model
 from .transforms import build_transforms
-from .utils import ROOT, autocast, build_config, ckpt_dir, dump_yaml, load_yaml, run_dir, write_env
+from .utils import ROOT, autocast, build_config, ckpt_dir, dump_yaml, load_yaml, resolve, run_dir, write_env
 
 
-def load_run(run_name):
-    """-> (cfg, model on GPU in eval mode, info about the weights used)."""
+def load_run(run_name, ckpt_root=None):
+    """-> (cfg, model on GPU in eval mode, info about the weights used).
+    ckpt_root overrides the run's own hw.ckpt_root (e.g. a teammate's Colab run whose best.pt was downloaded)."""
     cfg = load_yaml(ROOT / "results" / run_name / "config.yaml")
     model = build_model(cfg["model"])
     info = {"ckpt": "pretrained", "iter": 0}
     if not cfg.get("pretrained_only"):
-        best = torch.load(ckpt_dir(cfg) / "best.pt", map_location="cpu", weights_only=True)
+        d = resolve(ckpt_root) / run_name if ckpt_root else ckpt_dir(cfg)
+        best = torch.load(d / "best.pt", map_location="cpu", weights_only=True)
         model.load_state_dict(best["model"])
         info = {"ckpt": "best.pt", "iter": best["iter"]}
     return cfg, model.cuda().eval(), info
@@ -52,6 +54,19 @@ def run_eval(model, loader, precision, tta=False):
         c = confusion(predict(model, images, masks.shape[-2:], precision, tta).argmax(1), masks)
         conf = c if conf is None else conf + c
     return conf.cpu().numpy()
+
+
+def save_metrics(out, tag, conf, **extra):
+    """results/<run>/metrics_<tag>.json, per_class_<tag>.csv, confusion_<tag>.npy (pipeline.md §7)."""
+    res = summarize(conf)
+    res.update(extra)
+    (out / f"metrics_{tag}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    with open(out / f"per_class_{tag}.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["class", "iou", "acc"])
+        w.writerows([n, res["per_class"][n], res["per_class_acc"][n]] for n in CLASS_NAMES)
+    np.save(out / f"confusion_{tag}.npy", conf)
+    return res
 
 
 def eval_loader(cfg, split):
@@ -84,15 +99,9 @@ def main(argv=None):
     cfg, model, info = load_run(a.run_name)
     loader = eval_loader(cfg, a.split)
     conf = run_eval(model, loader, cfg["hw"]["precision"], a.tta)
-    res = summarize(conf)
-    res.update(n_images=len(loader.dataset), eval_res=cfg["data"]["orig_size"], tta=a.tta, **info)
-    out, tag = run_dir(a.run_name), a.split + ("_tta" if a.tta else "")
-    (out / f"metrics_{tag}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    with open(out / f"per_class_{tag}.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["class", "iou", "acc"])
-        w.writerows([n, res["per_class"][n], res["per_class_acc"][n]] for n in CLASS_NAMES)
-    np.save(out / f"confusion_{tag}.npy", conf)
+    tag = a.split + ("_tta" if a.tta else "")
+    res = save_metrics(run_dir(a.run_name), tag, conf, n_images=len(loader.dataset),
+                       eval_res=cfg["data"]["orig_size"], tta=a.tta, **info)
     print(f"{a.run_name} {tag}: mIoU {res['miou']:.4f} pixel_acc {res['pixel_acc']:.4f} macc {res['macc']:.4f} "
           f"({res['n_images']} images, {info['ckpt']} iter {info['iter']})")
     for n in CLASS_NAMES:

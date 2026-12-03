@@ -58,6 +58,33 @@ def test_schedule_and_budget():
     assert budget_iters(hw, 3.0) == 10000  # 10h*3600*0.85/3 = 10200 -> 10000 (multiple of 500)
 
 
+def test_ensemble():
+    from src.ensemble import renorm_without, score, simplex_grid
+    assert len(simplex_grid(2)) == 11 and len(simplex_grid(3)) == 66 and len(simplex_grid(4)) == 286
+    assert all(abs(sum(w) - 1) < 1e-9 for w in simplex_grid(4))
+    assert np.allclose(renorm_without([0.2, 0.3, 0.5], 0), [0.0, 0.375, 0.625])
+    assert renorm_without([1.0, 0.0], 0) == [0.0, 1.0]  # all remaining weight 0 -> equal over the rest
+    if not torch.cuda.is_available():
+        return
+    gt = torch.randint(0, 19, (1, 8, 8))
+
+    class Fake(torch.nn.Module):  # logits peaked on a fixed label map
+        SCORES = False
+
+        def __init__(self, labels):
+            super().__init__()
+            self.labels = labels
+
+        def predict_logits(self, x):
+            return torch.nn.functional.one_hot(self.labels, 19).permute(0, 3, 1, 2).float().cuda() * 10
+
+    members = [({"hw": {"precision": "fp32"}}, Fake(gt)), ({"hw": {"precision": "fp32"}}, Fake((gt + 1) % 19))]
+    loader = [((torch.zeros(1, 3, 8, 8), torch.zeros(1, 3, 8, 8)), gt, ("stem",))]  # = BDDSegDataset batch
+    c_good, c_bad, c_mix = score(members, loader, [[1.0, 0.0], [0.0, 1.0], [0.7, 0.3]])
+    assert summarize(c_good)["pixel_acc"] == 1 and summarize(c_bad)["pixel_acc"] == 0
+    assert summarize(c_mix)["pixel_acc"] == 1
+
+
 def test_overrides():
     cfg = apply_overrides({"hw": {"batch_size": 4, "crop_size": [1, 2]}}, ["hw.batch_size=2", "hw.crop_size=[3,4]"])
     assert cfg["hw"] == {"batch_size": 2, "crop_size": [3, 4]}

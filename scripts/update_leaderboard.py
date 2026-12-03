@@ -34,7 +34,7 @@ def main():
         cfg = load_yaml(d / "config.yaml")
         parts = d.name.split("__")
         rows.append({"run_name": d.name, "model": cfg["model_key"], "init": cfg["model"].get("init", ""),
-                     "hw": "-" if cfg.get("pretrained_only") else cfg["hw"]["name"],
+                     "hw": "-" if cfg.get("pretrained_only") or cfg.get("ensemble") else cfg["hw"]["name"],
                      "total_iters": cfg["train"]["total_iters"] or 0, "train_hours": train_hours(d),
                      "miou_minival": miou(d, "minival"), "miou_test": miou(d, "test"),
                      "miou_test_tta": miou(d, "test_tta"), "owner": parts[2] if len(parts) > 2 else ""})

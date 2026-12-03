@@ -60,23 +60,29 @@ def vis_dataset(run):
     return cfg, make_dataset(cfg["data"], "vis_ids", build_transforms(cfg)[1])
 
 
+def save_pred(pred, path):
+    im = Image.fromarray(pred)
+    im.putpalette(LUT.flatten().tolist())  # L -> P: viewable, still holds trainIds
+    im.save(path)
+
+
 def vis_preds(run):
-    """argmax predictions for vis_ids, cached as palette PNGs in results/<run>/vis/preds/ (recomputed if stale)."""
+    """argmax predictions for vis_ids, cached as palette PNGs in results/<run>/vis/preds/ (recomputed if stale).
+    Ensemble runs: written by src.ensemble, never recomputed here."""
     cfg, ds = vis_dataset(run)
     pred_dir = ROOT / "results" / run / "vis" / "preds"
     paths = [pred_dir / f"{s}.png" for s in ds.ids]
-    best = None if cfg.get("pretrained_only") else ckpt_dir(cfg) / "best.pt"
+    best = None if cfg.get("pretrained_only") or cfg.get("ensemble") else ckpt_dir(cfg) / "best.pt"
     fresh = all(p.exists() for p in paths) and (best is None or best.stat().st_mtime < min(
         p.stat().st_mtime for p in paths))
     if not fresh:
+        assert not cfg.get("ensemble"), f"{run}: predictions missing, run src.ensemble first"
         pred_dir.mkdir(parents=True, exist_ok=True)
         cfg, model, _ = load_run(run)
         for i, p in enumerate(paths):
             img, mask, _ = ds[i]
             pred = predict(model, img[None].cuda(), mask.shape, cfg["hw"]["precision"]).argmax(1)[0]
-            im = Image.fromarray(pred.byte().cpu().numpy())
-            im.putpalette(LUT.flatten().tolist())  # L -> P: viewable, still holds trainIds
-            im.save(p)
+            save_pred(pred.byte().cpu().numpy(), p)
     return ds, {s: np.array(Image.open(p)) for s, p in zip(ds.ids, paths)}
 
 
