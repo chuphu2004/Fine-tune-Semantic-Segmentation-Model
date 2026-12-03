@@ -1,26 +1,26 @@
 # M33 — Fine-tune Semantic Segmentation Model
 
-Fine-tune một model semantic segmentation bằng mask do học viên tự gán nhãn trên ảnh BDD100K, rồi đo mức cải thiện mIoU và per-class IoU từ baseline lên pilot.
+Fine-tune một model semantic segmentation bằng ảnh và mask semantic gốc BDD100K, rồi đo mức thay đổi mIoU và per-class IoU từ baseline đến pilot.
 
 | Mục | Nội dung |
 |---|---|
 | Mã đề | M33 · Catalogue mở rộng · Chủ đề gốc: Model Training · Mức độ: Nâng cao |
-| Bài toán | Train model segmentation từ mask học viên tạo |
+| Bài toán trên nhánh `vanh` | Fine-tune SegFormer-B0 trên mask semantic có sẵn của BDD100K |
 | Input | Ảnh RGB dashcam 1280×720 |
 | Output của model | Mask 1280×720, mỗi pixel thuộc 1 trong 19 class (mục 2.2) |
 | Sản phẩm nộp | (1) Model checkpoint, (2) mIoU report, (3) Visualization |
 | Chỉ số (baseline → pilot) | mIoU, per-class IoU |
 
-> **Trạng thái:** Spec đã chốt phần dữ liệu và cách đo. **Guideline gán nhãn chưa viết** — chờ họp team (xem mục 3.2).
+> **Nguồn nhãn:** Dùng mask gốc của bộ BDD100K semantic segmentation theo quyết định trong `data.md` của nhóm.
 
 ---
 
 ## Chạy SegFormer-B0 trên nhánh `vanh`
 
-Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-tune-Semantic-Segmentation-Model/blob/vanh/notebooks/colab_train.ipynb), chọn GPU rồi sửa ô cấu hình Drive. Nhánh này dùng SegFormer-B0 Cityscapes cho cả baseline và pilot. Các run lưu riêng dưới `MyDrive/M33/vanh/`, với checkpoint và kết quả ở hai thư mục khác nhau.
+Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-tune-Semantic-Segmentation-Model/blob/vanh/notebooks/colab_train.ipynb), chọn GPU rồi sửa ô cấu hình Drive. Nhánh này dùng SegFormer-B0 Cityscapes cho cả baseline và pilot. Các run lưu riêng dưới `MyDrive/M33/vanh/bdd100k/<layout>/`, với checkpoint và kết quả ở hai thư mục khác nhau.
 
-1. Đưa ZIP BDD100K semantic segmentation lên Drive. Notebook chờ cấu trúc `bdd100k_seg/bdd100k/seg/{images,labels}/{train,val}` sau giải nén. Nếu dùng một bản lưu trữ khác, sửa đường dẫn trong notebook và cấu hình dữ liệu, rồi kiểm tra ID ảnh bằng `scripts.check_data`.
-2. Đưa mask học viên vào `MyDrive/M33/student_masks/train/`. Mỗi mask có tên `<image_id>_train_id.png`. Chỉ gán nhãn ảnh trong `splits/train.txt`. Pipeline lấy các ảnh có mask học viên để train và dùng nhãn gốc BDD100K cho minival/test.
+1. Đưa ZIP BDD100K semantic segmentation lên Drive. Chọn `DATA_LAYOUT = "kaggle"` cho bản đã dùng để tạo split chung, hoặc `DATA_LAYOUT = "official"` cho hai ZIP `bdd100k_images_10k.zip` và `bdd100k_sem_seg_labels_trainval.zip`.
+2. Chạy bước kiểm tra dữ liệu. Script đối chiếu ID của ảnh và mask gốc với split chung để xác nhận bản tải tương thích.
 3. Chạy lần lượt các ô chuẩn bị, baseline minival, smoke test và train. Giữ cùng tên run, đường dẫn và mask khi resume. Pilot lưu `last.pt` để tiếp tục train và `best.pt` theo mIoU minival.
 4. Bật `FINAL_TEST` khi đã chốt run. Notebook đo baseline và pilot trên test, tạo benchmark và gói ZIP chứa kết quả. Khi giải nén ZIP vào repo, dữ liệu nằm dưới `results/`. Checkpoint vẫn ở Drive.
 
@@ -28,13 +28,13 @@ Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-t
 
 | Thư mục | Nội dung |
 |---|---|
-| `configs/` | Layout dữ liệu Kaggle, SegFormer-B0 Cityscapes và profile Colab GPU FP16. |
+| `configs/` | Layout BDD100K Kaggle và ZIP chính thức, SegFormer-B0 Cityscapes và profile Colab GPU FP16. |
 | `splits/` | 6.500 ID train, 500 minival, 1.000 test và 24 ảnh visualization. Danh sách lấy nguyên từ split chung của nhóm tại commit `ad94b91`. |
 | `scripts/` | Chuẩn bị ZIP, kiểm tra dữ liệu, thống kê lớp và tổng hợp benchmark. |
 | `src/` | Dataset, augmentation, train, resume, metric, đánh giá, biểu đồ và sinh mask pre-label. |
 | `notebooks/` | Điều phối các bước trên Colab và xuất ZIP kết quả. |
 
-Để chạy từng bước bằng CLI từ root repo, cài `requirements.txt` và dùng PyTorch CUDA 2.6 trở lên. Đặt `M33_DATA_ROOT`, `M33_STUDENT_MASK_DIR`, `M33_RESULTS_DIR` và `M33_CHECKPOINT_DIR` theo thư mục của bạn.
+Để chạy từng bước bằng CLI từ root repo, cài `requirements.txt` và dùng PyTorch CUDA 2.6 trở lên. Đặt `M33_DATA_ROOT`, `M33_RESULTS_DIR` và `M33_CHECKPOINT_DIR` theo thư mục của bạn.
 
 ```bash
 python -m scripts.check_data --n-masks 500
@@ -60,7 +60,7 @@ Lệnh xuất PNG một kênh theo kích thước ảnh gốc. Có thể dùng `
 ## 1. Phạm vi
 
 **Trong phạm vi**
-- Fine-tune 1 model segmentation pretrained trên mask học viên.
+- Fine-tune 1 model segmentation pretrained trên 6.500 ảnh và mask semantic gốc BDD100K.
 - Đánh giá trên tập `val` chính thức của BDD100K seg (1000 ảnh, có ground truth).
 - So sánh baseline và pilot bằng mIoU và per-class IoU.
 - Visualization so sánh: ảnh gốc, ground truth, baseline, pilot.
@@ -88,7 +88,7 @@ Dữ liệu chỉ để local, **không commit** lên repo (đã chặn trong `.
 | `bdd100k_seg/bdd100k/seg/color_labels/{train,val}/` | Mask màu `<id>_train_color.png` | 7000 / 1000 | Chỉ để xem | Không train trên mask màu. Dùng làm ví dụ minh họa cho guideline và visualization |
 | `bdd100k_seg/bdd100k/seg/images/test/` | Ảnh JPG | 2000 | Chỉ để demo | Không có mask, không đo được IoU |
 | `bdd100k/bdd100k/images/10k/` | Ảnh JPG | 10000 | **Không dùng** | Bản trùng của `seg/images`. 10 ảnh lệch tên so với bản seg. Ảnh test bị chia vào `testA/testB/trainA/trainB` không rõ nghĩa |
-| `bdd100k/bdd100k/images/100k/` | Ảnh JPG (train 70k / val 10k / test 20k) | 100000 | **Không dùng để train có giám sát** | Không có mask semantic. Chỉ 3430 ảnh trùng với `seg/train`, 0 ảnh trùng với `seg/val`. Có thể làm nguồn ảnh cho học viên gán nhãn (chốt khi họp) |
+| `bdd100k/bdd100k/images/100k/` | Ảnh JPG (train 70k / val 10k / test 20k) | 100000 | **Không dùng để train có giám sát** | Không có mask semantic. Chỉ 3430 ảnh trùng với `seg/train`, 0 ảnh trùng với `seg/val`. |
 | `bdd100k_labels_release/bdd100k/labels/bdd100k_labels_images_{train,val}.json` | Box detection, polyline lane, polygon drivable area, attribute ảnh (`weather`, `scene`, `timeofday`) | 1.45 GB / 208 MB | **Không dùng làm ground truth** | Không phải mask semantic 19 class. Tùy chọn: lấy attribute cho 3430 ảnh train trùng tên để phân tích lỗi theo điều kiện |
 
 Các thư mục con `trainA/trainB/testA/testB` trong `images/100k` là cách chia của người đăng Kaggle, không phải split chính thức của BDD100K. Tổng số ảnh mỗi split vẫn khớp split chính thức (70k/10k/20k).
@@ -118,27 +118,12 @@ Lưu ý:
 
 ---
 
-## 3. Mask học viên tạo
+## 3. Split và định dạng mask
 
-### 3.1 Ràng buộc kỹ thuật (cố định, guideline phải tuân theo)
-
-Mask học viên phải đúng format ground truth gốc để dùng chung code train và eval:
-
-- PNG 1 kênh (mode `L`), `uint8`, đúng kích thước ảnh gốc 1280×720.
-- Giá trị pixel: `0–18` theo bảng 2.2. Dùng `255` cho vùng không chắc chắn hoặc không gán nhãn.
-- Tên file: `<image_id>_train_id.png`, trong đó `<image_id>` trùng tên ảnh gốc (bỏ `.jpg`).
-- Đặt tại `student_masks/train/`.
-- Không gán nhãn ảnh thuộc `seg/val`. Tập này chỉ dùng để đánh giá.
-
-### 3.2 Cần chốt khi họp team (guideline)
-
-1. **Nguồn ảnh để gán nhãn.** Đề xuất: lấy một subset của `seg/train`. Khi đó có ground truth gốc để đo chất lượng mask học viên (IoU giữa mask học viên và ground truth). Nếu lấy ảnh từ `images/100k` thì không có cách đối chiếu này.
-2. **Số ảnh**, chia ảnh cho từng người, và hạn hoàn thành.
-3. **Tool gán nhãn** (ví dụ CVAT, Label Studio) và cách export ra đúng format ở mục 3.1.
-4. **Phạm vi class:** gán đủ 19 class hay gộp bớt class.
-5. **Quy tắc gán nhãn:** đường biên, vật bị che khuất, vật nhỏ ở xa, khi nào dùng `255`.
-6. **QA:** tỉ lệ review chéo, ngưỡng chấp nhận một mask.
-7. **Có commit `student_masks/` lên repo hay không.** Mask PNG nhỏ nên commit được, nhưng cần thống nhất trước.
+- Train dùng 6.500 cặp ảnh và mask gốc trong `splits/train.txt`.
+- Minival dùng 500 cặp từ train BDD100K để chọn checkpoint. Test dùng 1.000 cặp từ val BDD100K để báo cáo cuối.
+- Mask gốc là PNG một kênh `uint8` ở 1280×720. Pixel 0–18 là trainId và 255 được bỏ qua khi tính loss và IoU.
+- Mask do lệnh pre-label sinh là đầu ra demo. Run BDD100K đọc nhãn từ thư mục mask gốc đã khai báo trong config.
 
 ---
 
@@ -147,11 +132,9 @@ Mask học viên phải đúng format ground truth gốc để dùng chung code 
 | Run | Model | Dữ liệu train | Đánh giá trên |
 |---|---|---|---|
 | **Baseline** | Model pretrained trên Cityscapes, không fine-tune | — | `seg/val` (1000 ảnh) |
-| **Pilot** | Cùng model, fine-tune | `student_masks/train/` | `seg/val` (1000 ảnh) |
-| Tham chiếu (tùy chọn) | Cùng model, fine-tune | Ground truth gốc của **đúng các ảnh** học viên đã gán nhãn | `seg/val` (1000 ảnh) |
+| **Pilot** | Cùng model, fine-tune | 6.500 ảnh và mask gốc từ `splits/train.txt` | `seg/val` (1000 ảnh) |
 
 - Model đề xuất (chốt khi họp): SegFormer, checkpoint [`nvidia/segformer-b0-finetuned-cityscapes-1024-1024`](https://huggingface.co/nvidia/segformer-b0-finetuned-cityscapes-1024-1024). Lý do: model này dùng cùng 19 class Cityscapes với BDD100K, nên baseline chạy được ngay mà không cần đổi lớp output.
-- Run tham chiếu tách riêng ảnh hưởng của chất lượng mask: chênh lệch giữa run tham chiếu và pilot là phần mất đi do mask học viên kém chính xác hơn ground truth.
 - Không train và không chọn checkpoint trên `seg/val`. Dùng `splits/minival.txt` chung của nhóm để chọn checkpoint và hyperparameter.
 - Ghi lại cho mỗi run: model, số ảnh train, số epoch, learning rate, batch size, input size, seed.
 
@@ -183,8 +166,7 @@ Mask học viên phải đúng format ground truth gốc để dùng chung code 
 Fine-tune-Semantic-Segmentation-Model/
 ├── bdd100k_seg/bdd100k/seg/          # dùng: images/, labels/, color_labels/
 ├── bdd100k/bdd100k/images/{10k,100k}/ # không dùng (xem 2.1)
-├── bdd100k_labels_release/            # không dùng làm ground truth (xem 2.1)
-└── student_masks/train/               # mask học viên (mục 3)
+└── bdd100k_labels_release/            # không dùng làm ground truth (xem 2.1)
 ```
 
 Giải nén bản Kaggle vào thư mục gốc của repo để có đúng các đường dẫn trên.

@@ -17,11 +17,7 @@ def load_yaml(path):
 def data_config(path):
     cfg = load_yaml(path)
     # Notebook truyền đường dẫn riêng theo phiên, YAML vẫn dùng được trên máy khác.
-    for key, env in (
-        ("data_root", "M33_DATA_ROOT"),
-        ("student_mask_dir", "M33_STUDENT_MASK_DIR"),
-    ):
-        cfg[key] = os.environ.get(env) or cfg[key]
+    cfg["data_root"] = os.environ.get("M33_DATA_ROOT") or cfg["data_root"]
     return cfg
 
 

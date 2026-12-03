@@ -45,7 +45,7 @@ def training_batches(dataset, hw, seed, consumed, device):
     size, batch = len(dataset), hw["batch_size"]
     batches_per_epoch = size // batch
     if not batches_per_epoch:
-        raise ValueError(f"Có {size} ảnh train nhưng batch = {batch}. Hãy bổ sung mask hoặc giảm batch.")
+        raise ValueError(f"Có {size} ảnh train nhưng batch = {batch}. Hãy kiểm tra split hoặc giảm batch.")
     epoch, offset = divmod(consumed, batches_per_epoch)
     while True:
         sampler = EpochSamples(size, batches_per_epoch * batch, seed, epoch, offset * batch)
@@ -221,7 +221,6 @@ def train(args, device):
         print(f"Resume từ iter {iteration}, best minival {best:.2%}")
         del progress
 
-    cfg["train_source"] = data["train_source"]
     cfg["train_images"] = len(dataset)
     cfg["train_sha256"] = signature
     out.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,4 @@
-"""Đếm tần suất lớp và pixel ignore trên nguồn train đang dùng."""
+"""Đếm tần suất lớp và pixel ignore trên tập train BDD100K."""
 
 import argparse
 import csv
@@ -48,7 +48,7 @@ def main():
     write_csv(args.out / "pixel_freq.csv", "pixels", pixels, pixel_fraction)
     write_csv(args.out / "image_freq.csv", "images", images, images / len(pairs))
     write_json(args.out / "summary.json", {
-        "train_source": cfg["train_source"], "n_images": len(pairs),
+        "dataset": "BDD100K", "n_images": len(pairs),
         "ignore_ratio": ignored / (ignored + int(pixels.sum())),
     })
     weights = 1 / np.log(1.02 + pixel_fraction)

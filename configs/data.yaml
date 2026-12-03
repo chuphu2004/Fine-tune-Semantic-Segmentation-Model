@@ -7,9 +7,3 @@ splits_dir: splits
 orig_size: [720, 1280]   # H, W
 mean: [0.485, 0.456, 0.406]
 std: [0.229, 0.224, 0.225]
-
-# student chỉ lấy các ảnh có mask học viên và thuộc train.txt.
-# official dùng toàn bộ train.txt với mask chuẩn BDD100K.
-train_source: student
-student_mask_dir: student_masks/train
-student_mask_suffix: _train_id.png

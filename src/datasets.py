@@ -1,4 +1,4 @@
-"""Ghép BDD100K theo stem và giữ mask học viên bên ngoài tập đánh giá."""
+"""Ghép ảnh với mask gốc BDD100K theo stem và danh sách split chung."""
 
 from pathlib import Path
 import re
@@ -30,23 +30,13 @@ def validate_splits(directory):
         raise ValueError("vis_ids phải là tập con của test.")
 
 
-def paired_paths(cfg, split, train_source=None):
+def paired_paths(cfg, split):
     root = Path(cfg["data_root"])
     folder = SOURCE[split]
     images = root / cfg["img_dir"] / folder
     masks = root / cfg["mask_dir"] / folder
     suffix = cfg["mask_suffix"]
     ids = read_ids(cfg["splits_dir"], split)
-
-    if split == "train" and (train_source or cfg["train_source"]) == "student":
-        masks, suffix = Path(cfg["student_mask_dir"]), cfg["student_mask_suffix"]
-        available = {path.name.removesuffix(suffix) for path in masks.glob(f"*{suffix}") if path.is_file()}
-        illegal = available.difference(ids)
-        if illegal:
-            raise ValueError(f"Mask học viên nằm ngoài train.txt: {', '.join(sorted(illegal)[:5])}")
-        ids = [stem for stem in ids if stem in available]
-        if not ids:
-            raise ValueError(f"Không tìm thấy mask học viên có hậu tố {suffix} trong {masks}.")
 
     for stem in ids:
         yield stem, images / f"{stem}.jpg", masks / f"{stem}{suffix}"
@@ -65,8 +55,8 @@ def read_pair(image_path, mask_path, shape):
 
 
 class BDDSegDataset(Dataset):
-    def __init__(self, cfg, split, transform, train_source=None):
-        self.samples = list(paired_paths(cfg, split, train_source))
+    def __init__(self, cfg, split, transform):
+        self.samples = list(paired_paths(cfg, split))
         self.shape = cfg["orig_size"]
         self.transform = transform
 
