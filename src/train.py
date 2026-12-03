@@ -19,7 +19,7 @@ from .evaluate import loader_for, measure, save_metrics
 from .metrics import summarize
 from .models import build_model, loss_sum
 from .transforms import SegTransform
-from .utils import atomic_write, checkpoint_dir, data_config, load_yaml, run_dir, write_yaml
+from .utils import atomic_write, checkpoint_dir, data_config, load_yaml, run_dir, write_json, write_yaml
 
 LOG_FIELDS = ("iter", "loss", "lr", "sec_per_iter", "minival_miou")
 
@@ -302,6 +302,11 @@ def train(args, device):
                 save_metrics(cfg, "minival", matrix, len(validation.dataset), iteration)
             last_saved = monotonic()
     batches.close()
+    write_json(out / "train_summary.json", {
+        "completed_iters": iteration,
+        "best_minival_miou": best,
+        "train_seconds": train_seconds,
+    })
     print(f"Hoàn tất {iteration} iter | best minival {best:.2%} | {best_path}")
 
 

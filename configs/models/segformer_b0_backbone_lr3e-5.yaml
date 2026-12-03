@@ -1,0 +1,10 @@
+arch: segformer
+name: segformer_b0
+init: cityscapes
+hf_id: nvidia/segformer-b0-finetuned-cityscapes-1024-1024
+lr: 0.00003
+weight_decay: 0.01
+# Backbone giảm một nửa LR. Giữ LR của head ở 0.0006 để cô lập thí nghiệm.
+head_lr_mult: 20
+loss: ce
+warmup_iters: 1500

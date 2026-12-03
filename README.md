@@ -21,8 +21,17 @@ Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-t
 
 1. Đưa ZIP BDD100K semantic segmentation lên Drive. Chọn `DATA_LAYOUT = "kaggle"` cho bản đã dùng để tạo split chung, hoặc `DATA_LAYOUT = "official"` cho hai ZIP `bdd100k_images_10k.zip` và `bdd100k_sem_seg_labels_trainval.zip`.
 2. Chạy bước kiểm tra dữ liệu. Script đối chiếu ID của ảnh và mask gốc với split chung để xác nhận bản tải tương thích.
-3. Chạy lần lượt các ô chuẩn bị, baseline minival, smoke test và train. Giữ cùng tên run, đường dẫn và mask khi resume. Pilot lưu `last.pt` để tiếp tục train và `best.pt` theo mIoU minival.
-4. Bật `FINAL_TEST` khi đã chốt run. Notebook đo baseline và pilot trên test, tạo benchmark và gói ZIP chứa kết quả. Khi giải nén ZIP vào repo, dữ liệu nằm dưới `results/`. Checkpoint vẫn ở Drive.
+3. Chạy lần lượt các ô chuẩn bị, baseline minival, smoke test và hai run fine-tune. Mỗi run có `last.pt` để resume và `best.pt` được chọn theo mIoU minival. Giữ cùng tên run, đường dẫn và mask khi chạy tiếp.
+4. Xem `pilot_minival.csv` để so sánh hai run. Khi đã chốt pilot, bật `FINAL_TEST` để đo baseline và pilot được chọn trên test, tạo benchmark và gói ZIP chứa kết quả. Khi giải nén ZIP vào repo, dữ liệu nằm dưới `results/`. Checkpoint vẫn ở Drive.
+
+### Hai cấu hình fine-tune
+
+| Run | LR backbone | LR head |
+|---|---:|---:|
+| B0 cấu hình ban đầu | `6e-5` | `6e-4` |
+| B0 giảm LR backbone | `3e-5` | `6e-4` |
+
+Hai run khởi tạo độc lập từ cùng checkpoint Cityscapes. Notebook dùng seed `42`, cùng split, batch hiệu dụng 8, cùng lịch LR và mặc định `TRAIN_STEPS = 8_000` cho mỗi run. Tên run gồm cả số bước để checkpoint của các thí nghiệm khác ngân sách luôn lưu riêng. Khi minival hòa điểm, ưu tiên cấu hình ban đầu.
 
 ### Các thành phần
 
@@ -40,16 +49,30 @@ Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-t
 python -m scripts.check_data --n-masks 500
 python -m src.evaluate --model configs/models/segformer_b0.yaml --pretrained-only --split minival
 python -m src.train --smoke
-python -m src.train --run-name segformer_b0__colab_free__vanh
-python -m src.evaluate --run-name segformer_b0__colab_free__vanh --split minival
+RUN_A=segformer_b0__colab_free__vanh_lr6e-5__8000step
+RUN_B=segformer_b0__colab_free__vanh_lr3e-5__8000step
+python -m src.train --run-name "$RUN_A" --max-iters 8000
+python -m src.train --model configs/models/segformer_b0_backbone_lr3e-5.yaml --run-name "$RUN_B" --max-iters 8000
+python -m scripts.select_pilot --pilots "$RUN_A" "$RUN_B"
 ```
 
-Sau khi chốt pilot, chạy thêm hai lệnh `src.evaluate` ở chế độ `--split test`, một cho baseline và một cho pilot. Dùng `src.visualize --compare segformer_b0__zeroshot segformer_b0__colab_free__vanh` để xuất ảnh so sánh và dùng `scripts.update_leaderboard --pilots segformer_b0__colab_free__vanh` để tạo `leaderboard.csv`. Giá trị IoU trong JSON và CSV nằm trong khoảng 0–1. `delta_vs_baseline` là chênh lệch tuyệt đối trên cùng thang đo.
+Sau khi chốt pilot, lấy tên run ở trường `winner` trong `pilot_selection.json` để điền vào biến `PILOT`.
+
+```bash
+BASELINE=segformer_b0__zeroshot
+PILOT="$RUN_A"  # Đổi thành "$RUN_B" nếu bảng minival chọn run B.
+python -m src.evaluate --model configs/models/segformer_b0.yaml --pretrained-only --split test
+python -m src.evaluate --run-name "$PILOT" --split test
+python -m src.visualize --compare "$BASELINE" "$PILOT"
+python -m scripts.update_leaderboard --pilots "$PILOT"
+```
+
+IoU trong JSON và CSV nằm trong khoảng 0–1. `delta_vs_baseline` là chênh lệch tuyệt đối trên cùng thang đo.
 
 ### Dùng checkpoint để pre-label
 
 ```bash
-python -m src.prelabel --run-name segformer_b0__colab_free__vanh \
+python -m src.prelabel --run-name "$PILOT" \
   --images /content/demo.jpg --output /content/predicted_masks
 ```
 
