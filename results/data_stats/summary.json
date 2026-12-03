@@ -1,0 +1,6 @@
+{
+ "split": "train",
+ "n_images": 6500,
+ "total_pixels": 5990400000,
+ "ignore_ratio_percent": 18.649
+}
