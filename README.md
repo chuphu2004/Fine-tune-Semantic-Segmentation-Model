@@ -19,7 +19,7 @@ Fine-tune một model semantic segmentation bằng ảnh và mask semantic gốc
 
 Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-tune-Semantic-Segmentation-Model/blob/vanh/notebooks/colab_train.ipynb), chọn GPU rồi sửa ô cấu hình Drive. Nhánh này dùng SegFormer-B0 Cityscapes cho cả baseline và pilot. Các run lưu riêng dưới `MyDrive/M33/vanh/bdd100k/<layout>/`, với checkpoint và kết quả ở hai thư mục khác nhau.
 
-1. Đưa ZIP BDD100K semantic segmentation lên Drive. Chọn `DATA_LAYOUT = "kaggle"` cho bản đã dùng để tạo split chung, hoặc `DATA_LAYOUT = "official"` cho hai ZIP `bdd100k_images_10k.zip` và `bdd100k_sem_seg_labels_trainval.zip`.
+1. Giữ `DATA_SOURCE = "auto"` và `DATA_LAYOUT = "kaggle"`. Notebook dùng ZIP trên Drive nếu có sẵn, hoặc tải thẳng bản Kaggle version 2 vào Colab nếu chưa có. Bản tải khoảng 8,2 GB, chỉ giải nén ảnh và mask segmentation phục vụ train và đánh giá. Chọn `DATA_LAYOUT = "official"` nếu Drive đã có hai ZIP `bdd100k_images_10k.zip` và `bdd100k_sem_seg_labels_trainval.zip`.
 2. Chạy bước kiểm tra dữ liệu. Script đối chiếu ID của ảnh và mask gốc với split chung để xác nhận bản tải tương thích.
 3. Chạy lần lượt các ô chuẩn bị, baseline minival, smoke test và hai run fine-tune. Mỗi run có `last.pt` để resume và `best.pt` được chọn theo mIoU minival. Giữ cùng tên run, đường dẫn và mask khi chạy tiếp.
 4. Xem `pilot_minival.csv` để so sánh hai run. Khi đã chốt pilot, bật `FINAL_TEST` để đo baseline và pilot được chọn trên test, tạo benchmark và gói ZIP chứa kết quả. Khi giải nén ZIP vào repo, dữ liệu nằm dưới `results/`. Checkpoint vẫn ở Drive.
