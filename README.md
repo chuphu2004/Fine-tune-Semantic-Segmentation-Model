@@ -24,6 +24,8 @@ Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-t
 3. Xem phân tích dữ liệu và baseline minival trước khi bật `RUN_TRAIN`. Mỗi run có `last.pt` để resume và `best.pt` được chọn theo mIoU minival. Giữ cùng tên run, đường dẫn và mask khi chạy tiếp.
 4. So mIoU trong `pilot_minival.csv` và IoU từng lớp trong `pilot_minival_per_class.csv`. Khi đã chốt pilot, bật `FINAL_TEST` để đo baseline và pilot được chọn trên test, tạo benchmark và gói ZIP chứa kết quả. Khi giải nén ZIP vào repo, dữ liệu nằm dưới `results/`. Checkpoint vẫn ở Drive.
 
+Ô fine-tune cập nhật thanh tiến độ của smoke test và từng run, gồm số bước, giây mỗi bước và thời gian train còn lại ước tính. Kết quả minival và thời điểm ghi checkpoint được in riêng.
+
 ### Phân tích dữ liệu trước khi fine-tune
 
 Bộ BDD100K có mask gốc cho 19 lớp và dùng cùng thứ tự trainId với checkpoint Cityscapes. Đây là điều kiện để giữ nguyên head khi fine-tune. Trên split train, các lớp như mặt đường và bầu trời chiếm nhiều pixel, còn xe đạp, người đi xe và tàu hỏa có ít pixel. `scripts.class_stats` xuất tỉ lệ pixel, số ảnh chứa từng lớp ở train và minival, tỉ lệ ignore và ảnh overlay. Các lớp có ít ảnh minival cần được đọc cùng số lượng mẫu khi so IoU.
@@ -43,7 +45,7 @@ Hai run khởi tạo độc lập từ B0 Cityscapes. Cả hai giữ LR backbone
 
 | Thư mục | Nội dung |
 |---|---|
-| `configs/` | Layout BDD100K Kaggle và ZIP chính thức, SegFormer-B0 Cityscapes và profile GPU cho Colab và RTX 4050 local. |
+| `configs/` | Layout BDD100K Kaggle và ZIP chính thức, SegFormer-B0 Cityscapes và profile Colab GPU FP16. |
 | `splits/` | 6.500 ID train, 500 minival, 1.000 test và 24 ảnh visualization. Danh sách lấy nguyên từ split chung của nhóm tại commit `ad94b91`. |
 | `scripts/` | Chuẩn bị ZIP, kiểm tra dữ liệu, thống kê lớp và tổng hợp benchmark. |
 | `src/` | Dataset, augmentation, train, resume, metric, đánh giá, biểu đồ và sinh mask pre-label. |
@@ -75,31 +77,6 @@ python -m scripts.update_leaderboard --pilots "$PILOT"
 ```
 
 IoU trong JSON và CSV nằm trong khoảng 0–1. `delta_vs_baseline` là chênh lệch tuyệt đối trên cùng thang đo.
-
-### Chạy trên RTX 4050 Laptop 6 GB (WSL2)
-
-Từ root repo, tạo môi trường riêng và kiểm tra CUDA.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cu128
-python -m pip install -r requirements.txt
-python -c 'import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))'
-```
-
-Trỏ tới bộ BDD100K tương thích với split chung. Ví dụ bên dưới dùng layout Kaggle. Với bản ZIP chính thức, dùng `--data configs/data_official.yaml` và trỏ tới thư mục `bdd100k` tương ứng.
-
-```bash
-export M33_DATA_ROOT="$PWD/bdd100k_seg/bdd100k/seg"
-HW=configs/hw/rtx4050_6gb.yaml
-python -m scripts.check_data --n-masks 500
-python -m src.train --hw "$HW" --smoke
-```
-
-Các run mới dùng `--hw "$HW"` và tên riêng, ví dụ `segformer_b0__rtx4050_6gb__ce`. Giữ số bước và split như thí nghiệm gốc khi cần so sánh. Tiếp tục bằng cùng lệnh và tên run nếu train bị ngắt.
-
-Để đo lại pilot đã train trên Colab, chép `config.yaml` vào `results/<run>/` và `best.pt` vào `checkpoints/<run>/`. Giữ `M33_DATA_ROOT` trỏ tới **cùng layout dữ liệu** với run gốc, sau đó chạy `python -m src.evaluate --run-name <run> --split minival`. Lệnh dùng checkpoint đã train mà không cần fine-tune lại.
 
 ### Dùng checkpoint để pre-label
 

@@ -23,6 +23,31 @@ from .utils import atomic_write, checkpoint_dir, data_config, load_yaml, run_dir
 LOG_FIELDS = ("iter", "loss", "lr", "sec_per_iter", "minival_miou")
 
 
+def format_duration(seconds):
+    hours, seconds = divmod(math.ceil(seconds), 3600)
+    minutes, seconds = divmod(seconds, 60)
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+
+
+def format_progress(phase, completed, total, elapsed, sec_per_step=None, images_per_step=None):
+    if total is None:
+        position = f"{completed}/? bước"
+    else:
+        fraction = min(completed / total, 1)
+        filled = int(fraction * 20)
+        bar = "█" * filled + "░" * (20 - filled)
+        position = f"[{bar}] {fraction:6.2%} | {completed}/{total} bước"
+
+    parts = [f"{phase} · {position}", f"Đã train {format_duration(elapsed)}"]
+    if sec_per_step:
+        parts.append(f"{sec_per_step:.3f} s/bước")
+        if images_per_step:
+            parts.append(f"{images_per_step / sec_per_step:.1f} ảnh/s")
+        if total is not None:
+            parts.append(f"Còn ~{format_duration(max(total - completed, 0) * sec_per_step)}")
+    return " | ".join(parts)
+
+
 class EpochSamples(Sampler):
     """Xáo trộn theo epoch và bắt đầu đúng batch mà last.pt đã lưu."""
 
@@ -155,6 +180,7 @@ def new_scaler(device, precision):
 
 
 def smoke(args, device):
+    print("Smoke test: nạp model và kiểm tra bước train đầu.", flush=True)
     cfg = run_config(args)
     data, hw, mcfg = cfg["data"], cfg["hw"], cfg["model"]
     augmented = BDDSegDataset(data, "train", SegTransform(data, hw, train=True))
@@ -174,23 +200,35 @@ def smoke(args, device):
     plain = BDDSegDataset(data, "train", SegTransform(data, hw))
     eight = Subset(plain, list(range(8)))
     loader = DataLoader(eight, batch_size=min(hw["eval_batch_size"], 8))
+    print("Smoke test: chấm 8 ảnh trước khi train thử.", flush=True)
     before = summarize(measure(model, loader, hw["precision"], device))["miou"]
     model.train()
     set_lr(optimizer, mcfg["warmup_iters"], mcfg["warmup_iters"], None)
     iterator = iter(loader)
-    for _ in range(args.smoke_iters):
+    start = monotonic()
+    interval_start = start
+    interval_step = 0
+    print(format_progress("Smoke", 0, args.smoke_iters, 0), flush=True)
+    for iteration in range(1, args.smoke_iters + 1):
         batch = next(iterator, None)
         if batch is None:
             iterator = iter(loader)
             batch = next(iterator)
         step(model, optimizer, scaler, [batch], hw["precision"], device, weights)
+        if iteration % 25 == 0 or iteration == args.smoke_iters:
+            now = monotonic()
+            speed = (now - interval_start) / (iteration - interval_step)
+            print(format_progress("Smoke", iteration, args.smoke_iters, now - start, speed), flush=True)
+            interval_start, interval_step = now, iteration
+    print("Smoke test: chấm lại 8 ảnh.", flush=True)
     after = summarize(measure(model, loader, hw["precision"], device))["miou"]
-    print(f"Smoke test: loss {loss:.4f} | mIoU 8 ảnh {before:.2%} → {after:.2%}")
+    print(f"Smoke test: loss {loss:.4f} | mIoU 8 ảnh {before:.2%} → {after:.2%}", flush=True)
     if after <= 0.6:
         raise ValueError("Smoke test cần mIoU > 60% trên 8 ảnh train sau overfit.")
 
 
 def train(args, device):
+    print(f"Train: chuẩn bị dữ liệu và checkpoint cho {args.run_name}.", flush=True)
     cfg = run_config(args)
     out = run_dir(args.run_name)
     checkpoints = checkpoint_dir(args.run_name)
@@ -258,6 +296,9 @@ def train(args, device):
         save_metrics(cfg, "minival", pending_minival, len(validation.dataset), iteration)
     last_saved, window_time, window_loss, window_count = monotonic(), 0.0, 0.0, 0
     architecture = model.config.to_dict()
+    first_update = iteration + 10
+    images_per_step = hw["batch_size"] * hw["accum"]
+    print(format_progress("Train", iteration, total, train_seconds), flush=True)
     while total is None or iteration < total:
         model.train()
         warmup_steps = min(warmup, max(1, total // 2)) if total is not None else warmup
@@ -287,20 +328,28 @@ def train(args, device):
                 if total < 8000:
                     print("Ngân sách dưới mức 8.000 iter trong pipeline nhóm.", flush=True)
 
+        should_evaluate = total is not None and (iteration % hw["eval_interval"] == 0 or iteration == total)
+        log_step = iteration % 50 == 0 or should_evaluate
+        if log_step or iteration == first_update:
+            speed = window_time / window_count
+            status = format_progress("Train", iteration, total, train_seconds, speed, images_per_step)
+            print(f"{status} | loss {window_loss / window_count:.4f}", flush=True)
+
         miou, improved = None, False
-        if total is not None and (iteration % hw["eval_interval"] == 0 or iteration == total):
+        if should_evaluate:
+            print(f"Đang chấm minival ở bước {iteration}...", flush=True)
+            eval_start = monotonic()
             matrix = measure(model, validation, hw["precision"], device)
             miou = summarize(matrix)["miou"]
+            print(f"Minival bước {iteration}: {miou:.2%} mIoU | {format_duration(monotonic() - eval_start)}", flush=True)
             if miou > best:
                 best, improved = miou, True
 
-        if iteration % 50 == 0 or miou is not None:
+        if log_step:
             row = (iteration, window_loss / window_count, optimizer.param_groups[0]["lr"],
                    window_time / window_count, miou)
             with log_path.open("a", newline="", encoding="utf-8") as stream:
                 csv.writer(stream).writerow(row)
-            print(f"Iter {iteration}/{total or '?'} | loss {row[1]:.4f} | "
-                  f"{row[3]:.3f}s/iter | minival {f'{miou:.2%}' if miou is not None else '—'}", flush=True)
             window_time, window_loss, window_count = 0.0, 0.0, 0
 
         if improved or iteration % 1000 == 0 or iteration == total or monotonic() - last_saved >= 900:
@@ -318,6 +367,8 @@ def train(args, device):
                 persist_best(best_path, payload)
                 save_metrics(cfg, "minival", matrix, len(validation.dataset), iteration)
             last_saved = monotonic()
+            print(f"Đã lưu checkpoint ở bước {iteration}"
+                  + (" | best.pt mới" if improved else ""), flush=True)
     batches.close()
     write_json(out / "train_summary.json", {
         "completed_iters": iteration,
@@ -346,7 +397,7 @@ def main():
     if (args.max_iters is not None and args.max_iters < 1) or args.smoke_iters < 1:
         parser.error("Số iter phải dương.")
     if args.device == "cuda" and not torch.cuda.is_available():
-        parser.error("Chưa thấy CUDA. Kiểm tra GPU, driver và bản PyTorch CUDA của môi trường hiện tại.")
+        parser.error("Chưa thấy CUDA. Trên Colab hãy chọn runtime GPU.")
     torch.manual_seed(42)
     (smoke if args.smoke else train)(args, torch.device(args.device))
 
