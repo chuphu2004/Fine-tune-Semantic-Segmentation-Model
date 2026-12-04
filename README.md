@@ -22,7 +22,7 @@ Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-t
 1. Giữ `DATA_SOURCE = "auto"` và `DATA_LAYOUT = "kaggle"`. Notebook dùng ZIP trên Drive nếu có sẵn, hoặc tải thẳng bản Kaggle version 2 vào Colab nếu chưa có. Bản tải khoảng 8,2 GB, chỉ giải nén ảnh và mask segmentation phục vụ train và đánh giá. Chọn `DATA_LAYOUT = "official"` nếu Drive đã có hai ZIP `bdd100k_images_10k.zip` và `bdd100k_sem_seg_labels_trainval.zip`.
 2. Chạy bước kiểm tra dữ liệu. Script đối chiếu ID của ảnh và mask gốc với split chung để xác nhận bản tải tương thích.
 3. Xem phân tích dữ liệu và baseline minival trước khi bật `RUN_TRAIN`. Mỗi run có `last.pt` để resume và `best.pt` được chọn theo mIoU minival. Giữ cùng tên run, đường dẫn và mask khi chạy tiếp.
-4. So mIoU trong `pilot_minival.csv` và IoU từng lớp trong `pilot_minival_per_class.csv`. Khi đã chốt pilot, bật `FINAL_TEST` để đo baseline và pilot được chọn trên test, tạo benchmark và gói ZIP chứa kết quả. Khi giải nén ZIP vào repo, dữ liệu nằm dưới `results/`. Checkpoint vẫn ở Drive.
+4. Xem bảng mIoU của hai run và IoU từng lớp ngay trong notebook. Hai bảng cũng được lưu thành `pilot_minival.csv` và `pilot_minival_per_class.csv`. Khi đã chốt pilot, bật `FINAL_TEST` để đo baseline và pilot được chọn trên test, tạo benchmark và gói ZIP chứa kết quả. Giữ `FINAL_TEST = False` khi chỉ muốn xem lại bảng test đã lưu. Khi giải nén ZIP vào repo, dữ liệu nằm dưới `results/`. Checkpoint vẫn ở Drive.
 
 Ô fine-tune cập nhật thanh tiến độ của smoke test và từng run, gồm số bước, giây mỗi bước và thời gian train còn lại ước tính. Kết quả minival và thời điểm ghi checkpoint được in riêng.
 
