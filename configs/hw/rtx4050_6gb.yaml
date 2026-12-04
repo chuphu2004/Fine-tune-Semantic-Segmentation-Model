@@ -1,0 +1,12 @@
+# Giữ batch hiệu dụng và kích thước ảnh như run Colab để so sánh.
+name: rtx4050_6gb
+precision: fp16
+base_short: 512
+crop_size: [512, 512]
+batch_size: 4
+accum: 2
+eval_batch_size: 2
+num_workers: 2
+max_iters: 20000
+time_budget_hours: 6
+eval_interval: 2500

@@ -43,7 +43,7 @@ Hai run khởi tạo độc lập từ B0 Cityscapes. Cả hai giữ LR backbone
 
 | Thư mục | Nội dung |
 |---|---|
-| `configs/` | Layout BDD100K Kaggle và ZIP chính thức, SegFormer-B0 Cityscapes và profile Colab GPU FP16. |
+| `configs/` | Layout BDD100K Kaggle và ZIP chính thức, SegFormer-B0 Cityscapes và profile GPU cho Colab và RTX 4050 local. |
 | `splits/` | 6.500 ID train, 500 minival, 1.000 test và 24 ảnh visualization. Danh sách lấy nguyên từ split chung của nhóm tại commit `ad94b91`. |
 | `scripts/` | Chuẩn bị ZIP, kiểm tra dữ liệu, thống kê lớp và tổng hợp benchmark. |
 | `src/` | Dataset, augmentation, train, resume, metric, đánh giá, biểu đồ và sinh mask pre-label. |
@@ -75,6 +75,31 @@ python -m scripts.update_leaderboard --pilots "$PILOT"
 ```
 
 IoU trong JSON và CSV nằm trong khoảng 0–1. `delta_vs_baseline` là chênh lệch tuyệt đối trên cùng thang đo.
+
+### Chạy trên RTX 4050 Laptop 6 GB (WSL2)
+
+Từ root repo, tạo môi trường riêng và kiểm tra CUDA.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r requirements.txt
+python -c 'import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))'
+```
+
+Trỏ tới bộ BDD100K tương thích với split chung. Ví dụ bên dưới dùng layout Kaggle. Với bản ZIP chính thức, dùng `--data configs/data_official.yaml` và trỏ tới thư mục `bdd100k` tương ứng.
+
+```bash
+export M33_DATA_ROOT="$PWD/bdd100k_seg/bdd100k/seg"
+HW=configs/hw/rtx4050_6gb.yaml
+python -m scripts.check_data --n-masks 500
+python -m src.train --hw "$HW" --smoke
+```
+
+Các run mới dùng `--hw "$HW"` và tên riêng, ví dụ `segformer_b0__rtx4050_6gb__ce`. Giữ số bước và split như thí nghiệm gốc khi cần so sánh. Tiếp tục bằng cùng lệnh và tên run nếu train bị ngắt.
+
+Để đo lại pilot đã train trên Colab, chép `config.yaml` vào `results/<run>/` và `best.pt` vào `checkpoints/<run>/`. Giữ `M33_DATA_ROOT` trỏ tới **cùng layout dữ liệu** với run gốc, sau đó chạy `python -m src.evaluate --run-name <run> --split minival`. Lệnh dùng checkpoint đã train mà không cần fine-tune lại.
 
 ### Dùng checkpoint để pre-label
 

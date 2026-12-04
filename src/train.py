@@ -346,7 +346,7 @@ def main():
     if (args.max_iters is not None and args.max_iters < 1) or args.smoke_iters < 1:
         parser.error("Số iter phải dương.")
     if args.device == "cuda" and not torch.cuda.is_available():
-        parser.error("Chưa thấy CUDA. Trên Colab hãy chọn runtime GPU.")
+        parser.error("Chưa thấy CUDA. Kiểm tra GPU, driver và bản PyTorch CUDA của môi trường hiện tại.")
     torch.manual_seed(42)
     (smoke if args.smoke else train)(args, torch.device(args.device))
 

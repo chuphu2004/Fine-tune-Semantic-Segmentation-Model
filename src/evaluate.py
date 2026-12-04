@@ -15,7 +15,9 @@ from .datasets import BDDSegDataset
 from .metrics import confusion, summarize
 from .models import build_model, logits_at
 from .transforms import SegTransform
-from .utils import atomic_write, checkpoint_dir, data_config, load_yaml, run_dir, write_json, write_yaml
+from .utils import (
+    atomic_write, checkpoint_dir, data_config, load_yaml, run_dir, with_data_root, write_json, write_yaml,
+)
 
 
 def loader_for(cfg, split, device):
@@ -77,6 +79,8 @@ def load_run(name, device):
         snapshot = torch.load(checkpoint_dir(name) / "best.pt", map_location="cpu", weights_only=True)
         if snapshot["config"] != cfg:
             raise ValueError(f"best.pt và config.yaml của {name} không khớp.")
+    # Kiểm tra checkpoint trước, sau đó mới đổi đường dẫn ảnh/mask cho máy hiện tại.
+    cfg["data"] = with_data_root(cfg["data"])
     model = build_model(cfg["model"], snapshot).to(device).eval()
     return cfg, model, snapshot["iter"] if snapshot else 0
 

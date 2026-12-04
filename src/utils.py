@@ -14,11 +14,13 @@ def load_yaml(path):
         return yaml.safe_load(stream)
 
 
+def with_data_root(cfg):
+    """Dùng đường dẫn dữ liệu của máy hiện tại mà không sửa cấu hình đã lưu."""
+    return {**cfg, "data_root": os.environ.get("M33_DATA_ROOT") or cfg["data_root"]}
+
+
 def data_config(path):
-    cfg = load_yaml(path)
-    # Notebook truyền đường dẫn riêng theo phiên, YAML vẫn dùng được trên máy khác.
-    cfg["data_root"] = os.environ.get("M33_DATA_ROOT") or cfg["data_root"]
-    return cfg
+    return with_data_root(load_yaml(path))
 
 
 def run_dir(name):
