@@ -15,7 +15,7 @@ from torch.utils.data import DataLoader
 
 from .constants import CLASS_NAMES
 from .datasets import make_dataset
-from .metrics import confusion, summarize
+from .metrics import ap_hist, confusion, summarize
 from .models import build_model
 from .transforms import build_transforms
 from .utils import ROOT, autocast, build_config, ckpt_dir, dump_yaml, load_yaml, resolve, run_dir, write_env
@@ -46,26 +46,35 @@ def predict(model, images, out_size, precision, tta=False):
 
 
 @torch.no_grad()
-def run_eval(model, loader, precision, tta=False):
+def run_eval(model, loader, precision, tta=False, ap=False):
+    """-> confusion (numpy); with ap=True -> (confusion, ap_hist) for pixel-level mAP."""
     model.eval()
-    conf = None
+    conf = hist = None
     for images, masks, _ in loader:
         images, masks = images.cuda(non_blocking=True), masks.cuda(non_blocking=True)
-        c = confusion(predict(model, images, masks.shape[-2:], precision, tta).argmax(1), masks)
+        out = predict(model, images, masks.shape[-2:], precision, tta)
+        c = confusion(out.argmax(1), masks)
         conf = c if conf is None else conf + c
-    return conf.cpu().numpy()
+        if ap:  # predict returns logits, or the sum of 2 softmaxes with tta
+            h = ap_hist(out / 2 if tta else out.softmax(1), masks)
+            hist = h if hist is None else hist + h
+    return (conf.cpu().numpy(), hist.cpu().numpy()) if ap else conf.cpu().numpy()
 
 
-def save_metrics(out, tag, conf, **extra):
-    """results/<run>/metrics_<tag>.json, per_class_<tag>.csv, confusion_<tag>.npy (pipeline.md §7)."""
-    res = summarize(conf)
+def save_metrics(out, tag, conf, hist=None, **extra):
+    """results/<run>/metrics_<tag>.json, per_class_<tag>.csv, confusion_<tag>.npy (pipeline.md §7),
+    + ap_hist_<tag>.npy when hist is given (PR curves / mAP)."""
+    res = summarize(conf, hist)
     res.update(extra)
     (out / f"metrics_{tag}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    ap = res.get("per_class_ap", {})
     with open(out / f"per_class_{tag}.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["class", "iou", "acc"])
-        w.writerows([n, res["per_class"][n], res["per_class_acc"][n]] for n in CLASS_NAMES)
+        w.writerow(["class", "iou", "acc", "ap"])
+        w.writerows([n, res["per_class"][n], res["per_class_acc"][n], ap.get(n, "")] for n in CLASS_NAMES)
     np.save(out / f"confusion_{tag}.npy", conf)
+    if hist is not None:
+        np.save(out / f"ap_hist_{tag}.npy", hist)
     return res
 
 
@@ -98,12 +107,12 @@ def main(argv=None):
         print("NOTE: test split = final report only; never use it to pick checkpoints or hyperparameters.")
     cfg, model, info = load_run(a.run_name)
     loader = eval_loader(cfg, a.split)
-    conf = run_eval(model, loader, cfg["hw"]["precision"], a.tta)
+    conf, hist = run_eval(model, loader, cfg["hw"]["precision"], a.tta, ap=True)
     tag = a.split + ("_tta" if a.tta else "")
-    res = save_metrics(run_dir(a.run_name), tag, conf, n_images=len(loader.dataset),
+    res = save_metrics(run_dir(a.run_name), tag, conf, hist, n_images=len(loader.dataset),
                        eval_res=cfg["data"]["orig_size"], tta=a.tta, **info)
-    print(f"{a.run_name} {tag}: mIoU {res['miou']:.4f} pixel_acc {res['pixel_acc']:.4f} macc {res['macc']:.4f} "
-          f"({res['n_images']} images, {info['ckpt']} iter {info['iter']})")
+    print(f"{a.run_name} {tag}: mIoU {res['miou']:.4f} mAP {res['map']:.4f} pixel_acc {res['pixel_acc']:.4f} "
+          f"macc {res['macc']:.4f} ({res['n_images']} images, {info['ckpt']} iter {info['iter']})")
     for n in CLASS_NAMES:
         v = res["per_class"][n]
         print(f"  {n:14s} {'nan' if v is None else f'{v:.4f}'}")

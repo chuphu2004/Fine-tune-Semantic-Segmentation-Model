@@ -1,4 +1,5 @@
 """Self-checks for metrics, transforms, LR schedule and config overrides. Run: python tests/test_core.py"""
+import math
 import random
 import sys
 from pathlib import Path
@@ -7,8 +8,8 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.metrics import confusion, summarize  # noqa: E402
-from src.train import budget_iters, lr_factor  # noqa: E402
+from src.metrics import ap_hist, average_precision, confusion, summarize  # noqa: E402
+from src.train import budget_iters, epoch_pos, lr_factor  # noqa: E402
 from src.transforms import EvalTransform, TrainTransform  # noqa: E402
 from src.utils import apply_overrides  # noqa: E402
 
@@ -83,6 +84,43 @@ def test_ensemble():
     c_good, c_bad, c_mix = score(members, loader, [[1.0, 0.0], [0.0, 1.0], [0.7, 0.3]])
     assert summarize(c_good)["pixel_acc"] == 1 and summarize(c_bad)["pixel_acc"] == 0
     assert summarize(c_mix)["pixel_acc"] == 1
+
+
+def test_average_precision():
+    g = torch.Generator().manual_seed(0)
+    gt = torch.randint(0, 3, (2, 16, 16), generator=g)
+    gt[0, :2] = 255
+    # scores on bin centres -> histogram AP must equal the exact tie-aware AP
+    prob = (torch.randint(0, 10, (2, 3, 16, 16), generator=g).float() + 0.5) / 10
+    ap = average_precision(ap_hist(prob, gt, n=3, bins=10).numpy())
+    keep = gt != 255
+    for c in range(3):
+        s, y = prob[:, c][keep].numpy(), (gt[keep] == c).numpy()
+        ts = np.unique(s)[::-1]
+        tp = np.array([y[s >= t].sum() for t in ts])
+        fp = np.array([(~y)[s >= t].sum() for t in ts])
+        exact = (np.diff(tp, prepend=0) * tp / (tp + fp)).sum() / y.sum()
+        assert abs(ap[c] - exact) < 1e-9, (c, ap[c], exact)
+    perfect = torch.nn.functional.one_hot(gt.clamp(max=2), 3).permute(0, 3, 1, 2).float()
+    assert np.allclose(average_precision(ap_hist(perfect, gt, n=3).numpy()), 1)
+    assert np.isnan(average_precision(ap_hist(prob, torch.zeros_like(gt), n=3).numpy())[1])  # class 1 absent
+
+
+def test_epoch_pos():
+    from fractions import Fraction
+    for batches, accum, total in ((1625, 2, 20000), (1625, 3, 5000), (7, 1, 30)):
+        ipe = Fraction(batches, accum)
+        prev, ends = (0, 0, 0), []
+        for it in range(1, total + 1):
+            e, k, n = epoch_pos(it, ipe, total)
+            assert 1 <= k <= n and (k == prev[1] + 1 if e == prev[0] else (k == 1 and e == prev[0] + 1))
+            if k == n:
+                ends.append(it)
+            prev = (e, k, n)
+        assert ends[-1] == total and len(ends) == math.ceil(total / ipe)
+    assert epoch_pos(812, Fraction(1625, 2), 20000) == (1, 812, 812)
+    assert epoch_pos(813, Fraction(1625, 2), 20000) == (2, 1, 813)
+    assert epoch_pos(20000, Fraction(1625, 2), 20000) == (25, 500, 500)
 
 
 def test_overrides():

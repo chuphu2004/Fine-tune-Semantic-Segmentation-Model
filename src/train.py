@@ -6,8 +6,10 @@ python -m src.train --model ... --hw ... --smoke            # smoke test pipelin
 """
 import argparse
 import csv
+import math
 import sys
 import time
+from fractions import Fraction
 
 import torch
 from torch.utils.data import DataLoader, Subset
@@ -23,6 +25,7 @@ from .utils import (atomic_save, autocast, build_config, ckpt_dir, dump_yaml, rn
 SAVE_EVERY_ITERS, SAVE_EVERY_SEC = 1000, 15 * 60
 MEASURE_SKIP, MEASURE_ITERS = 10, 50  # sec/iter measured on iters 11..50 (first ones include cudnn warmup)
 LOG_EVERY = 50
+PROGRESS_EVERY = LOG_EVERY if sys.stdout.isatty() else 10  # piped (notebook run()): redrawn in place, so finer
 LOG_HEADER = ["iter", "loss", "lr", "sec_per_iter", "minival_miou"]
 
 
@@ -48,6 +51,21 @@ def make_optimizer(model, mcfg):
 def budget_iters(hw, sec_per_iter):
     by_time = int(hw["time_budget_hours"] * 3600 * 0.85 / sec_per_iter) // 500 * 500
     return min(hw["max_iters"], by_time)
+
+
+def epoch_pos(it, ipe, total):
+    """Iter `it` (counted from 1) -> (epoch, k, n): it is iter k of the n iters of that 1-based epoch.
+    ipe = optimizer iters per epoch as a Fraction (1625 batches / accum 2 = 812.5); the last epoch ends at total."""
+    e = math.ceil(it / ipe)
+    start = math.floor((e - 1) * ipe)
+    return e, it - start, min(math.floor(e * ipe), total) - start
+
+
+def progress_line(ep, n_ep, k, n, it, total, loss, lr, spi):
+    fill = round(20 * k / n)
+    return (f"[progress] epoch {ep}/{n_ep} |{'#' * fill}{'.' * (20 - fill)}| {100 * k / n:3.0f}% {k}/{n} it | "
+            f"iter {it}/{total} | loss {loss:.4f} | lr {lr:.2e} | {spi:.3f} s/it | "
+            f"epoch eta {(n - k) * spi / 60:.1f} min | total eta {(total - it) * spi / 3600:.2f} h")
 
 
 def forever(loader):
@@ -133,12 +151,15 @@ def train(a):
 
     print(f"{cfg['run_name']}: {len(loader.dataset)} train / {len(minival.dataset)} minival images, "
           f"batch {hw['batch_size']} x accum {hw['accum']}, crop {hw['crop_size']}, {precision}")
+    # epochs = data seen (iter x accum x batch / dataset); approximate across resumes (the loader restarts)
+    ipe = Fraction(len(loader), hw["accum"])
     model.train()
     t_save, t_win, win_loss, win_n, t_measure = time.time(), time.perf_counter(), 0.0, 0, None
+    t_ep, ep_loss, ep_n = time.perf_counter(), 0.0, 0
     while total is None or it < total:
         set_lr(opt, lr_factor(it, warmup, total or 10 ** 9))
-        win_loss += train_step(model, opt, scaler, batches, precision, hw["accum"], mcfg.get("grad_clip"))
-        it, win_n = it + 1, win_n + 1
+        loss = train_step(model, opt, scaler, batches, precision, hw["accum"], mcfg.get("grad_clip"))
+        it, win_n, win_loss, ep_n, ep_loss = it + 1, win_n + 1, win_loss + loss, ep_n + 1, ep_loss + loss
         if total is None:  # new run: fix total_iters from the time budget (pipeline.md §3)
             if it == MEASURE_SKIP:
                 t_measure = time.perf_counter()
@@ -151,15 +172,23 @@ def train(a):
                 if total < 8000:
                     print("WARNING: total_iters < 8000 (pipeline.md §3 minimum): raise time_budget_hours or "
                           "use a smaller model/crop.")
+        if total:  # unknown during the first MEASURE_ITERS of a new run
+            ep, k, n = epoch_pos(it, ipe, total)
+            n_ep = math.ceil(total / ipe)
+            if it % PROGRESS_EVERY == 0 or k == n:
+                spi = (time.perf_counter() - t_win) / win_n
+                print(progress_line(ep, n_ep, k, n, it, total, win_loss / win_n, opt.param_groups[0]["lr"], spi),
+                      flush=True)
+            if k == n:
+                print(f"epoch {ep}/{n_ep} done | iter {it}/{total} | mean loss {ep_loss / ep_n:.4f} | "
+                      f"{(time.perf_counter() - t_ep) / 60:.1f} min", flush=True)
+                t_ep, ep_loss, ep_n = time.perf_counter(), 0.0, 0
         row = None
         if it % LOG_EVERY == 0:
             spi = (time.perf_counter() - t_win) / win_n
             train_sec += spi * win_n
             lr = opt.param_groups[0]["lr"]
             row = [it, round(win_loss / win_n, 5), f"{lr:.3e}", round(spi, 4), ""]
-            eta = (total - it) * spi / 3600 if total else float("nan")
-            print(f"iter {it}/{total} loss {win_loss / win_n:.4f} lr {lr:.2e} {spi:.3f}s/it eta {eta:.1f}h",
-                  flush=True)
             t_win, win_loss, win_n = time.perf_counter(), 0.0, 0
         t_pause = time.perf_counter()
         if it % hw["eval_interval"] == 0 or it == total:
@@ -178,6 +207,7 @@ def train(a):
             save_last()
             t_save = time.time()
         t_win += time.perf_counter() - t_pause  # eval/save time is not training time
+        t_ep += time.perf_counter() - t_pause
     log_file.close()
     print(f"done: {it} iters, best minival mIoU {best:.4f}, checkpoints in {cdir}")
 

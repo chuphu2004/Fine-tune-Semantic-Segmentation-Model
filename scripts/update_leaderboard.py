@@ -8,14 +8,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.utils import ROOT, load_yaml  # noqa: E402
 
 COLUMNS = ["run_name", "model", "init", "hw", "total_iters", "train_hours", "miou_minival", "miou_test",
-           "miou_test_tta", "delta_vs_baseline", "owner"]
+           "miou_test_tta", "map_test", "delta_vs_baseline", "owner"]
 BASELINE = "segformer_b1__zeroshot"  # team baseline (pipeline.md §7)
 LOG_EVERY = 50  # src/train.py logs sec_per_iter averaged over 50 iters
 
 
-def miou(d, tag):
+def miou(d, tag, key="miou"):
     p = d / f"metrics_{tag}.json"
-    return round(json.loads(p.read_text(encoding="utf-8"))["miou"], 4) if p.exists() else ""
+    v = json.loads(p.read_text(encoding="utf-8")).get(key) if p.exists() else None
+    return "" if v is None else round(v, 4)
 
 
 def train_hours(d):
@@ -37,7 +38,8 @@ def main():
                      "hw": "-" if cfg.get("pretrained_only") or cfg.get("ensemble") else cfg["hw"]["name"],
                      "total_iters": cfg["train"]["total_iters"] or 0, "train_hours": train_hours(d),
                      "miou_minival": miou(d, "minival"), "miou_test": miou(d, "test"),
-                     "miou_test_tta": miou(d, "test_tta"), "owner": parts[2] if len(parts) > 2 else ""})
+                     "miou_test_tta": miou(d, "test_tta"), "map_test": miou(d, "test", "map"),
+                     "owner": parts[2] if len(parts) > 2 else ""})
     base = next((r["miou_test"] for r in rows if r["run_name"] == BASELINE), "")
     for r in rows:
         r["delta_vs_baseline"] = round(r["miou_test"] - base, 4) if r["miou_test"] != "" and base != "" else ""
