@@ -15,17 +15,11 @@ Fine-tune một model semantic segmentation bằng ảnh và mask semantic gốc
 
 ---
 
-## Chạy trên Kaggle (nhánh vanh)
-
-1. Tạo Kaggle Notebook và import [kaggle_train.ipynb](notebooks/kaggle_train.ipynb). Trong Settings bật Internet và chọn GPU. Từ repo trên nhánh `vanh`, chạy `git archive --format=zip --prefix=m33-vanh-code/ -o ../m33-vanh-code.zip HEAD src scripts configs splits requirements.txt results/segformer_b0__colab_free__vanh_ce__8000step/diagnosis/classes.csv`. Upload ZIP thành Kaggle Dataset riêng tư và gắn bằng Add Input để notebook đọc code. Notebook hiển thị tên GPU thực tế ở Bước 2.
-2. Dùng Add Input để gắn [BDD100K của solesensei](https://www.kaggle.com/datasets/solesensei/solesensei_bdd100k). Notebook đọc ảnh và mask trực tiếp trong `/kaggle/input`.
-3. Chạy các ô theo thứ tự. Bước 6A chỉnh epoch, batch size và tích lũy gradient. Bật `RUN_TRAIN` ở Bước 6B để chạy hai cấu hình. Xem bảng minival trước khi bật `FINAL_TEST`.
-4. Kết quả và checkpoint nằm trong `/kaggle/working/m33/`. Lưu phiên bản có output bằng Save Version. Ở phiên mới, gắn output đã lưu bằng Add Input rồi điền `PREVIOUS_OUTPUT` ở ô đầu, trỏ tới thư mục có cả `results/` và `checkpoints/`. Dùng cùng cấu hình để tiếp tục từ `last.pt`.
-5. Để phân tích checkpoint CE cũ từ Colab, có thể gắn hai thư mục kết quả/checkpoint cũ theo cùng cấu trúc. Nếu chưa mang checkpoint qua, Bước 5B vẫn hiển thị bảng chẩn đoán đã lưu trong repo.
-
-### Chạy trên Colab
+## Chạy trên Colab (nhánh vanh)
 
 Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-tune-Semantic-Segmentation-Model/blob/vanh/notebooks/colab_train.ipynb), chọn GPU rồi sửa ô cấu hình Drive. Nhánh này dùng SegFormer-B0 Cityscapes cho cả baseline và pilot. Các run lưu riêng dưới `MyDrive/M33/vanh/bdd100k/<layout>/`, với checkpoint và kết quả ở hai thư mục khác nhau.
+
+Nếu repo riêng tư, tải gói code `m33-vanh-code.zip` đã dùng trên Kaggle lên `MyDrive/M33/`. Bước 2 ưu tiên gói này. Bạn cũng có thể mở file `notebooks/colab_train.ipynb` từ máy trong Colab.
 
 1. Giữ `DATA_SOURCE = "auto"` và `DATA_LAYOUT = "kaggle"`. Notebook dùng ZIP trên Drive nếu có sẵn, hoặc tải thẳng bản Kaggle version 2 vào Colab nếu chưa có. Bản tải khoảng 8,2 GB, chỉ giải nén ảnh và mask segmentation phục vụ train và đánh giá. Chọn `DATA_LAYOUT = "official"` nếu Drive đã có hai ZIP `bdd100k_images_10k.zip` và `bdd100k_sem_seg_labels_trainval.zip`.
 2. Chạy bước kiểm tra dữ liệu. Script đối chiếu ID của ảnh và mask gốc với split chung để xác nhận bản tải tương thích.
@@ -44,7 +38,7 @@ Hai run cũ (8.000 bước) so sánh CE và Weighted CE, đạt 49,83% và 48,19
 
 Bước 5B dùng lại CE lần đầu. Ô này xuất precision, recall, lớp nhầm nhiều nhất, ảnh minh họa, độ phủ đèn sau crop và IoU theo thời điểm vào `<run>/diagnosis/`. Metadata lấy từ ZIP Kaggle sẵn trong phiên hoặc đường dẫn JSON/ZIP nhập trong ô; ảnh thiếu metadata thuộc nhóm `unknown`. Đọc điểm từng nhóm cùng số ảnh và IoU từng lớp.
 
-Ở Bước 6A, chỉnh trực tiếp epoch, batch GPU và số lượt tích lũy. Mặc định 10 epoch, 4 ảnh/lượt, tích lũy 2, tương ứng 813 bước/epoch trên 6.500 ảnh (bước cuối epoch tích lũy phần còn lại). Cả hai run dùng CE, cùng seed 42, backbone LR 6e-5 và head LR 6e-4. Run cải tiến có xác suất 50% chọn crop chứa một pixel đèn khi mask sau resize còn đèn. Mỗi epoch chấm minival, chọn best.pt theo mIoU chung. Bước 7 hiển thị IoU từng lớp và chênh lệch; các báo cáo mới nằm trong `benchmark_crop_e<E>_b<B>_a<A>/`.
+Ở Bước 6A, chỉnh trực tiếp epoch, batch GPU và số lượt tích lũy. Notebook Colab đặt 20 epoch cho thí nghiệm tiếp theo, 4 ảnh/lượt, tích lũy 2, tương ứng 813 bước/epoch trên 6.500 ảnh (bước cuối epoch tích lũy phần còn lại). Cả hai run dùng CE, cùng seed 42, backbone LR 6e-5 và head LR 6e-4. Run cải tiến có xác suất 50% chọn crop chứa một pixel đèn khi mask sau resize còn đèn. Mỗi epoch chấm minival, chọn best.pt theo mIoU chung. Bước 7 hiển thị IoU từng lớp và chênh lệch; các báo cáo mới nằm trong `benchmark_crop_e<E>_b<B>_a<A>/`.
 
 ### Các thành phần
 
@@ -83,6 +77,14 @@ python -m scripts.update_leaderboard --pilots "$PILOT"
 ```
 
 IoU trong JSON và CSV nằm trong khoảng 0–1. `delta_vs_baseline` là chênh lệch tuyệt đối trên cùng thang đo.
+
+## Chạy trên Kaggle (nhánh vanh)
+
+1. Tạo Kaggle Notebook và import [kaggle_train.ipynb](notebooks/kaggle_train.ipynb). Trong Settings bật Internet và chọn GPU. Từ repo trên nhánh `vanh`, chạy `git archive --format=zip --prefix=m33-vanh-code/ -o ../m33-vanh-code.zip HEAD src scripts configs splits requirements.txt results/segformer_b0__colab_free__vanh_ce__8000step/diagnosis/classes.csv`. Upload ZIP thành Kaggle Dataset riêng tư và gắn bằng Add Input để notebook đọc code. Notebook hiển thị tên GPU thực tế ở Bước 2.
+2. Dùng Add Input để gắn [BDD100K của solesensei](https://www.kaggle.com/datasets/solesensei/solesensei_bdd100k). Notebook đọc ảnh và mask trực tiếp trong `/kaggle/input`.
+3. Chạy các ô theo thứ tự. Bước 6A chỉnh epoch, batch size và tích lũy gradient. Bật `RUN_TRAIN` ở Bước 6B để chạy hai cấu hình. Xem bảng minival trước khi bật `FINAL_TEST`.
+4. Kết quả và checkpoint nằm trong `/kaggle/working/m33/`. Lưu phiên bản có output bằng Save Version. Ở phiên mới, gắn output đã lưu bằng Add Input rồi điền `PREVIOUS_OUTPUT` ở ô đầu, trỏ tới thư mục có cả `results/` và `checkpoints/`. Dùng cùng cấu hình để tiếp tục từ `last.pt`.
+5. Để phân tích checkpoint CE cũ từ Colab, có thể gắn hai thư mục kết quả/checkpoint cũ theo cùng cấu trúc. Nếu chưa mang checkpoint qua, Bước 5B vẫn hiển thị bảng chẩn đoán đã lưu trong repo.
 
 ### Dùng checkpoint để pre-label
 
