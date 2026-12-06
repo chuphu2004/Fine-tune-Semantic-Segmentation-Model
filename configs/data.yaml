@@ -1,0 +1,14 @@
+# data.md §2. Relative paths are relative to the repo root.
+# Local copy = Kaggle "solesensei_bdd100k" unzipped into the repo root (layout differs from the official zip,
+# see data.md §9). Official zip: data_root <dir>/bdd100k, img_dir images/10k, mask_dir labels/sem_seg/masks,
+# mask_suffix .png
+data_root: bdd100k_seg/bdd100k/seg
+img_dir: images                 # <img_dir>/{train,val}/<stem>.jpg
+mask_dir: labels                # <mask_dir>/{train,val}/<stem><mask_suffix>
+mask_suffix: _train_id.png
+splits_dir: splits              # in the repo
+num_classes: 19
+ignore_index: 255
+orig_size: [720, 1280]          # H, W
+mean: [0.485, 0.456, 0.406]     # ImageNet default; a model config may override
+std: [0.229, 0.224, 0.225]
