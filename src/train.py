@@ -29,7 +29,8 @@ def format_duration(seconds):
     return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
 
-def format_progress(phase, completed, total, elapsed, sec_per_step=None, images_per_step=None):
+def format_progress(phase, completed, total, elapsed, sec_per_step=None, images_per_step=None,
+                    steps_per_epoch=None):
     if total is None:
         position = f"{completed}/? bước"
     else:
@@ -38,7 +39,11 @@ def format_progress(phase, completed, total, elapsed, sec_per_step=None, images_
         bar = "█" * filled + "░" * (20 - filled)
         position = f"[{bar}] {fraction:6.2%} | {completed}/{total} bước"
 
-    parts = [f"{phase} · {position}", f"Đã train {format_duration(elapsed)}"]
+    parts = [f"{phase} · {position}"]
+    if steps_per_epoch:
+        target_epoch = f"{total / steps_per_epoch:.2f}" if total is not None else "?"
+        parts.append(f"Epoch ≈ {completed / steps_per_epoch:.2f}/{target_epoch}")
+    parts.append(f"Đã train {format_duration(elapsed)}")
     if sec_per_step:
         parts.append(f"{sec_per_step:.3f} s/bước")
         if images_per_step:
@@ -298,7 +303,10 @@ def train(args, device):
     architecture = model.config.to_dict()
     first_update = iteration + 10
     images_per_step = hw["batch_size"] * hw["accum"]
-    print(format_progress("Train", iteration, total, train_seconds), flush=True)
+    # Sampler chỉ lấy các micro-batch đủ ảnh trong mỗi epoch.
+    steps_per_epoch = (len(dataset) // hw["batch_size"]) / hw["accum"]
+    print(format_progress("Train", iteration, total, train_seconds,
+                          steps_per_epoch=steps_per_epoch), flush=True)
     while total is None or iteration < total:
         model.train()
         warmup_steps = min(warmup, max(1, total // 2)) if total is not None else warmup
@@ -332,7 +340,8 @@ def train(args, device):
         log_step = iteration % 50 == 0 or should_evaluate
         if log_step or iteration == first_update:
             speed = window_time / window_count
-            status = format_progress("Train", iteration, total, train_seconds, speed, images_per_step)
+            status = format_progress("Train", iteration, total, train_seconds, speed, images_per_step,
+                                     steps_per_epoch=steps_per_epoch)
             print(f"{status} | loss {window_loss / window_count:.4f}", flush=True)
 
         miou, improved = None, False
@@ -372,6 +381,7 @@ def train(args, device):
     batches.close()
     write_json(out / "train_summary.json", {
         "completed_iters": iteration,
+        "completed_epochs": iteration / steps_per_epoch,
         "best_minival_miou": best,
         "train_seconds": train_seconds,
     })
