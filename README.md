@@ -37,7 +37,7 @@ Bộ BDD100K có mask gốc cho 19 lớp và dùng cùng thứ tự trainId vớ
 | B0 + CE | Cross-Entropy | Mốc đối chứng sau fine-tune bằng cùng lịch train. |
 | B0 + weighted CE | Weighted Cross-Entropy | Tăng đóng góp của pixel lớp hiếm có thể cải thiện IoU của các lớp đó. |
 
-Hai run khởi tạo độc lập từ B0 Cityscapes. Cả hai giữ LR backbone `6e-5`, LR head `6e-4`, seed `42`, cùng split, batch hiệu dụng 8 và mặc định `TRAIN_STEPS = 8_000` mỗi run (khoảng **9,85 epoch** trên 6.500 ảnh). Run weighted CE đọc trọng số log nghịch đảo theo tần suất pixel train, với trung bình trọng số bằng 1. Danh sách trọng số được lưu trong config của run để resume có thể dùng đúng cấu hình gốc.
+Hai run khởi tạo độc lập từ B0 Cityscapes. Cả hai giữ LR backbone `6e-5`, LR head `6e-4`, seed `42`, cùng split, batch hiệu dụng 8 và mặc định **10 epoch mỗi run** (`epochs: 10` trong `configs/hw/colab_free.yaml`). Trên 6.500 ảnh, 10 epoch tương ứng 8.125 bước cập nhật. Đổi thành `epochs: 20` để chạy 16.250 bước. Run weighted CE đọc trọng số log nghịch đảo theo tần suất pixel train, với trung bình trọng số bằng 1. Danh sách trọng số được lưu trong config của run để resume có thể dùng đúng cấu hình gốc.
 
 Đọc mIoU và IoU từng lớp để xem weighted CE giúp lớp hiếm ra sao và có làm giảm điểm ở lớp phổ biến hay không. Chọn pilot theo mIoU minival. Khi hòa điểm, ưu tiên CE thường.
 
@@ -58,10 +58,11 @@ python -m scripts.check_data --n-masks 500
 python -m scripts.class_stats
 python -m src.evaluate --model configs/models/segformer_b0.yaml --pretrained-only --split minival
 python -m src.train --smoke
-RUN_A=segformer_b0__colab_free__vanh_ce__8000step
-RUN_B=segformer_b0__colab_free__vanh_weighted_ce__8000step
-python -m src.train --run-name "$RUN_A" --max-iters 8000
-python -m src.train --model configs/models/segformer_b0_weighted.yaml --run-name "$RUN_B" --max-iters 8000
+EPOCHS=10
+RUN_A=segformer_b0__colab_free__vanh_ce__${EPOCHS}epochs
+RUN_B=segformer_b0__colab_free__vanh_weighted_ce__${EPOCHS}epochs
+python -m src.train --run-name "$RUN_A" --epochs "$EPOCHS"
+python -m src.train --model configs/models/segformer_b0_weighted.yaml --run-name "$RUN_B" --epochs "$EPOCHS"
 python -m scripts.select_pilot --vary loss --pilots "$RUN_A" "$RUN_B"
 ```
 

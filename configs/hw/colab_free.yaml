@@ -1,5 +1,3 @@
-# Colab mặc định chạy 8.000 bước/run, tương đương khoảng 9,85 epoch.
-# Cách tính: 8.000 × (4 ảnh × tích lũy 2) / 6.500 ảnh train.
 name: colab_free
 precision: fp16
 base_short: 512
@@ -8,6 +6,7 @@ batch_size: 4
 accum: 2
 eval_batch_size: 2
 num_workers: 2
-max_iters: 20000  # Trần khi tính theo ngân sách giờ. Notebook đặt 8.000 bước.
+epochs: 10  # Đổi thành 20 nếu muốn train 20 epoch cho mỗi cấu hình.
+max_iters: 20000  # Trần khi bỏ epochs và để code ước lượng theo ngân sách giờ.
 time_budget_hours: 6
 eval_interval: 2500

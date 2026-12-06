@@ -30,7 +30,7 @@ def format_duration(seconds):
 
 
 def format_progress(phase, completed, total, elapsed, sec_per_step=None, images_per_step=None,
-                    steps_per_epoch=None):
+                    steps_per_epoch=None, target_epochs=None):
     if total is None:
         position = f"{completed}/? bước"
     else:
@@ -41,8 +41,12 @@ def format_progress(phase, completed, total, elapsed, sec_per_step=None, images_
 
     parts = [f"{phase} · {position}"]
     if steps_per_epoch:
-        target_epoch = f"{total / steps_per_epoch:.2f}" if total is not None else "?"
-        parts.append(f"Epoch ≈ {completed / steps_per_epoch:.2f}/{target_epoch}")
+        epoch = completed / steps_per_epoch
+        if target_epochs is not None:
+            parts.append(f"Epoch {min(epoch, target_epochs):.2f}/{target_epochs}")
+        else:
+            target_epoch = f"{total / steps_per_epoch:.2f}" if total is not None else "?"
+            parts.append(f"Epoch ≈ {epoch:.2f}/{target_epoch}")
     parts.append(f"Đã train {format_duration(elapsed)}")
     if sec_per_step:
         parts.append(f"{sec_per_step:.3f} s/bước")
@@ -173,12 +177,19 @@ def write_log(path, iteration):
 
 
 def run_config(args):
+    hw = load_yaml(args.hw)
+    # Lưu epoch ngoài hw để các run cố định bằng --max-iters cũ vẫn resume được.
+    default_epochs = hw.pop("epochs", None)
+    epochs = args.epochs if args.epochs is not None else default_epochs
+    if args.max_iters is not None:
+        epochs = None
+    if epochs is not None and (type(epochs) is not int or epochs < 1):
+        raise ValueError("Số epoch phải là số nguyên dương.")
     return {
-        "run_name": args.run_name, "model": load_yaml(args.model), "hw": load_yaml(args.hw),
+        "run_name": args.run_name, "model": load_yaml(args.model), "hw": hw,
         "data": data_config(args.data), "pretrained_only": False, "seed": 42,
-        "total_iters": args.max_iters, "timing_seconds": 0.0,
+        "total_iters": args.max_iters, "target_epochs": epochs, "timing_seconds": 0.0,
     }
-
 
 def new_scaler(device, precision):
     return torch.amp.GradScaler("cuda", enabled=device.type == "cuda" and precision == "fp16")
@@ -243,6 +254,8 @@ def train(args, device):
         for key in ("run_name", "model", "data", "hw", "seed"):
             if cfg[key] != progress["config"][key]:
                 raise ValueError(f"Config resume đổi mục {key}. Dùng cùng config hoặc đổi run-name.")
+        if cfg["target_epochs"] != progress["config"].get("target_epochs"):
+            raise ValueError("Không đổi ngân sách epoch khi resume. Hãy dùng lịch cũ hoặc tạo run mới.")
         if args.max_iters is not None and args.max_iters != progress["config"]["total_iters"]:
             raise ValueError("Không đổi --max-iters khi resume. Hãy tạo run mới.")
         cfg = progress["config"]
@@ -252,6 +265,14 @@ def train(args, device):
     data, hw, mcfg = cfg["data"], cfg["hw"], cfg["model"]
     validate_splits(data["splits_dir"])
     dataset = BDDSegDataset(data, "train", SegTransform(data, hw, train=True))
+    batches_per_epoch = len(dataset) // hw["batch_size"]
+    if not batches_per_epoch:
+        raise ValueError("Batch train lớn hơn số ảnh trong dataset.")
+    accum = hw["accum"]
+    target_epochs = cfg.get("target_epochs")
+    target_batches = target_epochs * batches_per_epoch if target_epochs is not None else None
+    if target_batches is not None:
+        cfg["total_iters"] = (target_batches + accum - 1) // accum
     signature = sample_signature(dataset.samples)
     if progress and signature != progress["train_sha256"]:
         raise ValueError("Ảnh hoặc mask train đã đổi. Hãy dùng dữ liệu cũ hoặc tạo run mới.")
@@ -295,24 +316,25 @@ def train(args, device):
     )
 
     total, warmup = cfg["total_iters"], mcfg["warmup_iters"]
-    batches = training_batches(dataset, hw, cfg["seed"], iteration * hw["accum"], device)
+    batches = training_batches(dataset, hw, cfg["seed"], iteration * accum, device)
     validation = loader_for(cfg, "minival", device)
     if pending_minival is not None:
         save_metrics(cfg, "minival", pending_minival, len(validation.dataset), iteration)
-    last_saved, window_time, window_loss, window_count = monotonic(), 0.0, 0.0, 0
+    last_saved = monotonic()
+    window_time, window_loss, window_count, window_images = 0.0, 0.0, 0, 0
     architecture = model.config.to_dict()
     first_update = iteration + 10
-    images_per_step = hw["batch_size"] * hw["accum"]
-    # Sampler chỉ lấy các micro-batch đủ ảnh trong mỗi epoch.
-    steps_per_epoch = (len(dataset) // hw["batch_size"]) / hw["accum"]
+    steps_per_epoch = batches_per_epoch / accum
     print(format_progress("Train", iteration, total, train_seconds,
-                          steps_per_epoch=steps_per_epoch), flush=True)
+                          steps_per_epoch=steps_per_epoch, target_epochs=target_epochs), flush=True)
     while total is None or iteration < total:
         model.train()
         warmup_steps = min(warmup, max(1, total // 2)) if total is not None else warmup
         set_lr(optimizer, iteration, warmup_steps, total)
         start = monotonic()
-        loss = step(model, optimizer, scaler, [next(batches) for _ in range(hw["accum"])],
+        # Bước cuối có thể tích lũy ít micro-batch hơn để dừng đúng cuối epoch.
+        micro_batches = accum if target_batches is None else min(accum, target_batches - iteration * accum)
+        loss = step(model, optimizer, scaler, [next(batches) for _ in range(micro_batches)],
                     hw["precision"], device, weights)
         if not math.isfinite(loss):
             raise ValueError(f"Loss không hữu hạn ở iter {iteration + 1}. Kiểm tra mask hoặc precision.")
@@ -322,6 +344,7 @@ def train(args, device):
         window_time += elapsed
         window_loss += loss
         window_count += 1
+        window_images += micro_batches * hw["batch_size"]
 
         if total is None:
             if iteration > 10:
@@ -340,8 +363,9 @@ def train(args, device):
         log_step = iteration % 50 == 0 or should_evaluate
         if log_step or iteration == first_update:
             speed = window_time / window_count
-            status = format_progress("Train", iteration, total, train_seconds, speed, images_per_step,
-                                     steps_per_epoch=steps_per_epoch)
+            status = format_progress("Train", iteration, total, train_seconds, speed,
+                                     window_images / window_count, steps_per_epoch=steps_per_epoch,
+                                     target_epochs=target_epochs)
             print(f"{status} | loss {window_loss / window_count:.4f}", flush=True)
 
         miou, improved = None, False
@@ -359,7 +383,7 @@ def train(args, device):
                    window_time / window_count, miou)
             with log_path.open("a", newline="", encoding="utf-8") as stream:
                 csv.writer(stream).writerow(row)
-            window_time, window_loss, window_count = 0.0, 0.0, 0
+            window_time, window_loss, window_count, window_images = 0.0, 0.0, 0, 0
 
         if improved or iteration % 1000 == 0 or iteration == total or monotonic() - last_saved >= 900:
             payload = {
@@ -381,7 +405,7 @@ def train(args, device):
     batches.close()
     write_json(out / "train_summary.json", {
         "completed_iters": iteration,
-        "completed_epochs": iteration / steps_per_epoch,
+        "completed_epochs": target_epochs if target_epochs is not None else iteration / steps_per_epoch,
         "best_minival_miou": best,
         "train_seconds": train_seconds,
     })
@@ -400,12 +424,14 @@ def main():
     parser.add_argument("--data", default="configs/data.yaml")
     parser.add_argument("--run-name", default="segformer_b0__colab_free__vanh")
     parser.add_argument("--device", default="cuda", choices=("cpu", "cuda"))
-    parser.add_argument("--max-iters", type=int, help="Số optimizer step cố định cho run thử")
+    length = parser.add_mutually_exclusive_group()
+    length.add_argument("--epochs", type=int, help="Ghi đè số epoch trong cấu hình GPU")
+    length.add_argument("--max-iters", type=int, help="Giữ ngân sách theo số bước cho run cũ hoặc run thử")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--smoke-iters", type=int, default=300)
     args = parser.parse_args()
-    if (args.max_iters is not None and args.max_iters < 1) or args.smoke_iters < 1:
-        parser.error("Số iter phải dương.")
+    if any(value is not None and value < 1 for value in (args.epochs, args.max_iters, args.smoke_iters)):
+        parser.error("Số epoch và số bước phải dương.")
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("Chưa thấy CUDA. Trên Colab hãy chọn runtime GPU.")
     torch.manual_seed(42)

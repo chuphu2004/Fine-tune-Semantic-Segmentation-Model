@@ -98,8 +98,10 @@ def main():
         model_cfg = load_yaml(args.model)
         name = args.run_name or f"{model_cfg['name']}__zeroshot"
         out = run_dir(name)
+        hw_cfg = load_yaml(args.hw)
+        hw_cfg.pop("epochs", None)  # Baseline cũ vẫn dùng được khi đổi ngân sách train.
         cfg = {
-            "run_name": name, "model": model_cfg, "hw": load_yaml(args.hw),
+            "run_name": name, "model": model_cfg, "hw": hw_cfg,
             "data": data_config(args.data), "pretrained_only": True,
         }
         path = out / "config.yaml"

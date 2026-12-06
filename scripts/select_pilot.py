@@ -31,6 +31,7 @@ def select_pilot(pilots, vary="backbone_lr"):
             "hw": cfg["hw"],
             "seed": cfg["seed"],
             "total_iters": cfg["total_iters"],
+            "target_epochs": cfg.get("target_epochs"),
             "train_sha256": cfg["train_sha256"],
             "data": cfg["data"],
             "minival_sha256": metrics["split_sha256"],
