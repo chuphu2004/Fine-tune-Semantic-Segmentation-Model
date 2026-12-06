@@ -1,4 +1,9 @@
 run_name,model,init,hw,total_iters,train_hours,miou_minival,miou_test,miou_test_tta,map_test,delta_vs_baseline,owner
 segformer_b1__gpu_12g__PHU,segformer_b1,cityscapes,gpu_12g,20000,2.0,0.5497,0.6066,0.6159,0.7584,0.1389,PHU
+segformer_b1__gpu_12g__PHUHR,segformer_b1,cityscapes,gpu_12g,20000,1.87,0.546,0.6082,0.6118,0.7717,0.1405,PHUHR
+segformer_b1__gpu_12g__PHULONG,segformer_b1,cityscapes,gpu_12g,40000,4.35,0.549,0.6052,0.6163,0.7506,0.1375,PHULONG
+segformer_b1__gpu_12g__PHUOH,segformer_b1,cityscapes,gpu_12g,20000,2.02,0.5506,0.6042,0.6157,0.7433,0.1365,PHUOH
 segformer_b1__gpu_12g__PHUW,segformer_b1,cityscapes,gpu_12g,20000,1.94,0.5235,0.5861,0.5972,0.7569,0.1184,PHUW
 segformer_b1__zeroshot,segformer_b1,cityscapes,-,0,0,0.4099,0.4677,,0.6081,0.0,
+segformer_b2__gpu_12g__PHU,segformer_b2,cityscapes,gpu_12g,20000,4.53,0.5692,0.6327,0.641,0.7799,0.165,PHU
+segformer_b2__zeroshot,segformer_b2,cityscapes,-,0,0,0.4403,0.5048,,0.6506,0.0371,

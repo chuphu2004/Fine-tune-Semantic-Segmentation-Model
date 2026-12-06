@@ -1,3 +1,7 @@
 date,run_name,commit,model,data_version,change_vs_prev,total_iters,train_hours,miou_minival,miou_test,miou_test_tta,map_test,delta_vs_baseline,status
 2026-12-04,segformer_b1__gpu_12g__PHU,abf4fd7,segformer_b1,data_v0,"run đầu, loss ce",20000,2.0,0.5497,0.6066,0.6159,0.7584,+0.1389,done
 2026-12-05,segformer_b1__gpu_12g__PHUW,abf4fd7,segformer_b1,data_v0,loss ce -> ce_weighted,20000,1.94,0.5235,0.5861,0.5972,0.7569,+0.1184,done
+2026-12-05,segformer_b1__gpu_12g__PHUHR,09d6200-dirty,segformer_b1,data_v0,base_short 512 -> 720 (eval theo base_short),20000,1.87,0.546,0.6082,0.6118,0.7717,+0.1405,done
+2026-12-06,segformer_b1__gpu_12g__PHUOH,09d6200-dirty,segformer_b1,data_v0,loss ce -> ohem (base_short 512),20000,2.02,0.5506,0.6042,0.6157,0.7433,+0.1365,done
+2026-12-06,segformer_b1__gpu_12g__PHULONG,09d6200-dirty,segformer_b1,data_v0,"max_iters 20000 -> 40000 (base_short 512, loss ohem)",40000,4.35,0.549,0.6052,0.6163,0.7506,+0.1375,done
+2026-12-06,segformer_b2__gpu_12g__PHU,09d6200-dirty,segformer_b2,data_v0,"segformer_b1 -> segformer_b2 (base_short 512, loss ohem, 20000 iter)",20000,4.53,0.5692,0.6327,0.641,0.7799,+0.1650,done

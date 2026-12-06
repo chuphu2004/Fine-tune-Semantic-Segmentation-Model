@@ -11,6 +11,24 @@ Tài liệu trong thư mục này:
 | `benchmark.md` | Tốc độ, bộ nhớ, kích thước model, chi phí train |
 | `archive/` | Notebook đã chạy kèm output của từng run |
 
+## 2026-12-06
+- Đã làm:
+  - Queue headless dừng ngay sau PHUHR (lúc PHUOH vừa bắt đầu, chưa tạo file nào). Chạy lại lúc 11:30: PHUHR được bỏ qua vì đã có log phiên, queue chạy tiếp 3 run:
+    - Run 4 `segformer_b1__gpu_12g__PHUOH`: loss `ce` → `ohem`, `base_short` 512, 20000 iter, 2.02 h.
+    - Run 5 `segformer_b1__gpu_12g__PHULONG`: `max_iters` 20000 → 40000 (loss `ohem`, 512), 4.35 h.
+    - Run 6 `segformer_b2__gpu_12g__PHU`: SegFormer-B2 (loss `ohem`, 512, 20000 iter), 4.53 h. Notebook eval thêm zero-shot B2 (`segformer_b2__zeroshot`, test mIoU 0.5048).
+  - Viết nhận xét (mục 11) cho log phiên của PHUHR, PHUOH, PHULONG, B2. Cập nhật `benchmark.md`, `archive/README.md`, `results/leaderboard.csv`, `results/compare/` (8 run), nhật ký sai lệch trong `pipeline.md`.
+- Kết quả / số liệu (chọn chỉ trên minival, lớn hơn hẳn mới thắng; test chỉ để báo cáo):
+  - **`segformer_b2__gpu_12g__PHU` tốt nhất:** minival 0.5692, test 0.6327 (TTA 0.6410), mAP 0.7799. So với run 1: test +0.0260, mAP +0.0215. Lớp yếu tăng rõ (test IoU so với run 1): `wall` +0.1097, `traffic sign` +0.0639, `fence` +0.0629, `rider` +0.0573, `traffic light` +0.0537, `pole` +0.0449. Giá: train 4.53 h, suy luận 54.78 ms / 18.3 FPS (B1 khoảng 21 ms / 47 FPS).
+  - PHUOH: minival 0.5506 > 0.5497 → queue chọn `ohem`. Chênh +0.0009 nằm trong nhiễu (test mIoU −0.0024, mAP −0.0152). User xác nhận vẫn giữ luật chọn, nên `ohem` được dùng cho PHULONG và B2.
+  - PHULONG: minival 0.5490 < 0.5506 → giữ PHUOH. Minival tụt còn khoảng 0.528 ở iter 22000–24000 rồi hồi lại; gấp đôi số iter không vượt mức ~0.55 của B1.
+  - Chi tiết: `runs/<run>.md` mục 11, `benchmark.md`, `results/leaderboard.csv`.
+- Vướng mắc / cần team quyết:
+  - Lớp `train` trên minival chỉ có 16 923 px GT (0.005%), IoU nhảy từ 0 đến 0.26 giữa các run (PHUW 0.26, PHUOH 0.16, PHU 0.14, PHULONG và B2 0). Bỏ `train` ra thì cả ba quyết định trên B1 đảo ngược: PHUHR thắng (+0.0031), PHUOH thua (−0.0002), PHULONG thắng (+0.0070). Đề xuất báo kèm minival mIoU bỏ `train` khi so hai run; chưa đổi luật.
+  - SegFormer-B2 là một dòng khác trong MENU (`pipeline.md` §4). README §0.3 quy định mỗi người một model, nên cần thống nhất với Nam, Việt Anh và ghi vào bảng nhận model.
+  - Tên run dùng hậu tố thí nghiệm (`PHUHR`, `PHUOH`, `PHULONG`) ở vị trí mã owner, nên cột `owner` của `results/leaderboard.csv` và mục "Owner" của log phiên ghi `PHUHR`... thay vì `PHU`. Cần quy ước đặt tên khi một người có nhiều thí nghiệm.
+- Việc tiếp theo: dùng `segformer_b2__gpu_12g__PHU` làm run chính sau khi thống nhất model với team. Có thể thử B2 train dài hơn (minival còn tăng ở iter cuối), B2 với `ce` để tách phần đóng góp của `ohem`, hoặc ensemble B2 với PHUHR (720, mạnh ở vật mảnh). `train` vẫn IoU = 0 ở mọi run: chờ dữ liệu của Thư.
+
 ## 2026-12-05
 - Đã làm:
   - Run 2 `segformer_b1__gpu_12g__PHUW`: loss `ce_weighted`, 20000 iter, 1.94 h.
@@ -20,11 +38,15 @@ Tài liệu trong thư mục này:
   - README quy chế (phân công, log train, QC) nằm trên `main`, không merge vào `phu`.
   - Notebook: hàm `run()` vẽ mỗi epoch một thanh tiến độ tự cập nhật; bước 10 mới chạy benchmark, sinh log phiên và ghi `train_history.csv`. Chạy thử run `TEST` (1700 iter, 3 epoch) qua notebook: chạy đúng, đã xoá kết quả run thử.
   - Archive notebook đã chạy của PHU và PHUW vào `archive/`; notebook trong repo để trống output.
-- Kết quả / số liệu: run 2 test mIoU 0.5861, mAP 0.7569, **kém run 1** (0.6066 / 0.7584). Chi tiết: `runs/segformer_b1__gpu_12g__PHUW.md`.
+  - Thêm loss `ohem` (`src/models.py` hàm `ohem_ce`; khoá `ohem_thresh`, `ohem_min_kept` trong `configs/models/segformer_b*.yaml`; `tests/test_core.py` thêm `test_ohem`). Cách tính: `pipeline.md`, nhật ký sai lệch.
+  - Tối: chạy queue 4 thí nghiệm để cải thiện model mà không đổi dữ liệu. Queue chạy headless (nbclient chạy `notebooks/train_gpu_local.ipynb` một lần mỗi run), chọn cấu hình chỉ trên minival, lớn hơn hẳn mới thắng. Run 3 `segformer_b1__gpu_12g__PHUHR`: `base_short` 512 → 720 (eval cũng ở 720), 20000 iter, 1.87 h, xong lúc 00:03 ngày 06/12.
+- Kết quả / số liệu:
+  - Run 2 test mIoU 0.5861, mAP 0.7569, **kém run 1** (0.6066 / 0.7584). Chi tiết: `runs/segformer_b1__gpu_12g__PHUW.md`.
+  - Run 3 (PHUHR): minival 0.5460 < 0.5497 → giữ 512. Chênh gần như toàn bộ do lớp `train` trên minival (0.136 → 0.008, chỉ 16 923 px GT); bỏ `train` ra thì 720 nhỉnh hơn +0.0031. Test 0.6082 (+0.0016), mAP 0.7717 (+0.0133), TTA 0.6118 (−0.0041). 720 giúp vật mảnh (`pole` +0.0747, `traffic sign` +0.0504) nhưng hại vật lớn và xe (`bicycle` −0.0691, `motorcycle` −0.0515); suy luận 35.45 ms / 28 FPS so với 21.26 ms / 47 FPS. Chi tiết: `runs/segformer_b1__gpu_12g__PHUHR.md`.
 - Vướng mắc / cần team quyết:
   - `src/metrics.py`, `src/evaluate.py` là file dùng chung, đã đổi để thêm mAP. Định dạng cũ giữ nguyên; `per_class_*.csv` thêm cột `ap`; có thêm file `ap_hist_*.npy`.
   - `train` IoU = 0 ở cả hai run: cần dữ liệu thêm (Thư, ưu tiên P1).
-- Việc tiếp theo: giữ `ce`; chờ lô dữ liệu Release đầu tiên để train trên `data_v1`; cân nhắc train dài hơn 20000 iter (minival còn tăng).
+- Việc tiếp theo: giữ `ce`; chờ lô dữ liệu Release đầu tiên để train trên `data_v1`; cân nhắc train dài hơn 20000 iter (minival còn tăng). Queue chạy tiếp PHUOH (`ohem`), PHULONG (40000 iter), SegFormer-B2.
 
 ## 2026-12-04
 - Đã làm: run 1 `segformer_b1__gpu_12g__PHU` (loss `ce`, 20000 iter, 2.0 h) trên RTX 3060, profile `gpu_12g`; baseline zero-shot; ensemble code (`src/ensemble.py`).

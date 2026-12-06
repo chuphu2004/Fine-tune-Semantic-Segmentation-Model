@@ -9,6 +9,18 @@ from .constants import CLASS_NAMES, IGNORE, NUM_CLASSES
 from .utils import ROOT
 
 
+def ohem_ce(logits, masks, thresh, min_kept):
+    """OHEM as mmseg OHEMPixelSampler, over the whole batch: mean CE of the valid pixels whose GT-class softmax prob
+    is <= max(thresh, min_kept-th smallest prob); all valid pixels when there are <= min_kept of them."""
+    pixel = F.cross_entropy(logits, masks, ignore_index=IGNORE, reduction="none")[masks != IGNORE]
+    with torch.no_grad():
+        prob = torch.exp(-pixel)  # = softmax prob of the GT class
+        keep = torch.ones_like(prob, dtype=torch.bool)
+        if prob.numel() > min_kept:
+            keep = prob <= prob.kthvalue(min_kept).values.clamp(min=thresh)
+    return pixel[keep].mean()
+
+
 class SegModel(nn.Module):
     """compute_loss(images [B,3,H,W] normalized, masks [B,H,W] long) -> scalar.
     predict_logits(images) -> [B,19,h,w] (any h,w; caller upsamples bilinear to 720x1280)."""
@@ -23,8 +35,10 @@ class SegModel(nn.Module):
             w = json.loads((ROOT / "results/data_stats/class_weights.json").read_text(encoding="utf-8"))
             weight = torch.tensor([w[n] for n in CLASS_NAMES], dtype=torch.float32)
         else:
-            assert loss == "ce", f"loss '{loss}' not implemented (ce | ce_weighted)"
+            assert loss in ("ce", "ohem"), f"loss '{loss}' not implemented (ce | ce_weighted | ohem)"
         self.register_buffer("class_weight", weight, persistent=False)  # follows .cuda(), not saved in ckpt
+        self.ohem = (model_cfg.get("ohem_thresh", 0.7), model_cfg.get("ohem_min_kept", 100000)) if loss == "ohem" \
+            else None
 
     def predict_logits(self, images):
         raise NotImplementedError
@@ -32,6 +46,8 @@ class SegModel(nn.Module):
     def compute_loss(self, images, masks):
         logits = F.interpolate(self.predict_logits(images), size=masks.shape[-2:], mode="bilinear",
                                align_corners=False)
+        if self.ohem:
+            return ohem_ce(logits.float(), masks, *self.ohem)
         return F.cross_entropy(logits.float(), masks, weight=self.class_weight, ignore_index=IGNORE)
 
     def backbone_and_head(self):

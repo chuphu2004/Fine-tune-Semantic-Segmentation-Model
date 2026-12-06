@@ -123,6 +123,22 @@ def test_epoch_pos():
     assert epoch_pos(20000, Fraction(1625, 2), 20000) == (25, 500, 500)
 
 
+def test_ohem():
+    from src.models import ohem_ce
+    gt = torch.tensor([[[0, 1, 2, 0], [1, 255, 2, 255]]])
+    a = torch.tensor([[[3.0, 2, 0, -1], [1, -5, 0.5, -5]]])  # GT-class logit, others 0; ignored pixels look hardest
+    logits = torch.zeros(1, 3, 2, 4).scatter_(1, gt.clamp(max=2)[:, None], a[:, None])
+    p = (a.exp() / (a.exp() + 2)).flatten()  # GT-class softmax prob: .909 .787 .333 .155 | .576 ign .452 ign
+    for thresh, min_kept, kept in ((0.7, 2, [2, 3, 4, 6]),  # confident .909 / .787 dropped
+                                   (0.3, 5, [1, 2, 3, 4, 6]),  # thresh alone keeps 1 pixel; min_kept forces 5 hardest
+                                   (0.7, 6, [0, 1, 2, 3, 4, 6]), (0.7, 10 ** 5, [0, 1, 2, 3, 4, 6])):  # <= min_kept valid
+        x = logits.clone().requires_grad_()
+        loss = ohem_ce(x, gt, thresh, min_kept)
+        assert abs(loss.item() + p[kept].log().mean().item()) < 1e-6, (thresh, min_kept, loss.item())
+        loss.backward()
+        assert [i for i in range(8) if x.grad.flatten(2)[0, :, i].any()] == kept  # only kept pixels get gradient
+
+
 def test_overrides():
     cfg = apply_overrides({"hw": {"batch_size": 4, "crop_size": [1, 2]}}, ["hw.batch_size=2", "hw.crop_size=[3,4]"])
     assert cfg["hw"] == {"batch_size": 2, "crop_size": [3, 4]}
