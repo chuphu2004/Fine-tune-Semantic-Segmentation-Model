@@ -13,6 +13,8 @@ Fine-tune một model semantic segmentation bằng mask do học viên tự gán
 
 > **Trạng thái (2026-12-05):** Spec đã chốt phần dữ liệu và cách đo. Pipeline mô tả trong `pipeline.md`. Code train/eval và run đầu tiên (SegFormer-B1) nằm trên nhánh `phu`, chưa merge vào `main`. **Guideline gán nhãn chưa viết** — chờ họp team (xem mục 3.2).
 
+> **Tiến độ Nam (2026-12-06)** · SegMAN-S v1 hoàn tất trên nhánh `LuuNam`, đạt mIoU **64,25%** trên 1.000 ảnh test. [Báo cáo SegMAN-S v1](progress/nam/runs/segman_s__colab_t4__NAM.md).
+
 ---
 
 ## 0. Phân công và quy trình làm việc
@@ -22,7 +24,7 @@ Fine-tune một model semantic segmentation bằng mask do học viên tự gán
 | Thành viên | Vai trò | Nhánh | Thư mục tiến độ | Mã owner (tên run) |
 |---|---|---|---|---|
 | Chu Thiên Phú | Fine-tune model | `phu` | `progress/phu/` | `PHU` |
-| Lưu Nhật Nam | Fine-tune model | `nam` | `progress/nam/` | `NAM` |
+| Lưu Nhật Nam | Fine-tune model | `LuuNam` | `progress/nam/` | `NAM` |
 | Nguyễn Việt Anh | Fine-tune model | `vietanh` | `progress/vietanh/` | `VANH` |
 | Hoàng Thu Hương | QC dữ liệu thêm | `huong` | `progress/huong/` | — |
 | Nguyễn Anh Thư | Thêm dữ liệu cho class thiểu số | `thu` | `progress/thu/` | — |
@@ -188,10 +190,27 @@ Chỉ lô đã **Release** mới được dùng để train. Hương cập nhậ
 | Thành viên | Việc hiện tại | Trạng thái |
 |---|---|---|
 | Phú | SegFormer-B1, `gpu_12g`, 20000 iter | Xong run 1 (nhánh `phu`): test mIoU 0.6066 (TTA 0.6159), +0.139 so với baseline 0.4677 |
-| Nam | Chọn model, smoke test | Chưa bắt đầu |
+| Nam | SegMAN-S v1, `colab_t4`, 10.500 bước | Hoàn tất train và đánh giá. Test mIoU 64,25%, tăng 8,11 điểm phần trăm so với SegMAN-S zero-shot. [Báo cáo run](progress/nam/runs/segman_s__colab_t4__NAM.md) |
 | Việt Anh | Chọn model, smoke test | Chưa bắt đầu |
 | Hương | Script kiểm bước 1, guideline QC cho mask | Chưa bắt đầu |
 | Thư | Chọn nguồn ảnh, chuẩn bị lô `B01` | Chưa bắt đầu |
+
+### SegMAN-S v1 của Nam
+
+Run `segman_s__colab_t4__NAM` fine-tune từ checkpoint Cityscapes trên 6.500 ảnh BDD100K `data_v0` với mask gốc. Model chạy 10.500 bước trên Tesla T4 ở FP16. `best.pt` được chọn theo mIoU minival ở bước 8.000. Thời gian train là 4 giờ 56 phút 44 giây, chưa tính đánh giá và lưu checkpoint.
+
+| Chỉ số | SegMAN-S zero-shot | SegMAN-S v1 |
+|---|---:|---:|
+| mIoU minival (500 ảnh) | 49,37% | 57,34% |
+| mIoU test (1.000 ảnh) | 56,15% | **64,25%** |
+| Pixel mAP test (1.000 ảnh) | 71,17% | 80,06% |
+| Độ trễ trung bình (ms/ảnh) | 84,16 | 83,68 |
+
+Benchmark dùng Tesla T4, FP16, batch 1, đầu vào 512×910 và tắt TTA.
+
+- [Notebook Colab T4](notebooks/segman_s_colab_t4.ipynb) và [notebook đã chạy có log](progress/nam/archive/segman_s__colab_t4__NAM/segman_s_colab_t4.ipynb).
+- [Báo cáo run và SHA-256 checkpoint](progress/nam/runs/segman_s__colab_t4__NAM.md), [lịch sử train](progress/nam/train_history.csv) và [24 ảnh so sánh](results/segman_s__colab_t4__NAM/compare/).
+- Checkpoint nằm ở `MyDrive/M33/checkpoints/segman_s__colab_t4__NAM/`. Dùng `best.pt` để suy luận và `last.pt` để tiếp tục train.
 
 ---
 
