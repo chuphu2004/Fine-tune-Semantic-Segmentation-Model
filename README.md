@@ -15,7 +15,15 @@ Fine-tune một model semantic segmentation bằng ảnh và mask semantic gốc
 
 ---
 
-## Chạy SegFormer-B0 trên nhánh `vanh`
+## Chạy trên Kaggle (nhánh vanh)
+
+1. Tạo Kaggle Notebook và import [kaggle_train.ipynb](notebooks/kaggle_train.ipynb). Trong Settings bật Internet và chọn GPU. Notebook hiển thị tên GPU thực tế ở Bước 2.
+2. Dùng Add Input để gắn [BDD100K của solesensei](https://www.kaggle.com/datasets/solesensei/solesensei_bdd100k). Notebook đọc ảnh và mask trực tiếp trong `/kaggle/input`.
+3. Chạy các ô theo thứ tự. Bước 6A chỉnh epoch, batch size và tích lũy gradient. Bật `RUN_TRAIN` ở Bước 6B để chạy hai cấu hình. Xem bảng minival trước khi bật `FINAL_TEST`.
+4. Kết quả và checkpoint nằm trong `/kaggle/working/m33/`. Lưu phiên bản có output bằng Save Version. Ở phiên mới, gắn output đã lưu bằng Add Input rồi điền `PREVIOUS_OUTPUT` ở ô đầu, trỏ tới thư mục có cả `results/` và `checkpoints/`. Dùng cùng cấu hình để tiếp tục từ `last.pt`.
+5. Để phân tích checkpoint CE cũ từ Colab, có thể gắn hai thư mục kết quả/checkpoint cũ theo cùng cấu trúc. Nếu chưa mang checkpoint qua, Bước 5B vẫn hiển thị bảng chẩn đoán đã lưu trong repo.
+
+### Chạy trên Colab
 
 Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-tune-Semantic-Segmentation-Model/blob/vanh/notebooks/colab_train.ipynb), chọn GPU rồi sửa ô cấu hình Drive. Nhánh này dùng SegFormer-B0 Cityscapes cho cả baseline và pilot. Các run lưu riêng dưới `MyDrive/M33/vanh/bdd100k/<layout>/`, với checkpoint và kết quả ở hai thư mục khác nhau.
 

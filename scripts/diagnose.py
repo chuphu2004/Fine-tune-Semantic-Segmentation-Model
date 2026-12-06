@@ -1,6 +1,7 @@
 """Phân tích best.pt lần đầu trên minival và đo độ phủ của đèn sau crop trên train."""
 
 import argparse
+import os
 from collections import Counter, defaultdict
 from contextlib import contextmanager
 from pathlib import Path
@@ -83,6 +84,9 @@ def audit_crops(cfg, output):
 @torch.inference_mode()
 def diagnose(name, metadata, device):
     cfg, model, _ = load_run(name, device)
+    # Checkpoint lần đầu lưu đường dẫn Colab. Dùng cùng bộ mask ở mount của phiên hiện tại.
+    if os.environ.get("M33_DATA_ROOT"):
+        cfg["data"]["data_root"] = os.environ["M33_DATA_ROOT"]
     out = run_dir(name) / "diagnosis"
     loader = loader_for(cfg, "minival", device)
     groups = time_groups(metadata, {stem for stem, _, _ in loader.dataset.samples})
