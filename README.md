@@ -17,7 +17,7 @@ Fine-tune một model semantic segmentation bằng ảnh và mask semantic gốc
 
 ## Chạy trên Kaggle (nhánh vanh)
 
-1. Tạo Kaggle Notebook và import [kaggle_train.ipynb](notebooks/kaggle_train.ipynb). Trong Settings bật Internet và chọn GPU. Notebook hiển thị tên GPU thực tế ở Bước 2.
+1. Tạo Kaggle Notebook và import [kaggle_train.ipynb](notebooks/kaggle_train.ipynb). Trong Settings bật Internet và chọn GPU. Từ repo trên nhánh `vanh`, chạy `git archive --format=zip --prefix=m33-vanh-code/ -o ../m33-vanh-code.zip HEAD src scripts configs splits requirements.txt results/segformer_b0__colab_free__vanh_ce__8000step/diagnosis/classes.csv`. Upload ZIP thành Kaggle Dataset riêng tư và gắn bằng Add Input để notebook đọc code. Notebook hiển thị tên GPU thực tế ở Bước 2.
 2. Dùng Add Input để gắn [BDD100K của solesensei](https://www.kaggle.com/datasets/solesensei/solesensei_bdd100k). Notebook đọc ảnh và mask trực tiếp trong `/kaggle/input`.
 3. Chạy các ô theo thứ tự. Bước 6A chỉnh epoch, batch size và tích lũy gradient. Bật `RUN_TRAIN` ở Bước 6B để chạy hai cấu hình. Xem bảng minival trước khi bật `FINAL_TEST`.
 4. Kết quả và checkpoint nằm trong `/kaggle/working/m33/`. Lưu phiên bản có output bằng Save Version. Ở phiên mới, gắn output đã lưu bằng Add Input rồi điền `PREVIOUS_OUTPUT` ở ô đầu, trỏ tới thư mục có cả `results/` và `checkpoints/`. Dùng cùng cấu hình để tiếp tục từ `last.pt`.
