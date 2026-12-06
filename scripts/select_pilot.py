@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from pathlib import Path
 from math import isclose
 
 from scripts.update_leaderboard import write_table
@@ -10,7 +11,7 @@ from src.evaluate import read_metrics
 from src.utils import load_yaml, run_dir, write_json
 
 
-def select_pilot(pilots, vary="backbone_lr"):
+def select_pilot(pilots, vary="backbone_lr", output=None):
     rows, per_class = [], []
     reference = None
     for name in pilots:
@@ -28,7 +29,7 @@ def select_pilot(pilots, vary="backbone_lr"):
         comparable = {
             "model": {key: value for key, value in mcfg.items() if key not in ("lr", "head_lr_mult", "loss")},
             "head_lr": head_lr,
-            "hw": cfg["hw"],
+            "hw": {k: v for k, v in cfg["hw"].items() if vary != "light_crop" or k != "light_crop"},
             "seed": cfg["seed"],
             "total_iters": cfg["total_iters"],
             "target_epochs": cfg.get("target_epochs"),
@@ -43,6 +44,8 @@ def select_pilot(pilots, vary="backbone_lr"):
         else:
             comparable["loss"] = mcfg["loss"]
             comparable["class_weights"] = cfg.get("class_weights")
+        if vary == "light_crop":
+            comparable["backbone_lr"] = mcfg["lr"]
         if reference is None:
             reference = comparable
         else:
@@ -54,13 +57,15 @@ def select_pilot(pilots, vary="backbone_lr"):
             "seed": cfg["seed"], "total_iters": cfg["total_iters"],
             "best_iter": metrics["iter"], "miou_minival": metrics["miou"],
         })
+        if vary == "light_crop":
+            rows[-1]["light_crop"] = cfg["hw"].get("light_crop", False)
         per_class.append(metrics["per_class"])
 
     if len({row[vary] for row in rows}) != len(rows):
         raise ValueError(f"Các run cần có giá trị {vary} khác nhau.")
     # max giữ thứ tự nhập khi hòa điểm, notebook ưu tiên cấu hình ban đầu.
     winner = max(rows, key=lambda row: row["miou_minival"])["run_name"]
-    results = run_dir(pilots[0]).parent
+    results = output or run_dir(pilots[0]).parent
     columns = (*rows[0].keys(), "selected")
     table = [(*row.values(), row["run_name"] == winner) for row in rows]
     write_table(results / "pilot_minival.csv", columns, table)
@@ -80,11 +85,12 @@ def select_pilot(pilots, vary="backbone_lr"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pilots", nargs="+", required=True)
-    parser.add_argument("--vary", choices=("backbone_lr", "loss"), default="backbone_lr")
+    parser.add_argument("--vary", choices=("backbone_lr", "loss", "light_crop"), default="backbone_lr")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if len(set(args.pilots)) < 2 or len(set(args.pilots)) != len(args.pilots):
         parser.error("Cần ít nhất hai tên run khác nhau.")
-    select_pilot(args.pilots, args.vary)
+    select_pilot(args.pilots, args.vary, args.output)
 
 
 if __name__ == "__main__":

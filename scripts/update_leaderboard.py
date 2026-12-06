@@ -23,9 +23,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", default="segformer_b0__zeroshot")
     parser.add_argument("--pilots", nargs="+", required=True)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     baseline = read_metrics(args.baseline, "test")
-    base_dir = Path(os.environ.get("M33_RESULTS_DIR", "results"))
+    base_dir = args.output or Path(os.environ.get("M33_RESULTS_DIR", "results"))
     rows = []
     for name in (args.baseline, *args.pilots):
         path = run_dir(name)

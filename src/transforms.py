@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageEnhance, ImageOps
 import torch
 
-from .constants import IGNORE, NUM_CLASSES
+from .constants import CLASS_NAMES, IGNORE, NUM_CLASSES
 
 
 def resize_short(image, short, interpolation):
@@ -18,6 +18,7 @@ def resize_short(image, short, interpolation):
 class SegTransform:
     def __init__(self, data, hw, train=False):
         self.train = train
+        self.focus = hw.get("light_crop", False)
         self.short = hw["base_short"] if train else hw.get("eval_short") or hw["base_short"]
         self.crop = tuple(hw["crop_size"])
         self.mean = torch.tensor(data["mean"]).view(3, 1, 1)
@@ -53,6 +54,18 @@ class SegTransform:
             score = (valid > 0, float(valid))
             if best_box is None or score > best_score:
                 best_box, best_score = box, score
+        # Với một nửa số ảnh có đèn, đặt cửa sổ crop chứa một pixel đèn còn lại sau resize.
+        if self.focus:
+            focus_rng = random.Random()
+            focus_rng.setstate(rng.getstate())
+            focus_rng.seed(focus_rng.getrandbits(64))
+            if focus_rng.random() < 0.5:
+                indices = np.flatnonzero(np.asarray(mask) == CLASS_NAMES.index("traffic light"))
+                if indices.size:
+                    y, x = divmod(int(indices[focus_rng.randrange(indices.size)]), mask.width)
+                    left = focus_rng.randint(max(0, x - width + 1), min(x, mask.width - width))
+                    top = focus_rng.randint(max(0, y - height + 1), min(y, mask.height - height))
+                    best_box = (left, top, left + width, top + height)
         image, mask = image.crop(best_box), mask.crop(best_box)
         if rng.random() < 0.5:
             image, mask = ImageOps.mirror(image), ImageOps.mirror(mask)

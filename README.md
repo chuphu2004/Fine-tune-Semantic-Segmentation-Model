@@ -30,16 +30,13 @@ Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-t
 
 Bộ BDD100K có mask gốc cho 19 lớp và dùng cùng thứ tự trainId với checkpoint Cityscapes. Đây là điều kiện để giữ nguyên head khi fine-tune. Trên split train, các lớp như mặt đường và bầu trời chiếm nhiều pixel, còn xe đạp, người đi xe và tàu hỏa có ít pixel. `scripts.class_stats` xuất tỉ lệ pixel, số ảnh chứa từng lớp ở train và minival, tỉ lệ ignore và ảnh overlay. Các lớp có ít ảnh minival cần được đọc cùng số lượng mẫu khi so IoU.
 
-### Hai cấu hình fine-tune
+### Chẩn đoán lần đầu và thí nghiệm crop
 
-| Run | Loss | Giả thuyết |
-|---|---|---|
-| B0 + CE | Cross-Entropy | Mốc đối chứng sau fine-tune bằng cùng lịch train. |
-| B0 + weighted CE | Weighted Cross-Entropy | Tăng đóng góp của pixel lớp hiếm có thể cải thiện IoU của các lớp đó. |
+Hai run cũ (8.000 bước) so sánh CE và Weighted CE, đạt 49,83% và 48,19% mIoU minival. Với checkpoint CE, precision/recall của đèn giao thông là 67,78%/21,27%, của cột là 63,81%/31,90%, của tàu hỏa là 0%/0%. Đèn thường bị gán thành tòa nhà hoặc bầu trời. Trên ảnh test `7ed0f644-ac730001`, bản đồ lỗi hiển thị vùng ca-pô màu đen (ignore).
 
-Hai run khởi tạo độc lập từ B0 Cityscapes. Cả hai giữ LR backbone `6e-5`, LR head `6e-4`, seed `42`, cùng split, batch hiệu dụng 8 và mặc định **10 epoch mỗi run** (`epochs: 10` trong `configs/hw/colab_free.yaml`). Trên 6.500 ảnh, 10 epoch tương ứng 8.125 bước cập nhật. Đổi thành `epochs: 20` để chạy 16.250 bước. Run weighted CE đọc trọng số log nghịch đảo theo tần suất pixel train, với trung bình trọng số bằng 1. Danh sách trọng số được lưu trong config của run để resume có thể dùng đúng cấu hình gốc.
+Bước 5B dùng lại CE lần đầu. Ô này xuất precision, recall, lớp nhầm nhiều nhất, ảnh minh họa, độ phủ đèn sau crop và IoU theo thời điểm vào `<run>/diagnosis/`. Metadata lấy từ ZIP Kaggle sẵn trong phiên hoặc đường dẫn JSON/ZIP nhập trong ô; ảnh thiếu metadata thuộc nhóm `unknown`. Đọc điểm từng nhóm cùng số ảnh và IoU từng lớp.
 
-Đọc mIoU và IoU từng lớp để xem weighted CE giúp lớp hiếm ra sao và có làm giảm điểm ở lớp phổ biến hay không. Chọn pilot theo mIoU minival. Khi hòa điểm, ưu tiên CE thường.
+Ở Bước 6A, chỉnh trực tiếp epoch, batch GPU và số lượt tích lũy. Mặc định 10 epoch, 4 ảnh/lượt, tích lũy 2, tương ứng 813 bước/epoch trên 6.500 ảnh (bước cuối epoch tích lũy phần còn lại). Cả hai run dùng CE, cùng seed 42, backbone LR 6e-5 và head LR 6e-4. Run cải tiến có xác suất 50% chọn crop chứa một pixel đèn khi mask sau resize còn đèn. Mỗi epoch chấm minival, chọn best.pt theo mIoU chung. Bước 7 hiển thị IoU từng lớp và chênh lệch; các báo cáo mới nằm trong `benchmark_crop_e<E>_b<B>_a<A>/`.
 
 ### Các thành phần
 
@@ -51,7 +48,7 @@ Hai run khởi tạo độc lập từ B0 Cityscapes. Cả hai giữ LR backbone
 | `src/` | Dataset, augmentation, train, resume, metric, đánh giá, biểu đồ và sinh mask pre-label. |
 | `notebooks/` | Điều phối các bước trên Colab và xuất ZIP kết quả. |
 
-Để chạy từng bước bằng CLI từ root repo, cài `requirements.txt` và dùng PyTorch CUDA 2.6 trở lên. Đặt `M33_DATA_ROOT`, `M33_RESULTS_DIR` và `M33_CHECKPOINT_DIR` theo thư mục của bạn.
+Ví dụ CLI bên dưới tái hiện cặp thí nghiệm loss cũ. Để chạy cặp crop mới, dùng Bước 6A–6B trên Colab. Để chạy từng bước bằng CLI từ root repo, cài `requirements.txt` và dùng PyTorch CUDA 2.6 trở lên. Đặt `M33_DATA_ROOT`, `M33_RESULTS_DIR` và `M33_CHECKPOINT_DIR` theo thư mục của bạn.
 
 ```bash
 python -m scripts.check_data --n-masks 500

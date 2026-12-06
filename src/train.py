@@ -76,12 +76,12 @@ class EpochSamples(Sampler):
 
 def training_batches(dataset, hw, seed, consumed, device):
     size, batch = len(dataset), hw["batch_size"]
-    batches_per_epoch = size // batch
+    batches_per_epoch = math.ceil(size / batch) if hw.get("eval_each_epoch") else size // batch
     if not batches_per_epoch:
         raise ValueError(f"Có {size} ảnh train nhưng batch = {batch}. Hãy kiểm tra split hoặc giảm batch.")
     epoch, offset = divmod(consumed, batches_per_epoch)
     while True:
-        sampler = EpochSamples(size, batches_per_epoch * batch, seed, epoch, offset * batch)
+        sampler = EpochSamples(size, min(size, batches_per_epoch * batch), seed, epoch, offset * batch)
         loader = DataLoader(
             dataset, sampler=sampler, batch_size=batch, num_workers=hw["num_workers"],
             pin_memory=device.type == "cuda",
@@ -265,13 +265,20 @@ def train(args, device):
     data, hw, mcfg = cfg["data"], cfg["hw"], cfg["model"]
     validate_splits(data["splits_dir"])
     dataset = BDDSegDataset(data, "train", SegTransform(data, hw, train=True))
-    batches_per_epoch = len(dataset) // hw["batch_size"]
+    exact_epochs = bool(hw.get("eval_each_epoch"))
+    batches_per_epoch = (math.ceil(len(dataset) / hw["batch_size"]) if exact_epochs
+                         else len(dataset) // hw["batch_size"])
     if not batches_per_epoch:
         raise ValueError("Batch train lớn hơn số ảnh trong dataset.")
     accum = hw["accum"]
     target_epochs = cfg.get("target_epochs")
     target_batches = target_epochs * batches_per_epoch if target_epochs is not None else None
-    if target_batches is not None:
+    steps_per_epoch = math.ceil(batches_per_epoch / accum) if exact_epochs else batches_per_epoch / accum
+    if exact_epochs and target_epochs is None:
+        raise ValueError("Chấm cuối mỗi epoch cần số epoch cụ thể.")
+    if exact_epochs:
+        cfg["total_iters"] = target_epochs * steps_per_epoch
+    elif target_batches is not None:
         cfg["total_iters"] = (target_batches + accum - 1) // accum
     signature = sample_signature(dataset.samples)
     if progress and signature != progress["train_sha256"]:
@@ -316,7 +323,11 @@ def train(args, device):
     )
 
     total, warmup = cfg["total_iters"], mcfg["warmup_iters"]
-    batches = training_batches(dataset, hw, cfg["seed"], iteration * accum, device)
+    consumed = iteration * accum
+    if exact_epochs:
+        full_epochs, within_epoch = divmod(iteration, steps_per_epoch)
+        consumed = full_epochs * batches_per_epoch + within_epoch * accum
+    batches = training_batches(dataset, hw, cfg["seed"], consumed, device)
     validation = loader_for(cfg, "minival", device)
     if pending_minival is not None:
         save_metrics(cfg, "minival", pending_minival, len(validation.dataset), iteration)
@@ -324,7 +335,6 @@ def train(args, device):
     window_time, window_loss, window_count, window_images = 0.0, 0.0, 0, 0
     architecture = model.config.to_dict()
     first_update = iteration + 10
-    steps_per_epoch = batches_per_epoch / accum
     print(format_progress("Train", iteration, total, train_seconds,
                           steps_per_epoch=steps_per_epoch, target_epochs=target_epochs), flush=True)
     while total is None or iteration < total:
@@ -334,7 +344,10 @@ def train(args, device):
         start = monotonic()
         # Bước cuối có thể tích lũy ít micro-batch hơn để dừng đúng cuối epoch.
         micro_batches = accum if target_batches is None else min(accum, target_batches - iteration * accum)
-        loss = step(model, optimizer, scaler, [next(batches) for _ in range(micro_batches)],
+        if exact_epochs:
+            micro_batches = min(accum, batches_per_epoch - (iteration % steps_per_epoch) * accum)
+        batch_group = [next(batches) for _ in range(micro_batches)]
+        loss = step(model, optimizer, scaler, batch_group,
                     hw["precision"], device, weights)
         if not math.isfinite(loss):
             raise ValueError(f"Loss không hữu hạn ở iter {iteration + 1}. Kiểm tra mask hoặc precision.")
@@ -344,7 +357,7 @@ def train(args, device):
         window_time += elapsed
         window_loss += loss
         window_count += 1
-        window_images += micro_batches * hw["batch_size"]
+        window_images += sum(len(images) for images, _, _ in batch_group)
 
         if total is None:
             if iteration > 10:
@@ -359,8 +372,13 @@ def train(args, device):
                 if total < 8000:
                     print("Ngân sách dưới mức 8.000 iter trong pipeline nhóm.", flush=True)
 
-        should_evaluate = total is not None and (iteration % hw["eval_interval"] == 0 or iteration == total)
-        log_step = iteration % 50 == 0 or should_evaluate
+        if exact_epochs:
+            due = iteration % steps_per_epoch == 0
+        else:
+            due = iteration % hw["eval_interval"] == 0
+        should_evaluate = total is not None and (due or iteration == total)
+        timed_save = monotonic() - last_saved >= 900
+        log_step = iteration % 50 == 0 or should_evaluate or timed_save
         if log_step or iteration == first_update:
             speed = window_time / window_count
             status = format_progress("Train", iteration, total, train_seconds, speed,
@@ -385,7 +403,10 @@ def train(args, device):
                 csv.writer(stream).writerow(row)
             window_time, window_loss, window_count, window_images = 0.0, 0.0, 0, 0
 
-        if improved or iteration % 1000 == 0 or iteration == total or monotonic() - last_saved >= 900:
+            if hw.get("eval_each_epoch"):
+                print(f"Lịch sử {iteration}", flush=True)
+
+        if improved or iteration % 1000 == 0 or iteration == total or timed_save:
             payload = {
                 "model": model.state_dict(), "architecture": architecture, "config": cfg,
                 "optimizer": optimizer.state_dict(), "scaler": scaler.state_dict(),
