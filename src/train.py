@@ -289,6 +289,9 @@ def train(args, device):
     np.random.seed(cfg["seed"])
     torch.manual_seed(cfg["seed"])
     model = build_model(mcfg, progress).to(device)
+    model_device = next(model.parameters()).device
+    hardware = torch.cuda.get_device_name(model_device) if model_device.type == "cuda" else "CPU"
+    print(f"Model train đã nạp trên {model_device} · {hardware}", flush=True)
     optimizer, scaler = make_optimizer(model, mcfg), new_scaler(device, hw["precision"])
     iteration, best, train_seconds = 0, -1.0, 0.0
     pending_minival = None
