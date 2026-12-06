@@ -15,3 +15,4 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+src/_segman_upstream/

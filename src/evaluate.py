@@ -90,6 +90,7 @@ def main(argv=None):
     ap.add_argument("--run-name")
     ap.add_argument("--model", help="with --pretrained-only")
     ap.add_argument("--hw", default="configs/hw/gpu_12g.yaml", help="with --pretrained-only")
+    ap.add_argument("--set", nargs="*", default=[], help="config overrides with --pretrained-only")
     ap.add_argument("--pretrained-only", action="store_true")
     ap.add_argument("--split", required=True, choices=["minival", "test"])
     ap.add_argument("--tta", action="store_true")
@@ -97,7 +98,7 @@ def main(argv=None):
     if a.pretrained_only:
         assert a.model, "--pretrained-only needs --model"
         name = a.run_name or f"{Path(a.model).stem}__zeroshot"
-        cfg = build_config(a.model, a.hw, name)
+        cfg = build_config(a.model, a.hw, name, a.set)
         cfg["pretrained_only"] = True
         dump_yaml(cfg, run_dir(name) / "config.yaml")
         write_env(run_dir(name) / "env.txt")

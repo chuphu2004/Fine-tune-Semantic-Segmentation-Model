@@ -1,0 +1,34 @@
+{
+ "run_name": "segman_s__zeroshot__NAM",
+ "gpu": "Tesla T4",
+ "precision": "fp16",
+ "batch": 1,
+ "input_hw": [
+  512,
+  910
+ ],
+ "output_hw": [
+  720,
+  1280
+ ],
+ "iters": 100,
+ "params_m": 29.41,
+ "best_pt_mb": null,
+ "plain": {
+  "latency_ms_mean": 84.16,
+  "latency_ms_p50": 79.61,
+  "latency_ms_p90": 96.78,
+  "fps": 11.88,
+  "peak_mem_gb": 0.33
+ },
+ "tta": {
+  "latency_ms_mean": 167.82,
+  "latency_ms_p50": 162.28,
+  "latency_ms_p90": 189.2,
+  "fps": 5.96,
+  "peak_mem_gb": 0.4
+ },
+ "total_iters": 0,
+ "train_sec_per_iter": null,
+ "train_hours": 0
+}

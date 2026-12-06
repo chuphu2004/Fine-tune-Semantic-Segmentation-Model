@@ -1,0 +1,12 @@
+name: colab_t4
+precision: fp16
+base_short: 512
+eval_short: 512
+crop_size: [512, 512]
+batch_size: 2
+accum: 4
+num_workers: 2
+time_budget_hours: 6
+max_iters: 20000
+eval_interval: 2000
+ckpt_root: /content/drive/MyDrive/M33/checkpoints

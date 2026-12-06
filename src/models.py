@@ -6,7 +6,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .constants import CLASS_NAMES, IGNORE, NUM_CLASSES
-from .utils import ROOT
+from .utils import ROOT, resolve
 
 
 class SegModel(nn.Module):
@@ -55,7 +55,51 @@ class SegFormer(SegModel):
         return list(self.net.segformer.parameters()), list(self.net.decode_head.parameters())
 
 
-REGISTRY = {"segformer": SegFormer}
+class SegMAN(SegModel):
+    def __init__(self, model_cfg):
+        super().__init__(model_cfg)
+        from ._segman_upstream.decoder import SegMANDecoder
+        from ._segman_upstream.encoder import SegMANEncoder_s
+
+        self.backbone = SegMANEncoder_s()
+        self.decode_head = SegMANDecoder(
+            in_channels=[64, 144, 288, 512], in_index=[0, 1, 2, 3], channels=144,
+            feat_proj_dim=288, dropout_ratio=0.1, num_classes=NUM_CLASSES,
+            norm_cfg={"type": "SyncBN", "requires_grad": True}, align_corners=False,
+        )
+        path = resolve(model_cfg["init_checkpoint"])
+        checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+        names = tuple(checkpoint["class_names"])
+        if names != CLASS_NAMES:
+            raise ValueError(f"SegMAN checkpoint class order mismatch: {names}")
+        self.load_state_dict(checkpoint["state_dict"], strict=True)
+        self.size_divisor = model_cfg["size_divisor"]
+
+    def train(self, mode=True):
+        super().train(mode)
+        # The pooled 1×1 branch cannot estimate batch statistics with one image.
+        # Keep its pretrained running statistics, with trainable affine parameters.
+        self.decode_head.image_pool[1].norm.eval()
+        return self
+
+    def predict_logits(self, images):
+        h, w = images.shape[-2:]
+        stride = self.size_divisor
+        # The last encoder stage needs at least a 7×7 neighborhood (stride 32).
+        pad_h, pad_w = max(224 - h, (-h) % stride), max(224 - w, (-w) % stride)
+        if pad_h or pad_w:
+            images = F.pad(images, (0, pad_w, 0, pad_h))
+        logits = self.decode_head(self.backbone(images))
+        if pad_h or pad_w:
+            logits = F.interpolate(logits.float(), size=images.shape[-2:], mode="bilinear", align_corners=False)
+            logits = logits[..., :h, :w]
+        return logits
+
+    def backbone_and_head(self):
+        return list(self.backbone.parameters()), list(self.decode_head.parameters())
+
+
+REGISTRY = {"segformer": SegFormer, "segman": SegMAN}
 
 
 def build_model(model_cfg):
