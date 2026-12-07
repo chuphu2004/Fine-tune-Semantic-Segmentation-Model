@@ -15,3 +15,6 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+
+# Synthetic night images (scripts/synth_night.py): generated data, local only
+synth_night/

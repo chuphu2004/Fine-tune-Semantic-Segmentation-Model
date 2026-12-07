@@ -149,6 +149,21 @@ def test_overrides():
         pass
 
 
+def test_synth_night():
+    from scripts.synth_night import foot_scale, paste, split_ids
+    ids = [f"id{i}" for i in range(50)]
+    a, b = split_ids(ids)
+    assert not set(a) & set(b) and sorted(a + b) == sorted(ids) and split_ids(ids) == (a, b) and a and b
+    assert foot_scale(524, 424, 324) == 2.0
+    img, mask = np.zeros((10, 12, 3), np.uint8), np.full((10, 12), 2, np.uint8)
+    rgb = np.full((3, 2, 3), 7, np.uint8)
+    cls = np.array([[12, 12], [17, 17], [17, 0]], np.uint8)
+    sel = np.array([[1, 1], [1, 1], [1, 0]], bool)
+    i2, m2 = paste(img, mask, rgb, cls, sel, top=4, left=5)
+    assert (m2[4:7, 5:7][sel] == cls[sel]).all() and m2[6, 6] == 2  # unselected pixel of the crop untouched
+    assert (m2 != mask).sum() == 5 and (i2 != img).any(2).sum() == 5 and (mask == 2).all()  # input not mutated
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
