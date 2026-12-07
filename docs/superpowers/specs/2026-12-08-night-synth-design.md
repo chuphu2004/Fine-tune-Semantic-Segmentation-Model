@@ -45,19 +45,23 @@ Từ nửa `phu`, lấy ảnh thỏa:
 - Độ sáng trung bình (ảnh xám thu nhỏ 160×90) ≥ 80, tức là ảnh ban ngày.
 - `road` ≥ 15% số pixel.
 
+Loại ảnh có một vùng liền `traffic light` hoặc `traffic sign` > 15000 px. Đó là lỗi nhãn của BDD: cả tán cây, bầu trời hoặc mặt nhà bị gán nhầm là đèn/biển. Trong 550 ảnh đầu của bản xếp hạng cũ có 38 ảnh như vậy.
+
 Xếp hạng theo thứ tự ưu tiên:
 1. Có rider, motorcycle hoặc bicycle (> 200 px).
-2. Tổng pixel `traffic light` + `traffic sign`, từ cao xuống thấp.
+2. Số vùng liền `traffic light` + `traffic sign` có diện tích ≥ 50 px, từ nhiều xuống ít. Không xếp theo tổng pixel, vì tổng pixel kéo các ảnh lỗi nhãn lên đầu.
 
 Ghi toàn bộ danh sách đã xếp hạng vào `synth_night/phu/base.txt`. Các bước sau dùng **550** ảnh đầu. Nếu sau `qc` còn dưới 500 ảnh, lấy tiếp ảnh kế trong danh sách rồi chạy lại `paste`→`qc` cho riêng các ảnh mới.
 
 ### 3.3 `bank`: kho cụm xe hai bánh
 
 - Từ ảnh nửa `phu` có xe hai bánh, tìm các vùng liền (8-connected) của tập pixel {rider, motorcycle, bicycle}.
-- Giữ cụm thỏa cả ba điều kiện:
-  - Diện tích ≥ 1500 px.
+- Giữ cụm thỏa tất cả điều kiện:
+  - Diện tích ≥ 1500 px, chiều cao ≥ 40 px.
   - Bbox không chạm mép ảnh.
-  - Diện tích / diện tích bbox ≥ 0.25, để loại cụm bị che nhiều hoặc rời rạc.
+  - Diện tích / diện tích bbox ≥ 0.3, để loại cụm bị che nhiều hoặc rời rạc.
+  - Pixel motorcycle/bicycle chiếm ≥ 25% cụm. Cụm chỉ có người lái, không thấy xe, là mảnh vụn.
+  - Trong vành 3 px quanh cụm, pixel person/car/truck/bus/train chiếm ≤ 15%. Cụm sát các vật này thường bị chúng che cắt.
 - Mỗi cụm lưu: crop RGB, crop mask (giữ nguyên trainId của từng pixel, ngoài cụm = không dán), id nguồn, bbox gốc.
 - Ghi vào `synth_night/phu/bank/`, gồm `.npz` cho mỗi cụm và `bank.jsonl`.
 
@@ -68,6 +72,7 @@ Mỗi ảnh nền dán `k ∈ {1, 2, 3}` cụm (ngẫu nhiên, seed cố định
 Đặt vị trí:
 - Chọn điểm chân `(x, y_new)` ngẫu nhiên trong pixel `road` nằm dưới đường chân trời `y_h = 0.45·H`.
 - Scale: `s = (y_new − y_h) / (y_orig − y_h)`, với `y_orig` là đáy bbox gốc.
+- Bỏ cả cụm nếu ở ảnh nguồn `h / (y_orig − y_h)` nằm ngoài [0.5, 2]. Khi đó giả định mặt đường phẳng với `y_h` cố định không đúng cho cụm này, và scale sẽ làm xe trông như bay.
 - Bỏ vị trí nếu:
   - `s` nằm ngoài [0.5, 2.0], hoặc
   - cụm sau scale tràn mép ảnh, hoặc

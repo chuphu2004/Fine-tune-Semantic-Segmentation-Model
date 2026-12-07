@@ -44,6 +44,7 @@ PAD = -H % 32  # SDXL wants H % 32 == 0: reflect-pad the bottom, crop it off aft
 ROAD, LIGHT, SIGN = 0, 6, 7
 TWO = (12, 17, 18)  # rider, motorcycle, bicycle
 BLOCK = tuple(range(11, 19))  # person .. bicycle: a paste may cover at most 20% of these
+OCCLUDERS = (11, 13, 14, 15, 16)  # person, car, truck, bus, train
 SDXL = ("stabilityai/stable-diffusion-xl-base-1.0", "462165984030d82259a11f4367a4eed129e94a7b")
 CN = ("diffusers/controlnet-canny-sdxl-1.0-mid", "4d3e948836782759082d16985b139cfcae06109d")
 B2 = "segformer_b2__gpu_12g__PHU"
@@ -128,8 +129,12 @@ def cmd_select(a):
         n = np.bincount(mask.ravel(), minlength=256)
         if n[ROAD] < 0.15 * mask.size or brightness(load_img(i)) < 80:
             continue
-        rows.append((bool(max(n[c] for c in TWO) > 200), int(n[LIGHT] + n[SIGN]), i))
-    rows.sort(key=lambda r: (not r[0], -r[1]))
+        areas = np.concatenate([cv2.connectedComponentsWithStats((mask == c).astype(np.uint8), connectivity=8)[2][1:, 4]
+                                for c in (LIGHT, SIGN)])
+        if areas.size and areas.max() > 15000:  # BDD label error: whole trees / sky / facades tagged light or sign
+            continue
+        rows.append((bool(max(n[c] for c in TWO) > 200), int((areas >= 50).sum()), i))
+    rows.sort(key=lambda r: (not r[0], -r[1]))  # two-wheelers first, then most light + sign objects
     ME.mkdir(parents=True, exist_ok=True)
     (ME / "base.txt").write_text("".join(r[2] + "\n" for r in rows), encoding="utf-8")
     print(f"{len(rows)} day images with road >= 15%, {sum(r[0] for r in rows)} already with two-wheelers")
@@ -148,7 +153,12 @@ def cmd_bank(a):
         n, lab, stats, _ = cv2.connectedComponentsWithStats(two.astype(np.uint8), connectivity=8)
         for k in range(1, n):
             x, y, w, h, area = (int(v) for v in stats[k])
-            if area < 1500 or x == 0 or y == 0 or x + w == W or y + h == H or area < 0.25 * w * h:
+            if area < 1500 or x == 0 or y == 0 or x + w == W or y + h == H or area < 0.3 * w * h or h < 40:
+                continue
+            c = lab == k
+            ring = cv2.dilate(c.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool) & ~c
+            # rider-only fragments (vehicle hidden) and clusters cut by a person/car in front look broken when pasted
+            if np.isin(mask[c], (17, 18)).mean() < 0.25 or np.isin(mask[ring], OCCLUDERS).mean() > 0.15:
                 continue
             img = load_img(i) if img is None else img
             bid = f"{i}_{k}"
@@ -162,7 +172,7 @@ def cmd_bank(a):
 def place(e, ys, xs, occupied, rng, tries=50):
     """One placement of bank entry e with its foot on a road pixel, or None."""
     x0, y0, w, h = e["bbox"]
-    if y0 + h <= HORIZON + 10:  # stood above our horizon: no sane scale
+    if not 0.5 <= h / max(y0 + h - HORIZON, 1) <= 2:  # height vs depth below horizon contradicts the flat road
         return None
     z = np.load(ME / "bank" / f"{e['bank_id']}.npz")
     for _ in range(tries):
