@@ -17,6 +17,8 @@ Fine-tune một model semantic segmentation bằng ảnh và mask semantic gốc
 
 ## Chạy trên Colab (nhánh vanh)
 
+Luồng báo cáo nhóm được ghi trong [tiến độ Việt Anh](progress/vietanh/PROGRESS.md). Dùng gói code mới khi chạy notebook từ Drive. Sau Bước 6B và Bước 8, lịch sử và Markdown từng run nằm trong `progress/vietanh/` cạnh thư mục checkpoints. File `metrics_test.json` có thêm pixel mAP. `benchmark.json` lưu độ trễ, FPS, bộ nhớ và cấu hình đo. Bật `FLIP_TTA` ở Bước 8 để đo thêm test lật ngang.
+
 Mở [notebook Colab](https://colab.research.google.com/github/chuphu2004/Fine-tune-Semantic-Segmentation-Model/blob/vanh/notebooks/colab_train.ipynb), chọn GPU rồi sửa ô cấu hình Drive. Nhánh này dùng SegFormer-B0 Cityscapes cho cả baseline và pilot. Các run lưu riêng dưới `MyDrive/M33/vanh/bdd100k/<layout>/`, với checkpoint và kết quả ở hai thư mục khác nhau.
 
 Nếu repo riêng tư, tải gói code `m33-vanh-code.zip` đã dùng trên Kaggle lên `MyDrive/M33/`. Bước 2 ưu tiên gói này. Bạn cũng có thể mở file `notebooks/colab_train.ipynb` từ máy trong Colab.

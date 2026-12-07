@@ -5,6 +5,7 @@ import csv
 import json
 from importlib import metadata
 import math
+import os
 import random
 from time import monotonic
 
@@ -312,6 +313,8 @@ def train(args, device):
         print(f"Resume từ iter {iteration}, best minival {best:.2%}")
         del progress
 
+    if not last_path.exists():
+        cfg["code_commit"] = os.environ.get("M33_CODE_COMMIT", "N/A")
     cfg["train_images"] = len(dataset)
     cfg["train_sha256"] = signature
     out.mkdir(parents=True, exist_ok=True)

@@ -32,9 +32,12 @@ def precision_context(device, precision):
     return torch.autocast(device_type=device.type, dtype=dtype)
 
 
-def logits_at(model, images, size, precision):
+def logits_at(model, images, size, precision, flip=False):
     with precision_context(images.device, precision):
         logits = model(pixel_values=images).logits
+        if flip:
+            mirrored = model(pixel_values=images.flip(-1)).logits.flip(-1)
+            logits = (logits.softmax(1) + mirrored.softmax(1)) / 2
     # Nội suy logits trước argmax để giữ cùng giao thức với baseline nhóm.
     return F.interpolate(logits.float(), size=size, mode="bilinear", align_corners=False)
 

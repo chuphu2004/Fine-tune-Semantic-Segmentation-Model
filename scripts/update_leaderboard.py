@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 import os
 from pathlib import Path
 
@@ -36,11 +37,15 @@ def main():
         for key in ("split_sha256", "eval_res", "tta"):
             if test[key] != baseline[key]:
                 raise ValueError(f"{name}: điều kiện đánh giá {key} khác baseline.")
+        summary = path / "train_summary.json"
+        hours = json.loads(summary.read_text())["train_seconds"] / 3600 if summary.is_file() else None
+        tta_file = path / "metrics_test_tta.json"
+        tta = json.loads(tta_file.read_text()) if tta_file.is_file() else {}
         rows.append((
             name, cfg["model"]["name"], cfg["model"]["init"], cfg["hw"]["name"],
             "" if cfg["pretrained_only"] else cfg["model"]["loss"],
             0 if cfg["pretrained_only"] else cfg["total_iters"], cfg.get("train_images", 0),
-            minival["miou"], test["miou"], test["miou"] - baseline["miou"],
+            minival["miou"], test["miou"], test["miou"] - baseline["miou"], hours, tta.get("miou"), test.get("map"), "VANH",
         ))
         if name == args.baseline:
             continue
@@ -54,7 +59,7 @@ def main():
     write_table(
         base_dir / "leaderboard.csv",
         ("run_name", "model", "init", "hw", "loss", "total_iters", "train_images",
-         "miou_minival", "miou_test", "delta_vs_baseline"),
+         "miou_minival", "miou_test", "delta_vs_baseline", "train_hours", "miou_test_tta", "map_test", "owner"),
         rows,
     )
     print(f"Đã cập nhật {base_dir / 'leaderboard.csv'}")

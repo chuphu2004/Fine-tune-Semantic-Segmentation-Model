@@ -12,7 +12,7 @@ from torch.utils.data import DataLoader
 
 from .constants import CLASS_NAMES, NUM_CLASSES
 from .datasets import BDDSegDataset
-from .metrics import confusion, summarize
+from .metrics import AP_BINS, ap_hist, average_precision, confusion, summarize
 from .models import build_model, logits_at
 from .transforms import SegTransform
 from .utils import atomic_write, checkpoint_dir, data_config, load_yaml, run_dir, write_json, write_yaml
@@ -28,22 +28,34 @@ def loader_for(cfg, split, device):
 
 
 @torch.inference_mode()
-def measure(model, loader, precision, device):
+def measure(model, loader, precision, device, *, histogram=None, flip=False):
     model.eval()
     matrix = torch.zeros((NUM_CLASSES, NUM_CLASSES), dtype=torch.int64, device=device)
     for images, masks, _ in loader:
         images, masks = images.to(device, non_blocking=True), masks.to(device, non_blocking=True)
-        predictions = logits_at(model, images, masks.shape[-2:], precision).argmax(1)
+        scores = logits_at(model, images, masks.shape[-2:], precision, flip)
+        predictions = scores.argmax(1)
+        if histogram is not None:
+            histogram += ap_hist(scores if flip else scores.softmax(1), masks)
         matrix += confusion(predictions, masks)
     return matrix.cpu().numpy()
 
 
-def save_metrics(cfg, split, matrix, count, iteration):
+def save_metrics(cfg, split, matrix, count, iteration, *, histogram=None, flip=False):
     out = run_dir(cfg["run_name"])
     digest = sha256((Path(cfg["data"]["splits_dir"]) / f"{split}.txt").read_bytes()).hexdigest()
     result = summarize(matrix)
+    tag = f"{split}_tta" if flip else split
+    if histogram is not None:
+        ap = average_precision(histogram)
+        result["map"] = float(np.nanmean(ap))
+        result["per_class_ap"] = {c: float(v) if np.isfinite(v) else None for c, v in zip(CLASS_NAMES, ap)}
+        def write_hist(path):
+            with path.open("wb") as stream:
+                np.save(stream, histogram)
+        atomic_write(out / f"ap_hist_{tag}.npy", write_hist)
     result.update(
-        n_images=count, eval_res=cfg["data"]["orig_size"], tta=False,
+        n_images=count, eval_res=cfg["data"]["orig_size"], tta=flip,
         split_sha256=digest, ckpt="pretrained" if cfg["pretrained_only"] else "best.pt",
         iter=iteration,
     )
@@ -51,16 +63,16 @@ def save_metrics(cfg, split, matrix, count, iteration):
     def write_per_class(path):
         with path.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream)
-            writer.writerow(["class", "iou"])
-            writer.writerows((name, result["per_class"][name]) for name in CLASS_NAMES)
+            writer.writerow(["class", "iou", "ap"])
+            writer.writerows((name, result["per_class"][name], result.get("per_class_ap", {}).get(name)) for name in CLASS_NAMES)
 
     def write_matrix(path):
         with path.open("wb") as stream:
             np.save(stream, matrix)
 
-    atomic_write(out / f"per_class_{split}.csv", write_per_class)
-    atomic_write(out / f"confusion_{split}.npy", write_matrix)
-    write_json(out / f"metrics_{split}.json", result)
+    atomic_write(out / f"per_class_{tag}.csv", write_per_class)
+    atomic_write(out / f"confusion_{tag}.npy", write_matrix)
+    write_json(out / f"metrics_{tag}.json", result)
     print(f"{cfg['run_name']} | {split}: {count} ảnh, mIoU {result['miou']:.2%}")
     return result
 
@@ -90,6 +102,7 @@ def main():
     parser.add_argument("--pretrained-only", action="store_true")
     parser.add_argument("--split", required=True, choices=("minival", "test"))
     parser.add_argument("--device", default="cuda", choices=("cuda", "cpu"))
+    parser.add_argument("--flip-tta", action="store_true")
     args = parser.parse_args()
     device = torch.device(args.device)
     if args.pretrained_only:
@@ -114,8 +127,9 @@ def main():
         parser.error("Cần --run-name hoặc --pretrained-only")
     cfg, model, iteration = load_run(name, device)
     loader = loader_for(cfg, args.split, device)
-    matrix = measure(model, loader, cfg["hw"]["precision"], device)
-    save_metrics(cfg, args.split, matrix, len(loader.dataset), iteration)
+    hist = torch.zeros((NUM_CLASSES, 2, AP_BINS), dtype=torch.long, device=device)
+    matrix = measure(model, loader, cfg["hw"]["precision"], device, histogram=hist, flip=args.flip_tta)
+    save_metrics(cfg, args.split, matrix, len(loader.dataset), iteration, histogram=hist.cpu().numpy(), flip=args.flip_tta)
 
 
 if __name__ == "__main__":

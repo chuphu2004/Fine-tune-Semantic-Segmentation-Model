@@ -12,6 +12,32 @@ def confusion(prediction, target):
     return torch.bincount(bins, minlength=NUM_CLASSES ** 2).reshape(NUM_CLASSES, NUM_CLASSES)
 
 
+AP_BINS = 1000  # shortcut: scores binned to 1e-3 so AP streams over ~1e9 pixels; raise if AP needs > 3 decimals
+
+
+def ap_hist(prob, gt, n=NUM_CLASSES, bins=AP_BINS):
+    """prob (B, n, H, W) class probabilities, gt (B, H, W) -> (n, 2, bins) int64 histograms of prob[c]
+    over pixels with gt != c ([0]) and gt == c ([1]); GT 255 ignored. Summable across batches."""
+    keep = gt != IGNORE
+    pos = gt[keep]
+    out = torch.empty(n, 2, bins, dtype=torch.long, device=prob.device)
+    for c in range(n):
+        b = (prob[:, c][keep] * bins).long().clamp_(0, bins - 1)
+        out[c] = torch.bincount((pos == c).long() * bins + b, minlength=2 * bins).view(2, bins)
+    return out
+
+
+def average_precision(hist):
+    """(n, 2, bins) from ap_hist -> per-class pixel AP (NaN when the class has no GT pixel).
+    Sweep the threshold from the top bin down: AP = sum(precision_k * new_positives_k) / n_pos."""
+    h = np.asarray(hist, dtype=np.float64)[:, :, ::-1]
+    fp, tp = h[:, 0].cumsum(1), h[:, 1].cumsum(1)
+    npos = tp[:, -1]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        prec = np.where(tp + fp > 0, tp / (tp + fp), 0.0)
+        return np.where(npos > 0, (prec * h[:, 1]).sum(1) / npos, np.nan)
+
+
 def summarize(matrix):
     true = matrix.sum(axis=1)
     predicted = matrix.sum(axis=0)
