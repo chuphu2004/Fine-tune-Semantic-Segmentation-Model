@@ -34,7 +34,7 @@ Sau khi chạy script lọc và chuẩn hóa **1 lần duy nhất**, đóng gói
 
 Nơi lưu trữ phù hợp với quy trình hiện tại của nhóm:
 1. **Google Drive (dùng cho Colab)**: Lưu tại `MyDrive/M33/data_v1/m33_external_v1.zip` (cùng thư mục gốc `DRIVE_FOLDER = "/content/drive/MyDrive/M33"` trong `notebooks/colab_train.ipynb`). Khi mở phiên Colab, giải nén vào ổ cục bộ `/content/data/` chung với BDD100K.
-2. **Kaggle Private Dataset (khuyên dùng để chia sẻ giữa Phú, Nam và Việt Anh)**: Upload `m33_external_v1.zip` làm một Private Dataset (ví dụ `m33-data-v1-external`), gắn qua *Add Input* cùng `solesensei_bdd100k` để cả nhóm đọc chung không tốn băng thông Drive.
+2. **Kaggle Private Dataset (khuyên dùng để chia sẻ trong nhóm)**: Upload `m33_external_v1.zip` làm một Private Dataset (ví dụ `m33-data-v1-external`), gắn qua *Add Input* cùng `solesensei_bdd100k` để cả nhóm đọc chung không tốn băng thông Drive.
 3. **Máy cá nhân (local)**: Chỉ giải nén tạm vào `external_data/` (đã nằm trong `.gitignore`) khi cần chạy script kiểm tra hoặc lọc dữ liệu.
 
 ---
