@@ -185,6 +185,10 @@ def test_synth_t2i_chunks():
     conf[:, :2] = 0.5
     lab = compose(pred, conf, objs)
     assert lab[0, 0] == 255 and lab[0, 30] == 10 and lab[30, 30] == 13 and lab[12, 7] == 12  # rider over bicycle
+    import time
+    from scripts.synth_t2i import deadline
+    eve = time.mktime((2026, 12, 8, 23, 0, 0, 0, 0, -1))
+    assert deadline("07:00", eve) - eve == 8 * 3600 and deadline("23:30", eve) - eve == 1800 and deadline(None) is None
 
 
 if __name__ == "__main__":

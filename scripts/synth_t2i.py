@@ -170,7 +170,7 @@ def cmd_gen(a):
             name = f"p{pid:02d}_{k:03d}"
             if a.prompts and pid not in a.prompts:
                 continue
-            if past(a.until):
+            if past(a):
                 return
             if name in done:
                 continue
@@ -192,9 +192,18 @@ def cmd_gen(a):
             print(name, f"{sec}s", flush=True)
 
 
-def past(until):
-    """shortcut: HH:MM compared as text, same day only; fine for a run that ends before midnight."""
-    return bool(until) and time.strftime("%H:%M") >= until
+def deadline(until, now=None):
+    """HH:MM -> epoch seconds of its next occurrence, so 07:00 given at 23:00 means tomorrow morning."""
+    if not until:
+        return None
+    now = time.time() if now is None else now
+    h, m = map(int, until.split(":"))
+    t = time.mktime((*time.localtime(now)[:3], h, m, 0, 0, 0, -1))
+    return t if t > now else t + 86400
+
+
+def past(a):
+    return a.deadline is not None and time.time() >= a.deadline
 
 
 def cmd_sheet(a):
@@ -315,7 +324,7 @@ def cmd_auto(a):
         # a prompt that rarely passes (p08 3% after 31) wastes GPU time: its quota is filled from the others at export
         todo = [pid for pid, *_ in PROMPTS if n_ok[pid] < a.want and sum(r["prompt_id"] == pid for r in gens) < a.cap
                 and not (n_lab[pid] >= 40 and n_ok[pid] < a.min_rate * n_lab[pid])]
-        if past(a.until):
+        if past(a):
             todo = []
         print("round:", {f"p{pid:02d}": sum(r["prompt_id"] == pid for r in ok) for pid, *_ in PROMPTS}, "todo", todo,
               flush=True)
@@ -379,6 +388,7 @@ def main():
     p.add_argument("--min-rate", type=float, default=0.1, help="auto: drop a prompt passing less than this after 40")
     p.add_argument("--until", help="gen/auto: stop generating at this time, HH:MM")
     a = p.parse_args()
+    a.deadline = deadline(a.until)
     globals()[f"cmd_{a.step}"](a)
 
 
