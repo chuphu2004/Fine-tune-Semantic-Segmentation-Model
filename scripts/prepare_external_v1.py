@@ -11,10 +11,12 @@ nhưng vẫn giữ đủ nhãn 19 lớp trên mask của ảnh được chọn.
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import json
 from pathlib import Path
 import re
+from time import monotonic
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
@@ -184,35 +186,53 @@ def sanitize_stem(text):
     return cleaned
 
 
-def crop_to_aspect(image, mask, target_ratio=TARGET_RATIO):
-    """Crop giữ đúng tỉ lệ 16:9 trước khi resize để không kéo giãn vật thể."""
-    w, h = image.size
+def aspect_crop_box(w, h, target_ratio=TARGET_RATIO):
+    """Tính khung crop giữ đúng tỉ lệ 16:9 trước khi resize để không kéo giãn vật thể."""
     ratio = w / h
     if abs(ratio - target_ratio) < 1e-3:
-        return image, mask
+        return None
     if ratio > target_ratio:
         new_w = max(1, round(h * target_ratio))
         left = (w - new_w) // 2
-        box = (left, 0, left + new_w, h)
-    else:
-        new_h = max(1, round(w / target_ratio))
-        # Giữ phần dưới nhiều hơn một chút (đường + xe + đèn) thay vì cắt mất mặt đường.
-        top = min(h - new_h, int((h - new_h) * 0.6))
-        box = (0, top, w, top + new_h)
-    return image.crop(box), mask.crop(box)
+        return (left, 0, left + new_w, h)
+    new_h = max(1, round(w / target_ratio))
+    # Giữ phần dưới nhiều hơn một chút (đường + xe + đèn) thay vì cắt mất mặt đường.
+    top = min(h - new_h, int((h - new_h) * 0.6))
+    return (0, top, w, top + new_h)
 
 
-def standardize_pair(image, mask_arr):
-    """Chuẩn hóa ảnh RGB và mask trainId về đúng 1280×720."""
+def standardize_mask(mask_arr):
+    """Chuẩn hóa riêng mask trainId về đúng 1280×720 (nhanh hơn nhiều cho bước lọc)."""
     mask_img = Image.fromarray(mask_arr.astype(np.uint8), mode="L")
-    image, mask_img = crop_to_aspect(image, mask_img)
-    if image.size != (TARGET_W, TARGET_H):
-        image = image.resize((TARGET_W, TARGET_H), Image.Resampling.BILINEAR)
+    box = aspect_crop_box(*mask_img.size)
+    if box is not None:
+        mask_img = mask_img.crop(box)
+    if mask_img.size != (TARGET_W, TARGET_H):
         mask_img = mask_img.resize((TARGET_W, TARGET_H), Image.Resampling.NEAREST)
     mask_out = np.asarray(mask_img, dtype=np.uint8)
     if np.any((mask_out >= NUM_CLASSES) & (mask_out != IGNORE)):
         raise ValueError("Mask sau chuẩn hóa có giá trị ngoài 0–18 và 255.")
-    return image, mask_out
+    return mask_out
+
+
+def standardize_pair(image, mask_arr):
+    """Chuẩn hóa ảnh RGB và mask trainId về đúng 1280×720."""
+    box = aspect_crop_box(*image.size)
+    if box is not None:
+        image = image.crop(box)
+    if image.size != (TARGET_W, TARGET_H):
+        image = image.resize((TARGET_W, TARGET_H), Image.Resampling.BILINEAR)
+    return image, standardize_mask(mask_arr)
+
+
+def fast_mean_luma(img_path):
+    """Ước lượng độ sáng trung bình nhanh (dùng JPEG draft 1/8 scale khi có thể)."""
+    with Image.open(img_path) as img:
+        img.draft("L", (320, 180))
+        gray = img.convert("L")
+        if gray.width > 320:
+            gray = gray.resize((320, 180), Image.Resampling.BILINEAR)
+        return float(np.asarray(gray, dtype=np.float32).mean())
 
 
 def build_mapillary_lut(mapillary_root):
@@ -373,8 +393,8 @@ def read_raw_mask(mask_path, mapillary_lut=None):
     return arr
 
 
-def evaluate_candidate(mask_out, mean_luma, is_night_or_rain):
-    """Kiểm tra điều kiện lớp yếu (Tier 1 / Tier 2) và tính điểm ưu tiên."""
+def evaluate_candidate(mask_out, img_path, is_night_or_rain):
+    """Kiểm tra điều kiện lớp yếu trên mask trước, chỉ đọc độ sáng ảnh khi cần."""
     counts = np.bincount(mask_out.ravel(), minlength=256)[:NUM_CLASSES]
     tier1_hit = []
     tier2_hit = []
@@ -390,10 +410,12 @@ def evaluate_candidate(mask_out, mean_luma, is_night_or_rain):
             tier2_hit.append(CLASS_NAMES[cid])
             score += CLASS_PRIORITY[cid] * (0.5 + 0.5 * np.log1p(counts[cid] / threshold))
 
-    # Chỉ nhận ảnh có ít nhất 1 lớp Tier 1, hoặc >= 2 lớp Tier 2 ở bối cảnh tối/mưa.
-    dark_scene = is_night_or_rain or mean_luma < 85.0
-    accepted = bool(tier1_hit) or (dark_scene and len(tier2_hit) >= 2)
-    if not accepted:
+    # Loại sớm nếu không có Tier 1 và cũng không đủ 2 lớp Tier 2 (không cần giải mã ảnh RGB).
+    if not tier1_hit and len(tier2_hit) < 2:
+        return None
+    luma = fast_mean_luma(img_path)
+    dark_scene = is_night_or_rain or luma < 85.0
+    if not tier1_hit and not dark_scene:
         return None
     if dark_scene:
         score *= 1.35
@@ -403,44 +425,59 @@ def evaluate_candidate(mask_out, mean_luma, is_night_or_rain):
         "tier2": tier2_hit,
         "counts": counts,
         "dark_scene": dark_scene,
+        "mean_luma": round(luma, 1),
     }
 
 
-def process_source(name, pairs, limit, mapillary_lut=None, min_ratio=None, max_ratio=None):
-    selected = []
-    skipped_ratio = 0
-    for source_tag, stem, img_path, mask_path, is_night_or_rain in pairs:
-        with Image.open(img_path) as raw_img:
-            w, h = raw_img.size
-            ratio = w / h
-            if (min_ratio is not None and ratio < min_ratio) or (max_ratio is not None and ratio > max_ratio):
-                skipped_ratio += 1
-                continue
-            rgb = raw_img.convert("RGB")
+def process_source(name, pairs, limit, mapillary_lut=None, min_ratio=None, max_ratio=None, workers=12):
+    def inspect_one(entry):
+        source_tag, stem, img_path, mask_path, is_night_or_rain = entry
+        with Image.open(img_path) as hdr:
+            w, h = hdr.size
+        ratio = w / h
+        if (min_ratio is not None and ratio < min_ratio) or (max_ratio is not None and ratio > max_ratio):
+            return "ratio", None
         mask_arr = read_raw_mask(mask_path, mapillary_lut=mapillary_lut)
-        std_img, std_mask = standardize_pair(rgb, mask_arr)
-        luma = float(np.asarray(std_img.convert("L"), dtype=np.float32).mean())
-        verdict = evaluate_candidate(std_mask, luma, is_night_or_rain)
+        std_mask = standardize_mask(mask_arr)
+        verdict = evaluate_candidate(std_mask, img_path, is_night_or_rain)
         if verdict is None:
-            continue
-        selected.append({
+            return "skip", None
+        return "ok", {
             "source": source_tag,
             "stem": stem,
             "orig_image": str(img_path),
             "orig_mask": str(mask_path),
             "orig_size": f"{w}x{h}",
-            "mean_luma": round(luma, 1),
+            "mean_luma": verdict["mean_luma"],
             "dark_scene": verdict["dark_scene"],
             "score": round(verdict["score"], 2),
             "tier1": verdict["tier1"],
             "tier2": verdict["tier2"],
             "counts": verdict["counts"],
             "is_night_or_rain": is_night_or_rain,
-        })
+        }
+
+    selected = []
+    skipped_ratio = 0
+    total = len(pairs)
+    start = monotonic()
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        for idx, (status, item) in enumerate(pool.map(inspect_one, pairs), 1):
+            if status == "ratio":
+                skipped_ratio += 1
+            elif status == "ok":
+                selected.append(item)
+            if idx % 500 == 0 or idx == total:
+                elapsed = monotonic() - start
+                print(
+                    f"[{name}] {idx}/{total} | bỏ tỉ lệ {skipped_ratio} | "
+                    f"đạt lọc {len(selected)} | {elapsed:.1f}s",
+                    flush=True,
+                )
     selected.sort(key=lambda item: (-item["score"], item["stem"]))
     kept = selected[:limit] if limit and limit > 0 else selected
     print(
-        f"[{name}] Quét {len(pairs)} cặp | bỏ tỉ lệ {skipped_ratio} | "
+        f"[{name}] Xong: quét {total} cặp | bỏ tỉ lệ {skipped_ratio} | "
         f"đạt lọc lớp yếu {len(selected)} | giữ {len(kept)}",
         flush=True,
     )
@@ -462,6 +499,7 @@ def main():
     parser.add_argument("--zip-out", type=Path, help="Đóng gói thêm file ZIP (vd. m33_external_v1.zip)")
     parser.add_argument("--splits-dir", type=Path, default=Path("splits"))
     parser.add_argument("--write-split", type=Path, help="Ghi file split train mới (vd. splits/train_v1.txt)")
+    parser.add_argument("--workers", type=int, default=12, help="Số luồng song song đọc/ghi ảnh (mặc định 12)")
     parser.add_argument("--dry-run", action="store_true", help="Chỉ quét và in thống kê, không ghi ảnh/mask")
     args = parser.parse_args()
 
@@ -472,21 +510,22 @@ def main():
     mapillary_lut = None
     if args.acdc:
         pairs = discover_acdc(args.acdc, conditions=tuple(args.acdc_conditions))
-        all_kept.extend(process_source("acdc", pairs, args.max_acdc))
+        all_kept.extend(process_source("acdc", pairs, args.max_acdc, workers=args.workers))
     if args.nightcity:
         pairs = discover_nightcity(args.nightcity)
-        all_kept.extend(process_source("nightcity", pairs, args.max_nightcity))
+        all_kept.extend(process_source("nightcity", pairs, args.max_nightcity, workers=args.workers))
     if args.mapillary:
         mapillary_lut, cfg_name = build_mapillary_lut(args.mapillary)
         print(f"[mapillary] Đã nạp bảng map từ {cfg_name}", flush=True)
         pairs = discover_mapillary(args.mapillary)
         all_kept.extend(
             process_source("mapillary", pairs, args.max_mapillary,
-                           mapillary_lut=mapillary_lut, min_ratio=1.5, max_ratio=2.0)
+                           mapillary_lut=mapillary_lut, min_ratio=1.5, max_ratio=2.0,
+                           workers=args.workers)
         )
     if args.muses:
         pairs = discover_muses(args.muses)
-        all_kept.extend(process_source("muses", pairs, args.max_muses))
+        all_kept.extend(process_source("muses", pairs, args.max_muses, workers=args.workers))
 
     # Thống kê số ảnh chứa từng lớp yếu trong tập đã chọn.
     coverage = {name: 0 for name in (*TIER1_NAMES, *TIER2_NAMES)}
@@ -508,12 +547,14 @@ def main():
     lbl_out.mkdir(parents=True, exist_ok=True)
 
     seen_stems = set()
-    manifest_rows = []
     for item in all_kept:
         stem = item["stem"]
         if stem in seen_stems:
             raise ValueError(f"Trùng stem sau chuẩn hóa: {stem}")
         seen_stems.add(stem)
+
+    def write_one(item):
+        stem = item["stem"]
         lut = mapillary_lut if item["source"] == "mapillary" else None
         with Image.open(item["orig_image"]) as raw_img:
             rgb = raw_img.convert("RGB")
@@ -521,12 +562,20 @@ def main():
         std_img, std_mask = standardize_pair(rgb, mask_arr)
         std_img.save(img_out / f"{stem}.jpg", format="JPEG", quality=95)
         Image.fromarray(std_mask, mode="L").save(lbl_out / f"{stem}_train_id.png", format="PNG")
-        manifest_rows.append((
+        return (
             stem, item["source"], item["orig_size"], item["mean_luma"], item["dark_scene"],
             item["score"], ";".join(item["tier1"]), ";".join(item["tier2"]),
             *(int(item["counts"][CLASS_NAMES.index(n)]) for n in (*TIER1_NAMES, *TIER2_NAMES)),
             item["orig_image"],
-        ))
+        )
+
+    manifest_rows = []
+    write_start = monotonic()
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        for idx, row in enumerate(pool.map(write_one, all_kept), 1):
+            manifest_rows.append(row)
+            if idx % 200 == 0 or idx == len(all_kept):
+                print(f"[ghi file] {idx}/{len(all_kept)} | {monotonic() - write_start:.1f}s", flush=True)
 
     manifest_path = args.output / "manifest_v1.csv"
     with manifest_path.open("w", newline="", encoding="utf-8") as stream:
