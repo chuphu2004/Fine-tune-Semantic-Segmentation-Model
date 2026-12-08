@@ -11,6 +11,33 @@ Tài liệu trong thư mục này:
 | `benchmark.md` | Tốc độ, bộ nhớ, kích thước model, chi phí train |
 | `archive/` | Notebook đã chạy kèm output của từng run |
 
+## 2026-12-08
+- Đã làm (làm giàu dữ liệu, chưa train): 500 ảnh đêm tổng hợp có mask 19 lớp, phần của Phu trong 1000 ảnh team chốt ngày 12-07. Spec: `docs/superpowers/specs/2026-12-08-night-synth-design.md`. Script: `scripts/synth_night.py`.
+  - Cách làm: lấy ảnh BDD train ban ngày, dán 1–3 cụm xe hai bánh cắt từ ảnh train khác, rồi vẽ lại thành cảnh đêm bằng SDXL base 1.0 img2img + ControlNet canny SDXL mid (fp16). Nhãn là mask sau khi dán.
+  - Ảnh nguồn chỉ lấy từ `splits/train.txt`, chia đôi theo sha1 của id: Phu 3302, người cùng làm 3198. Ảnh nguồn không trùng minival/test, có assert trong `export`.
+  - Tham số: strength 0.65, cond 0.7, 25 bước, guidance 6.0, canny 100/200. Ảnh đầu vào được làm tối trước (gamma 2.2, ×0.5, RGB ×(0.85, 0.9, 1.1)). Không làm tối thì SDXL giữ nguyên màu ban ngày.
+  - Tốc độ 17.1 s/ảnh trên RTX 3060. Tổng 707 lượt sinh (550 + 157 sinh lại), khoảng 3.4 h GPU.
+- Kết quả: `synth_night/phu/images/phu_night_XXXX.jpg` + `labels/phu_night_XXXX_train_id.png` (500 ảnh, 1280×720), `provenance.jsonl` ghi nguồn, cụm dán, prompt, seed, tham số của từng ảnh. Thư mục `synth_night/` không commit.
+
+  | Chỉ số (500 ảnh) | Giá trị |
+  |---|---|
+  | Độ sáng (xám trung bình) | 12.8–49.0, trung vị 25.8 (BDD đêm < 70) |
+  | mIoU QC của B2 (chỉ để xếp hạng) | thấp nhất 0.288, trung vị 0.416; giữ 500/550 ảnh cao nhất |
+  | Ảnh có traffic light / traffic sign | 433 / 465 |
+  | Ảnh có rider / motorcycle / bicycle | 350 / 151 / 359 |
+  | Ảnh có ít nhất một xe hai bánh | 412 |
+  | Cụm đã dán | 523 lượt, 40 cụm khác nhau |
+
+- Lỗi nhãn BDD gặp phải và cách xử lý:
+  - Cả tán cây, bầu trời, mặt nhà bị gán `traffic light`/`traffic sign`. Loại ảnh nền có một vùng đèn/biển > 15000 px.
+  - Ô tô bị gán `motorcycle`/`bicycle`, mảng mờ, bánh xe cận cảnh, cụm dính cột điện. Soát sheet các cụm, loại 15/55 cụm (`synth_night/phu/bank_reject.txt`), dán và sinh lại 157 ảnh.
+- Hạn chế:
+  - Ảnh trông giống chạng vạng hơn đêm hẳn, đèn đường ít khi sáng.
+  - Diffusion đôi khi vẽ thêm vật không có trong mask. B2 không bắt được lỗi này; đã loại 1 ảnh, chưa soát hết 63 sheet.
+  - 141 ảnh không dán được cụm nào, vì luật tỉ lệ chiều cao/khoảng cách tới đường chân trời [0.5, 2] chặn. Nới thành [0.4, 2.5] thì xe bay và xe khổng lồ quay lại.
+  - Đường chân trời cố định ở 45% chiều cao ảnh nên tỉ lệ xe dán chỉ gần đúng.
+- Việc tiếp theo: Phu soát 63 sheet `synth_night/phu/sheets/export_*.jpg` và ghi id ảnh lỗi vào `reject.txt`, rồi chạy lại `export`. Gửi `synth_night/sources_partner.txt` cho người cùng làm. Team quyết định cách trộn vào train.
+
 ## 2026-12-06
 - Đã làm:
   - Queue headless dừng ngay sau PHUHR (lúc PHUOH vừa bắt đầu, chưa tạo file nào). Chạy lại lúc 11:30: PHUHR được bỏ qua vì đã có log phiên, queue chạy tiếp 3 run:
