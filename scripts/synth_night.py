@@ -200,7 +200,8 @@ def place(e, ys, xs, occupied, rng, tries=50):
 
 
 def cmd_paste(a):
-    bank = jsonl(ME / "bank.jsonl")
+    rejected = set(read_ids(ME / "bank_reject.txt")) if (ME / "bank_reject.txt").exists() else set()
+    bank = [e for e in jsonl(ME / "bank.jsonl") if e["bank_id"] not in rejected]  # reviewed on a cluster sheet
     done = {r["id"] for r in jsonl(ME / "paste.jsonl")}
     (ME / "day").mkdir(exist_ok=True)
     (ME / "mask").mkdir(exist_ok=True)

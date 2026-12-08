@@ -64,6 +64,7 @@ Ghi toàn bộ danh sách đã xếp hạng vào `synth_night/phu/base.txt`. Cá
   - Trong vành 3 px quanh cụm, pixel person/car/truck/bus/train chiếm ≤ 15%. Cụm sát các vật này thường bị chúng che cắt.
 - Mỗi cụm lưu: crop RGB, crop mask (giữ nguyên trainId của từng pixel, ngoài cụm = không dán), id nguồn, bbox gốc.
 - Ghi vào `synth_night/phu/bank/`, gồm `.npz` cho mỗi cụm và `bank.jsonl`.
+- Bộ lọc tự động vẫn để lọt cụm lỗi nhãn BDD: ô tô gán thành xe hai bánh, mảng mờ không rõ hình, bánh xe cận cảnh khổng lồ, cụm dính cả cột điện. Soát bằng mắt trên sheet các cụm đã dùng (2026-12-09: loại 15/55 cụm). `paste` bỏ các bank id ghi trong `synth_night/phu/bank_reject.txt`. Ảnh đã dán cụm bị loại thì xoá và dán lại.
 
 ### 3.4 `paste`: dán xe vào ảnh nền
 
