@@ -168,6 +168,25 @@ def test_synth_night():
     assert d[0, 0].tolist() == [12, 11, 10] and d[-1, -1].tolist() == [153, 140, 125]  # sky black, rest x0.6 warm
 
 
+def test_synth_t2i_chunks():
+    from scripts.synth_t2i import chunk_ids
+    rows = chunk_ids(list(range(100, 180)), 1, 2, 0, 3)  # 80 tokens -> 75 + 5, plus one empty row
+    assert [len(r) for r in rows] == [77, 77, 77] and rows[0][:2] == [1, 100] and rows[0][76] == 2
+    assert rows[1][:7] == [1, 175, 176, 177, 178, 179, 2] and rows[1][7:] == [0] * 70 and rows[2][:3] == [1, 2, 0]
+    from scripts.synth_t2i import compose, objects
+    m = np.zeros((4, 40, 40), bool)
+    m[0, 5:15, 5:10] = True    # person
+    m[1, 12:20, 4:12] = True   # bicycle touching the person -> person becomes rider
+    m[2, 25:35, 20:35] = True  # car
+    m[3, 25:35, 21:35] = True  # same car again, lower score -> dropped
+    objs = objects(["person", "bicycle", "car", "car"], [0.9, 0.8, 0.7, 0.6], m)
+    assert sorted(c for c, _, _ in objs) == [12, 13, 18]
+    pred, conf = np.full((40, 40), 10, np.int64), np.full((40, 40), 0.95)  # sky, confident
+    conf[:, :2] = 0.5
+    lab = compose(pred, conf, objs)
+    assert lab[0, 0] == 255 and lab[0, 30] == 10 and lab[30, 30] == 13 and lab[12, 7] == 12  # rider over bicycle
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

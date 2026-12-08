@@ -18,3 +18,5 @@ __pycache__/
 
 # Synthetic night images (scripts/synth_night.py): generated data, local only
 synth_night/
+# Text-to-image images from scripts/synth_t2i.py (M33 prompt sheet)
+synth_t2i/
