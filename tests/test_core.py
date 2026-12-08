@@ -162,6 +162,10 @@ def test_synth_night():
     i2, m2 = paste(img, mask, rgb, cls, sel, top=4, left=5)
     assert (m2[4:7, 5:7][sel] == cls[sel]).all() and m2[6, 6] == 2  # unselected pixel of the crop untouched
     assert (m2 != mask).sum() == 5 and (i2 != img).any(2).sum() == 5 and (mask == 2).all()  # input not mutated
+    from scripts.synth_night import darken_black_sky
+    sky = np.zeros((40, 40), np.uint8); sky[:20] = 10
+    d = darken_black_sky(np.full((40, 40, 3), 255, np.uint8), sky)
+    assert d[0, 0].tolist() == [12, 11, 10] and d[-1, -1].tolist() == [153, 140, 125]  # sky black, rest x0.6 warm
 
 
 if __name__ == "__main__":

@@ -115,6 +115,27 @@ Tải về trước khi chạy:
 
 Phải liệt kê dung lượng chính xác và hỏi Phu trước khi tải.
 
+### 3.5b Set thứ hai `phu_dark`: đêm đen hẳn (thêm ngày 2026-12-08)
+
+Phu duyệt set `phu` nhưng muốn thêm 500 ảnh đêm tối hơn. Các bước giống set `phu`, chạy với `--set phu_dark`. Đầu ra ở `synth_night/phu_dark/`, ảnh tên `phu_dark_XXXX`.
+
+- Đo trên BDD train: 225 ảnh có độ sáng < 50, trung vị 27.4, màu trời trung vị RGB (18, 16, 15). Ảnh set `phu` có độ sáng 25.8, tức tương đương, nhưng trời xanh (54, 79, 117). Vì thế ảnh trông như chạng vạng.
+- Ảnh nền: lấy các ảnh tiếp theo trong `phu/base.txt`, bỏ những ảnh set khác đã dùng. Kho cụm và `bank_reject.txt` dùng chung với set `phu`.
+  - Các ảnh này không có xe hai bánh sẵn. Vì vậy nếu các cụm bốc ngẫu nhiên không đặt được, `paste` thử lần lượt các cụm còn lại cho đến khi đặt được một cụm.
+  - Kết quả: 550/550 ảnh có ít nhất một cụm.
+- Ảnh đầu vào cho img2img:
+  - Gamma 2.2, nhân 0.6, kênh RGB nhân (1.0, 0.92, 0.82) để có tông ấm.
+  - Pixel `sky`, cùng pixel `vegetation` sáng (trời lọt qua lá), được thay bằng RGB tuyến tính (0.05, 0.045, 0.04). Mask trời được nở 9 px rồi làm mờ 7 px để không còn viền sáng quanh mái nhà và cây.
+  - Cạnh canny trong vùng trời bị xoá, vì mây sẽ kéo trời sáng trở lại.
+- Prompt thêm "pitch black night sky, street lamps switched on, headlight glare, high ISO noise". Negative thêm "dusk, twilight, blue hour, sunset".
+- Thử trên 4 ảnh (strength 0.65, cond 0.7):
+
+  | Cách làm | Độ sáng | Ghi chú |
+  |---|---|---|
+  | Nhân 0.2–0.3, trời đen, mask trời làm mờ 31 px | 5–14 | Quá tối, có viền sáng quanh cây/mái |
+  | Nhân 0.45, ấm hoặc lạnh | 9–17 | Tông ấm và lạnh cho kết quả gần như nhau |
+  | **Nhân 0.6, tông ấm** | **11–23** | Trời khoảng (12, 12, 10). Chọn cách này |
+
 ### 3.6 `qc`: lọc
 
 Cho mỗi ảnh đêm:

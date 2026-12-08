@@ -12,6 +12,7 @@ python scripts/synth_night.py night --n 10     # phu/night/ (SDXL, GPU)
 python scripts/synth_night.py sheet --stage night --n 10
 python scripts/synth_night.py qc               # B2 mIoU vs mask + brightness
 python scripts/synth_night.py export --keep 500
+Second set, darker night on the next base images: paste/night/qc/sheet/export with --set phu_dark.
 """
 import argparse
 import hashlib
@@ -33,7 +34,8 @@ from src.datasets import read_ids  # noqa: E402
 from src.utils import load_yaml, resolve  # noqa: E402
 
 OUT = ROOT / "synth_night"
-ME = OUT / "phu"
+SHARED = OUT / "phu"  # base.txt and the cluster bank, used by every set
+ME = SHARED  # output set, switched by --set
 DATA = load_yaml(ROOT / "configs/data.yaml")
 IMG_DIR = resolve(DATA["data_root"]) / DATA["img_dir"] / "train"
 MASK_DIR = resolve(DATA["data_root"]) / DATA["mask_dir"] / "train"
@@ -41,7 +43,7 @@ SUFFIX = DATA["mask_suffix"]
 H, W = DATA["orig_size"]
 HORIZON = int(0.45 * H)  # shortcut: fixed horizon row for BDD's dashcam; per-image estimate if scales look wrong
 PAD = -H % 32  # SDXL wants H % 32 == 0: reflect-pad the bottom, crop it off after
-ROAD, LIGHT, SIGN = 0, 6, 7
+ROAD, LIGHT, SIGN, VEG, SKY = 0, 6, 7, 8, 10
 TWO = (12, 17, 18)  # rider, motorcycle, bicycle
 BLOCK = tuple(range(11, 19))  # person .. bicycle: a paste may cover at most 20% of these
 OCCLUDERS = (11, 13, 14, 15, 16)  # person, car, truck, bus, train
@@ -56,6 +58,9 @@ PROMPT = ("dashcam photo at night, {}, car headlights and red taillights, glowin
           "realistic photo")
 NEGATIVE = ("daylight, sunlight, sun, blue sky, daytime, cartoon, illustration, painting, 3d render, blurry, text, "
             "watermark, deformed")
+PROMPT_DARK = ("dashcam photo at night, pitch black night sky, {}, street lamps switched on, bright car headlights with "
+               "glare and red taillights, glowing traffic lights, high contrast, high ISO noise, realistic photo")
+NEGATIVE_DARK = NEGATIVE + ", dusk, twilight, blue hour, sunset, evening sky, overexposed"
 PAL = np.zeros((256, 3), np.uint8)
 PAL[:len(PALETTE)] = PALETTE
 
@@ -112,6 +117,17 @@ def darken(img):
     return (np.clip((img / 255.0) ** 2.2 * 0.5 * np.array([0.85, 0.9, 1.1]), 0, 1) * 255).astype(np.uint8)
 
 
+def darken_black_sky(img, mask):
+    """phu_dark set. Real BDD night sky is near black and warm (median RGB 18,16,15); the phu set came out as blue dusk
+    (54,79,117). Sky seen through leaves is labelled vegetation, so bright vegetation pixels count as sky."""
+    lin = (img / 255.0) ** 2.2
+    sky = ((mask == SKY) | ((mask == VEG) & (lin.mean(-1) > 0.35))).astype(np.uint8)
+    sky = cv2.dilate(sky, np.ones((9, 9), np.uint8))  # cover the bright rim of roofs and trees: no halo
+    sky = cv2.GaussianBlur(sky.astype(np.float32), (7, 7), 0)[..., None]
+    x = lin * 0.6 * np.array([1.0, 0.92, 0.82]) * (1 - sky) + np.array([0.05, 0.045, 0.04]) * sky
+    return (np.clip(x, 0, 1) * 255).astype(np.uint8)
+
+
 def fit(a, w, h, flip, resample):
     out = np.array(Image.fromarray(a).resize((w, h), resample))
     return out[:, ::-1] if flip else out
@@ -140,13 +156,13 @@ def cmd_select(a):
             continue
         rows.append((bool(max(n[c] for c in TWO) > 200), int((areas >= 50).sum()), i))
     rows.sort(key=lambda r: (not r[0], -r[1]))  # two-wheelers first, then most light + sign objects
-    ME.mkdir(parents=True, exist_ok=True)
-    (ME / "base.txt").write_text("".join(r[2] + "\n" for r in rows), encoding="utf-8")
+    SHARED.mkdir(parents=True, exist_ok=True)
+    (SHARED / "base.txt").write_text("".join(r[2] + "\n" for r in rows), encoding="utf-8")
     print(f"{len(rows)} day images with road >= 15%, {sum(r[0] for r in rows)} already with two-wheelers")
 
 
 def cmd_bank(a):
-    d = ME / "bank"
+    d = SHARED / "bank"
     d.mkdir(parents=True, exist_ok=True)
     rows = []
     for i in read_ids(OUT / "sources_phu.txt"):
@@ -170,7 +186,7 @@ def cmd_bank(a):
             np.savez_compressed(d / f"{bid}.npz", rgb=img[y:y + h, x:x + w], cls=mask[y:y + h, x:x + w],
                                 sel=lab[y:y + h, x:x + w] == k)
             rows.append({"bank_id": bid, "src": i, "bbox": [x, y, w, h], "area": area})
-    (ME / "bank.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    (SHARED / "bank.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     print(f"{len(rows)} clusters from {len({r['src'] for r in rows})} images")
 
 
@@ -179,7 +195,7 @@ def place(e, ys, xs, occupied, rng, tries=50):
     x0, y0, w, h = e["bbox"]
     if not 0.5 <= h / max(y0 + h - HORIZON, 1) <= 2:  # [0.4, 2.5] tried 12-09: giant/floating pastes come back
         return None
-    z = np.load(ME / "bank" / f"{e['bank_id']}.npz")
+    z = np.load(SHARED / "bank" / f"{e['bank_id']}.npz")
     for _ in range(tries):
         j = rng.integers(len(ys))
         y, x = int(ys[j]), int(xs[j])
@@ -199,13 +215,19 @@ def place(e, ys, xs, occupied, rng, tries=50):
     return None
 
 
+def other_sets():
+    """Base ids used by the other output sets: each set gets its own day images."""
+    return {r["id"] for d in OUT.iterdir() if d.is_dir() and d != ME for r in jsonl(d / "paste.jsonl")}
+
+
 def cmd_paste(a):
-    rejected = set(read_ids(ME / "bank_reject.txt")) if (ME / "bank_reject.txt").exists() else set()
-    bank = [e for e in jsonl(ME / "bank.jsonl") if e["bank_id"] not in rejected]  # reviewed on a cluster sheet
+    rejected = set(read_ids(SHARED / "bank_reject.txt")) if (SHARED / "bank_reject.txt").exists() else set()
+    bank = [e for e in jsonl(SHARED / "bank.jsonl") if e["bank_id"] not in rejected]  # reviewed on a cluster sheet
     done = {r["id"] for r in jsonl(ME / "paste.jsonl")}
-    (ME / "day").mkdir(exist_ok=True)
+    (ME / "day").mkdir(parents=True, exist_ok=True)
     (ME / "mask").mkdir(exist_ok=True)
-    for i in read_ids(ME / "base.txt")[:a.n]:
+    used = other_sets()
+    for i in [i for i in read_ids(SHARED / "base.txt") if i not in used][:a.n]:
         if i in done:
             continue
         rng = np.random.default_rng(seed_of(i))
@@ -216,6 +238,8 @@ def cmd_paste(a):
         pool = [e for e in bank if e["src"] != i]
         chosen = [p for j in rng.choice(len(pool), size=int(rng.integers(1, 4)), replace=False)
                   if (p := place(pool[j], ys, xs, occupied, rng))]
+        if not chosen:  # those picks did not fit this road: try the others until one does
+            chosen = next(([p] for j in rng.permutation(len(pool)) if (p := place(pool[j], ys, xs, occupied, rng))), [])
         for p in sorted(chosen, key=lambda p: p["y"]):  # far first, near ones cover them
             img, mask = paste(img, mask, p.pop("rgb"), p.pop("cls"), p.pop("sel"), p["top"], p["left"])
         Image.fromarray(img).save(ME / "day" / f"{i}.jpg", quality=95)
@@ -236,6 +260,9 @@ def cmd_night(a):
         SDXL[0], revision=SDXL[1], controlnet=cn, variant="fp16", torch_dtype=torch.float16).to("cuda")
     pipe.set_progress_bar_config(disable=True)
     done = {r["id"] for r in jsonl(ME / "night.jsonl")}
+    dark = ME.name == "phu_dark"
+    init_note = ("black sky: gamma 2.2, x0.6, rgb x(1.0, 0.92, 0.82), sky+bright vegetation -> rgb (0.05, 0.045, 0.04), "
+                 "no canny in sky" if dark else "darken: gamma 2.2, x0.5, rgb x(0.85, 0.9, 1.1)")
     (ME / "night").mkdir(exist_ok=True)
     for r in jsonl(ME / "paste.jsonl")[:a.n]:
         i = r["id"]
@@ -245,8 +272,14 @@ def cmd_night(a):
         day = np.pad(np.array(Image.open(ME / "day" / f"{i}.jpg")), ((0, PAD), (0, 0), (0, 0)), mode="reflect")
         edges = cv2.Canny(cv2.GaussianBlur(cv2.cvtColor(day, cv2.COLOR_RGB2GRAY), (5, 5), 0), *a.canny)
         seed = seed_of(i)
-        prompt = PROMPT.format(SCENES[seed % len(SCENES)])
-        out = pipe(prompt, negative_prompt=NEGATIVE, image=Image.fromarray(darken(day)),  # edges from the day image
+        if dark:
+            mask = np.pad(np.array(Image.open(ME / "mask" / f"{i}.png")), ((0, PAD), (0, 0)), mode="reflect")
+            edges[mask == SKY] = 0  # clouds would come back as a lit sky
+            init, prompt, negative = darken_black_sky(day, mask), PROMPT_DARK, NEGATIVE_DARK
+        else:
+            init, prompt, negative = darken(day), PROMPT, NEGATIVE
+        prompt = prompt.format(SCENES[seed % len(SCENES)])
+        out = pipe(prompt, negative_prompt=negative, image=Image.fromarray(init),  # edges from the day image
                    control_image=Image.fromarray(np.stack([edges] * 3, -1)), strength=a.strength,
                    controlnet_conditioning_scale=a.cond, num_inference_steps=a.steps, guidance_scale=a.guidance,
                    generator=torch.Generator("cpu").manual_seed(seed)).images[0]
@@ -254,9 +287,9 @@ def cmd_night(a):
         assert night.shape == (H, W, 3), night.shape
         Image.fromarray(night).save(ME / "night" / f"{i}.jpg", quality=95)
         sec = round(time.time() - t, 1)
-        append(ME / "night.jsonl", {"id": i, "prompt": prompt, "negative": NEGATIVE, "seed": seed,
+        append(ME / "night.jsonl", {"id": i, "prompt": prompt, "negative": negative, "seed": seed,
                                     "strength": a.strength, "cond": a.cond, "steps": a.steps, "guidance": a.guidance,
-                                    "canny": a.canny, "init": "darken: gamma 2.2, x0.5, rgb x(0.85, 0.9, 1.1)",
+                                    "canny": a.canny, "init": init_note,
                                     "sdxl": SDXL, "controlnet": CN, "sec": sec})
         print(i, f"{sec}s", flush=True)
 
@@ -328,14 +361,14 @@ def cmd_export(a):
     keep = sorted(ok, key=lambda q: -q["miou"])[:a.keep]  # drop the lowest B2 agreement = most geometry drift
     if len(keep) < a.keep:
         print(f"WARNING only {len(keep)} images pass; rerun paste/night/qc with a larger --n")
-    rank = {i: k for k, i in enumerate(read_ids(ME / "base.txt"))}
+    rank = {i: k for k, i in enumerate(read_ids(SHARED / "base.txt"))}
     keep.sort(key=lambda q: rank[q["id"]])
     for sub in ("images", "labels"):  # derived from night/ + mask/: rebuilt from scratch on every export
         shutil.rmtree(ME / sub, ignore_errors=True)
         (ME / sub).mkdir()
     rows = []
     for k, q in enumerate(keep):
-        name, i = f"phu_night_{k:04d}", q["id"]
+        name, i = f"{'phu_night' if ME == SHARED else ME.name}_{k:04d}", q["id"]
         shutil.copyfile(ME / "night" / f"{i}.jpg", ME / "images" / f"{name}.jpg")
         shutil.copyfile(ME / "mask" / f"{i}.png", ME / "labels" / f"{name}{SUFFIX}")
         rows.append({"name": name, **pastes[i], **{k2: v for k2, v in nights[i].items() if k2 != "id"},
@@ -345,6 +378,7 @@ def cmd_export(a):
     held = set(read_ids(ROOT / "splits/minival.txt")) | set(read_ids(ROOT / "splits/test.txt"))
     srcs = {r["id"] for r in rows} | {p["src"] for r in rows for p in r["pastes"]}
     assert not srcs & held and srcs <= set(read_ids(OUT / "sources_phu.txt"))
+    assert not {r["id"] for r in rows} & other_sets()
     for r in rows:
         m = np.array(Image.open(ME / "labels" / f"{r['name']}{SUFFIX}"))
         assert Image.open(ME / "images" / f"{r['name']}.jpg").size == (W, H) and m.shape == (H, W)
@@ -365,7 +399,10 @@ def main():
     p.add_argument("--guidance", type=float, default=6.0)
     p.add_argument("--canny", type=int, nargs=2, default=[100, 200])
     p.add_argument("--max-brightness", type=float, default=70)
+    p.add_argument("--set", default="phu", choices=["phu", "phu_dark"], help="output set; phu_dark = black-sky night")
     a = p.parse_args()
+    global ME
+    ME = OUT / a.set
     globals()[f"cmd_{a.step}"](a)
 
 
