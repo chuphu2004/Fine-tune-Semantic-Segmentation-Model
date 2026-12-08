@@ -56,6 +56,32 @@ CLASS_PRIORITY = {
     CLASS_NAMES.index("terrain"): 2.0,
 }
 
+# Bảng ánh xạ chuẩn Cityscapes labelId (0..33) -> trainId (0..18, 255 = ignore),
+# dùng cho các bộ như NightCity lưu mask dạng *_labelIds.png.
+CITYSCAPES_LABEL_ID_TO_TRAIN_ID = np.full(256, IGNORE, dtype=np.uint8)
+for _lid, _tid in (
+    (7, 0),   # road
+    (8, 1),   # sidewalk
+    (11, 2),  # building
+    (12, 3),  # wall
+    (13, 4),  # fence
+    (17, 5),  # pole
+    (19, 6),  # traffic light
+    (20, 7),  # traffic sign
+    (21, 8),  # vegetation
+    (22, 9),  # terrain
+    (23, 10), # sky
+    (24, 11), # person
+    (25, 12), # rider
+    (26, 13), # car
+    (27, 14), # truck
+    (28, 15), # bus
+    (31, 16), # train
+    (32, 17), # motorcycle
+    (33, 18), # bicycle
+):
+    CITYSCAPES_LABEL_ID_TO_TRAIN_ID[_lid] = _tid
+
 # Map tên nhãn Mapillary Vistas (v1.2 và v2.0) sang trainId Cityscapes 0..18.
 MAPILLARY_NAME_TO_TRAIN_ID = {
     # 0: road
@@ -240,25 +266,41 @@ def discover_acdc(root, conditions=("night", "rain"), splits=("train", "val")):
 
 
 def discover_nightcity(root):
-    """Tìm cặp ảnh/mask trainId trong NightCity / NightCity+."""
+    """Tìm cặp ảnh/mask (labelIds hoặc labelTrainIds) trong NightCity / NightCity+."""
     root = Path(root)
-    img_candidates = [root / "images" / "train", root / "train" / "img", root / "images"]
-    lbl_candidates = [root / "label" / "train", root / "labels" / "train", root / "train" / "label", root / "labels"]
+    img_candidates = [
+        root / "NightCity-images" / "images" / "train",
+        root / "images" / "train",
+        root / "train" / "img",
+        root / "images",
+    ]
+    lbl_candidates = [
+        root / "NightCity-label" / "NightCity-label" / "label" / "train",
+        root / "NightCity-label" / "label" / "train",
+        root / "label" / "train",
+        root / "labels" / "train",
+        root / "train" / "label",
+        root / "labels",
+    ]
     img_dir = next((p for p in img_candidates if p.is_dir()), root)
     lbl_dir = next((p for p in lbl_candidates if p.is_dir()), root)
     mask_map = {}
-    for ext in ("*.png",):
-        for p in lbl_dir.rglob(ext):
-            if "color" in p.name.lower():
-                continue
-            key = p.stem
-            for suffix in ("_gtCoarse_labelTrainIds", "_gtFine_labelTrainIds", "_labelTrainIds", "_train_id"):
-                key = key.removesuffix(suffix)
-            mask_map[key] = p
+    for p in lbl_dir.rglob("*.png"):
+        if "color" in p.name.lower() or any(part.lower() == "color" for part in p.parts):
+            continue
+        key = p.stem
+        for suffix in (
+            "_gtCoarse_labelTrainIds", "_gtFine_labelTrainIds",
+            "_labelTrainIds", "_labelIds", "_train_id",
+        ):
+            key = key.removesuffix(suffix)
+        mask_map[key] = p
     pairs = []
     for ext in ("*.png", "*.jpg", "*.jpeg"):
         for img_path in sorted(img_dir.rglob(ext)):
             if "label" in img_path.name.lower() or "color" in img_path.name.lower():
+                continue
+            if any(part.lower() in {"color", "label", "labels"} for part in img_path.parts):
                 continue
             key = img_path.stem.removesuffix("_leftImg8bit")
             mask_path = mask_map.get(key)
@@ -321,6 +363,11 @@ def read_raw_mask(mask_path, mapillary_lut=None):
             raise ValueError(f"Index lớp vượt quá config Mapillary: {mask_path}")
         return mapillary_lut[arr]
     arr = arr.astype(np.uint8)
+    if mask_path.name.endswith("_labelIds.png") or (
+        "trainid" not in mask_path.name.lower()
+        and np.any((arr >= NUM_CLASSES) & (arr <= 33))
+    ):
+        return CITYSCAPES_LABEL_ID_TO_TRAIN_ID[arr]
     # Một số bản nhãn dùng giá trị >18 ngoài 255 -> chuyển về IGNORE.
     arr = np.where(arr < NUM_CLASSES, arr, IGNORE).astype(np.uint8)
     return arr
