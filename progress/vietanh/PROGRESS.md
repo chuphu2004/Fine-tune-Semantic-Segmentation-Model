@@ -15,7 +15,7 @@
 | **3. `data_v0` (20 epoch)** | `data_v0` (6.500) | Kéo dài lịch train lên 20 epoch (`light_crop` vượt `control` 50,41%) | 50,68% | 57,34% | 57,88% | 73,95% | +13,03 |
 | **4. `data_v1` · Stage 1 (20e)** | `data_v1` (8.900) | **+2.400 ảnh ngoài lọc lớp yếu & ban đêm/mưa**, `light_crop` | 50,93% | 57,77% | 58,91% | 74,23% | +13,46 |
 | **5. `data_v1` + Stage 2 Adapt (4e)** | `data_v1` → `data_v0` | **+ Fine-tune giai đoạn 2** (4 epoch LR thấp `1.5e-5` trên BDD100K gốc để kéo phân bố về miền đích) | **51,13%** | **57,96%** | **59,17%** | **74,63%** | **+13,64** |
-| **6. `v2` Tuned trên `data_v1`** *(đang chạy)* | `data_v1` → `data_v0` | **Đổi loss `0.75 CE + 0.25 Soft Dice`**, `head_lr_mult=4`, `Cosine` LR, `rare_crop` đa lớp hiếm, train `640×640` / eval `720p` | *Đang đo* | *Đang đo* | *Đang đo* | *Đang đo* | *Đang đo* |
+| **6. `v2` Tuned trên `data_v1`** *(đang chạy)* | `data_v1` → `data_v0` | **Đổi loss `0.75 CE + 0.25 Soft Dice`**, `head_lr_mult=4`, `Cosine` LR, `rare_crop` đa lớp hiếm, train `640×640` / eval `720p`, **Stage 2 Adapt 10 epoch** | *Đang đo* | *Đang đo* | *Đang đo* | *Đang đo* | *Đang đo* |
 
 - **Benchmark tốc độ & tài nguyên** (`Tesla T4`, FP16, batch 1, input `512×910 → 720×1280`, `3,72M` params, `best.pt` `14,3 MB`):
   - Suy luận thường: **`20,48 ms`** (`48,82 FPS`), đỉnh VRAM **`0,40 GB`**.
