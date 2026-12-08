@@ -170,6 +170,8 @@ def cmd_gen(a):
             name = f"p{pid:02d}_{k:03d}"
             if a.prompts and pid not in a.prompts:
                 continue
+            if past(a.until):
+                return
             if name in done:
                 continue
             t = time.time()
@@ -188,6 +190,11 @@ def cmd_gen(a):
                                        "prompt": prompt, "negative": negative, "seed": seed, "steps": a.steps,
                                        "guidance": a.guidance, "size": [GEN_W, GEN_H], "sdxl": SDXL, "sec": sec})
             print(name, f"{sec}s", flush=True)
+
+
+def past(until):
+    """shortcut: HH:MM compared as text, same day only; fine for a run that ends before midnight."""
+    return bool(until) and time.strftime("%H:%M") >= until
 
 
 def cmd_sheet(a):
@@ -301,15 +308,22 @@ def cmd_auto(a):
     me = [sys.executable, str(Path(__file__))]
     while True:
         gens = jsonl(OUT / "gen.jsonl")
+        labelled = jsonl(OUT / "label.jsonl")
         ok = passing(a)
-        todo = [pid for pid, *_ in PROMPTS if sum(r["prompt_id"] == pid for r in ok) < a.want
-                and sum(r["prompt_id"] == pid for r in gens) < a.cap]
+        n_ok = {pid: sum(r["prompt_id"] == pid for r in ok) for pid, *_ in PROMPTS}
+        n_lab = {pid: sum(r["prompt_id"] == pid for r in labelled) for pid, *_ in PROMPTS}
+        # a prompt that rarely passes (p08 3% after 31) wastes GPU time: its quota is filled from the others at export
+        todo = [pid for pid, *_ in PROMPTS if n_ok[pid] < a.want and sum(r["prompt_id"] == pid for r in gens) < a.cap
+                and not (n_lab[pid] >= 40 and n_ok[pid] < a.min_rate * n_lab[pid])]
+        if past(a.until):
+            todo = []
         print("round:", {f"p{pid:02d}": sum(r["prompt_id"] == pid for r in ok) for pid, *_ in PROMPTS}, "todo", todo,
               flush=True)
         if not todo:
             return
         per = min(a.cap, max(sum(r["prompt_id"] == pid for r in gens) for pid in todo) + a.batch)
-        for cmd in (["gen", "--per", str(per), "--prompts", *map(str, todo)], ["sam3"], ["label"]):
+        gen = ["gen", "--per", str(per), "--prompts", *map(str, todo)] + (["--until", a.until] if a.until else [])
+        for cmd in (gen, ["sam3"], ["label"]):
             subprocess.run(me + cmd, check=True)
 
 
@@ -362,6 +376,8 @@ def main():
     p.add_argument("--want", type=int, default=60, help="auto: passing images per prompt (keep + 20%% for rejects)")
     p.add_argument("--cap", type=int, default=120, help="auto: max generations per prompt")
     p.add_argument("--batch", type=int, default=20, help="auto: generations added per prompt per round")
+    p.add_argument("--min-rate", type=float, default=0.1, help="auto: drop a prompt passing less than this after 40")
+    p.add_argument("--until", help="gen/auto: stop generating at this time, HH:MM")
     a = p.parse_args()
     globals()[f"cmd_{a.step}"](a)
 
