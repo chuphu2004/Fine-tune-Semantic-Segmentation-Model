@@ -16,21 +16,28 @@ def main():
     if args.n_masks < 0:
         parser.error("--n-masks phải >= 0")
     cfg = data_config(args.data)
-    validate_splits(cfg["splits_dir"])
+    train_split = cfg.get("train_split", "train")
+    validate_splits(cfg["splits_dir"], train_split)
 
     root = Path(cfg["data_root"])
+    extra_root = Path(cfg["extra_data_root"]) if cfg.get("extra_data_root") else None
     expected = {
-        "train": set(read_ids(cfg["splits_dir"], "train")) | set(read_ids(cfg["splits_dir"], "minival")),
+        "train": set(read_ids(cfg["splits_dir"], train_split)) | set(read_ids(cfg["splits_dir"], "minival")),
         "val": set(read_ids(cfg["splits_dir"], "test")),
     }
     for source, ids in expected.items():
-        images = {p.stem for p in (root / cfg["img_dir"] / source).glob("*.jpg")}
+        roots = [root, extra_root] if source == "train" and extra_root else [root]
+        images = {
+            p.stem for base in roots
+            for p in (base / cfg["img_dir"] / source).glob("*.jpg")
+        }
         suffix = cfg["mask_suffix"]
         masks = {
-            p.name.removesuffix(suffix)
-            for p in (root / cfg["mask_dir"] / source).glob(f"*{suffix}")
+            p.name.removesuffix(suffix) for base in roots
+            for p in (base / cfg["mask_dir"] / source).glob(f"*{suffix}")
         }
-        if images != ids or masks != ids:
+        mismatch = (not ids <= images or not ids <= masks) if extra_root and source == "train" else (images != ids or masks != ids)
+        if mismatch:
             raise ValueError(
                 f"{source}: cần {len(ids)} ID trong split chung, có {len(images)} ảnh và "
                 f"{len(masks)} mask. ID ảnh thiếu: {sorted(ids - images)[:5]}. "

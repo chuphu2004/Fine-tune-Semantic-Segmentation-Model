@@ -1,0 +1,11 @@
+# Fine-tune giai đoạn 2 (Domain Adaptation): chạy 3-5 epoch chỉ trên BDD100K gốc (configs/data.yaml)
+# khởi tạo từ best.pt của run data_v1 bằng cờ --init-from.
+arch: segformer
+name: segformer_b0
+init: cityscapes
+hf_id: nvidia/segformer-b0-finetuned-cityscapes-1024-1024
+lr: 0.000015
+weight_decay: 0.01
+head_lr_mult: 10
+loss: ce
+warmup_iters: 200

@@ -34,8 +34,9 @@ def report(names, baseline, destination):
         reference = run_dir(baseline) / "metrics_test.json"
         delta = (test["miou"] - json.loads(reference.read_text())["miou"]
                  if test and reference.exists() else None)
+        data_ver = "data_v1" if cfg["data"].get("train_split") == "train_v1" else "data_v0"
         values = (datetime.fromtimestamp(timestamp.stat().st_mtime, timezone.utc).date().isoformat(),
-                  name, cfg.get("code_commit", "N/A"), cfg["model"]["name"], "data_v0", change,
+                  name, cfg.get("code_commit", "N/A"), cfg["model"]["name"], data_ver, change,
                   summary.get("completed_iters"), summary.get("train_seconds", 0)/3600 if summary else None,
                   val.get("miou"), test.get("miou"), tta.get("miou"), test.get("map"), delta,
                   "done" if summary else "incomplete")

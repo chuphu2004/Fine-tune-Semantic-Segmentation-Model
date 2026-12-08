@@ -2,6 +2,7 @@
 bdd100k/
 bdd100k_seg/
 bdd100k_labels_release/
+external_data/
 *.zip
 
 # Training artifacts

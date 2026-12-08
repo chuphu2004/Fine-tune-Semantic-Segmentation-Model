@@ -21,7 +21,7 @@ def read_ids(directory, split):
     return ids
 
 
-def validate_splits(directory):
+def validate_splits(directory, train_split="train"):
     ids = {split: set(read_ids(directory, split)) for split in EXPECTED}
     if any(len(ids[split]) != size for split, size in EXPECTED.items()):
         raise ValueError(f"Số ảnh trong split không khớp: { {k: len(v) for k, v in ids.items()} }")
@@ -29,6 +29,12 @@ def validate_splits(directory):
         raise ValueError("Train, minival và test phải tách biệt.")
     if not ids["vis_ids"] <= ids["test"]:
         raise ValueError("vis_ids phải là tập con của test.")
+    if train_split != "train":
+        extended = set(read_ids(directory, train_split))
+        if not ids["train"] <= extended:
+            raise ValueError(f"{train_split} phải chứa đủ 6.500 ID của train gốc.")
+        if extended & (ids["minival"] | ids["test"]):
+            raise ValueError(f"{train_split} không được trùng ID với minival hoặc test.")
 
 
 def paired_paths(cfg, split):
@@ -37,10 +43,19 @@ def paired_paths(cfg, split):
     images = root / cfg["img_dir"] / folder
     masks = root / cfg["mask_dir"] / folder
     suffix = cfg["mask_suffix"]
-    ids = read_ids(cfg["splits_dir"], split)
+    split_name = cfg.get("train_split", "train") if split == "train" else split
+    ids = read_ids(cfg["splits_dir"], split_name)
+    extra_root = Path(cfg["extra_data_root"]) if split == "train" and cfg.get("extra_data_root") else None
+    extra_images = extra_root / cfg["img_dir"] / folder if extra_root else None
+    extra_masks = extra_root / cfg["mask_dir"] / folder if extra_root else None
 
     for stem in ids:
-        yield stem, images / f"{stem}.jpg", masks / f"{stem}{suffix}"
+        img_path = images / f"{stem}.jpg"
+        mask_path = masks / f"{stem}{suffix}"
+        if extra_root is not None and not img_path.exists():
+            img_path = extra_images / f"{stem}.jpg"
+            mask_path = extra_masks / f"{stem}{suffix}"
+        yield stem, img_path, mask_path
 
 
 def sample_signature(samples):

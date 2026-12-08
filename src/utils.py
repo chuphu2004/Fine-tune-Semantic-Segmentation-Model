@@ -18,6 +18,8 @@ def data_config(path):
     cfg = load_yaml(path)
     # Notebook truyền đường dẫn riêng theo phiên, YAML vẫn dùng được trên máy khác.
     cfg["data_root"] = os.environ.get("M33_DATA_ROOT") or cfg["data_root"]
+    if "extra_data_root" in cfg:
+        cfg["extra_data_root"] = os.environ.get("M33_EXTRA_DATA_ROOT") or cfg["extra_data_root"]
     return cfg
 
 

@@ -1,5 +1,12 @@
 # Tiến độ Nguyễn Việt Anh
 
+## 2026-12-08
+
+- Chốt phương án mở rộng dữ liệu 2 pha tại [DATA_EXPANSION_PLAN.md](DATA_EXPANSION_PLAN.md):
+  - `data_v1`: bổ sung dữ liệu ngoài có sẵn nhãn (ACDC Night, NightCity/NightCity+, Mapillary Vistas lọc lớp hiếm `train`/`rider`/`motorcycle`/`bicycle`/`wall`/`bus`), chuẩn hóa `1280×720` và `19 trainId`, đóng gói riêng thành `m33_external_v1.zip` lưu trên Google Drive / Kaggle Private Dataset (không commit ảnh lên Git), kết hợp fine-tune 2 giai đoạn để thích nghi domain BDD100K.
+  - `data_v2`: Active Learning có người review trên `BDD100K 100K` (lọc ảnh `night`/`dawn/dusk` có box lớp yếu, loại trùng split, query theo uncertainty, pre-label + SAM hỗ trợ rồi sửa tay).
+  - Giữ cố định `minival` (500) và `test` (1.000) để đo ablation `data_v0 → data_v1 → data_v2`.
+
 ## 2026-12-07
 
 - Nhánh `vanh`, owner `VANH`, model SegFormer-B0 Cityscapes, dữ liệu `data_v0`. Phú thử B1/B2 trên nhánh `phu` (21a19fc6). Nam chạy SegMAN-S trên nhánh `LuuNam` (c02be4bf).

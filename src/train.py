@@ -6,6 +6,7 @@ import json
 from importlib import metadata
 import math
 import os
+from pathlib import Path
 import random
 from time import monotonic
 
@@ -186,11 +187,23 @@ def run_config(args):
         epochs = None
     if epochs is not None and (type(epochs) is not int or epochs < 1):
         raise ValueError("Số epoch phải là số nguyên dương.")
-    return {
+    cfg = {
         "run_name": args.run_name, "model": load_yaml(args.model), "hw": hw,
         "data": data_config(args.data), "pretrained_only": False, "seed": 42,
         "total_iters": args.max_iters, "target_epochs": epochs, "timing_seconds": 0.0,
     }
+    if getattr(args, "init_from", None):
+        cfg["init_from"] = args.init_from
+    return cfg
+
+
+def load_init_snapshot(spec):
+    """Nạp trọng số model từ run cũ hoặc file .pt cho fine-tune giai đoạn 2."""
+    candidate = Path(spec)
+    path = candidate if candidate.is_file() else checkpoint_dir(spec) / "best.pt"
+    if not path.is_file():
+        raise FileNotFoundError(f"Không tìm thấy checkpoint khởi tạo: {path}")
+    return torch.load(path, map_location="cpu", weights_only=True), path
 
 def new_scaler(device, precision):
     return torch.amp.GradScaler("cuda", enabled=device.type == "cuda" and precision == "fp16")
@@ -255,6 +268,8 @@ def train(args, device):
         for key in ("run_name", "model", "data", "hw", "seed"):
             if cfg[key] != progress["config"][key]:
                 raise ValueError(f"Config resume đổi mục {key}. Dùng cùng config hoặc đổi run-name.")
+        if cfg.get("init_from") != progress["config"].get("init_from"):
+            raise ValueError("Không đổi --init-from khi resume. Hãy dùng cùng cấu hình hoặc tạo run mới.")
         if cfg["target_epochs"] != progress["config"].get("target_epochs"):
             raise ValueError("Không đổi ngân sách epoch khi resume. Hãy dùng lịch cũ hoặc tạo run mới.")
         if args.max_iters is not None and args.max_iters != progress["config"]["total_iters"]:
@@ -264,7 +279,7 @@ def train(args, device):
         raise ValueError("Run đã có kết quả nhưng thiếu last.pt. Kiểm tra thư mục checkpoint hoặc đổi run-name.")
 
     data, hw, mcfg = cfg["data"], cfg["hw"], cfg["model"]
-    validate_splits(data["splits_dir"])
+    validate_splits(data["splits_dir"], data.get("train_split", "train"))
     dataset = BDDSegDataset(data, "train", SegTransform(data, hw, train=True))
     exact_epochs = bool(hw.get("eval_each_epoch"))
     batches_per_epoch = (math.ceil(len(dataset) / hw["batch_size"]) if exact_epochs
@@ -289,7 +304,13 @@ def train(args, device):
     random.seed(cfg["seed"])
     np.random.seed(cfg["seed"])
     torch.manual_seed(cfg["seed"])
-    model = build_model(mcfg, progress).to(device)
+    init_snapshot = progress
+    if init_snapshot is None and cfg.get("init_from"):
+        init_snapshot, init_path = load_init_snapshot(cfg["init_from"])
+        print(f"Khởi tạo trọng số giai đoạn 2 từ {init_path}", flush=True)
+    model = build_model(mcfg, init_snapshot).to(device)
+    if init_snapshot is not progress:
+        del init_snapshot
     model_device = next(model.parameters()).device
     hardware = torch.cuda.get_device_name(model_device) if model_device.type == "cuda" else "CPU"
     print(f"Model train đã nạp trên {model_device} · {hardware}", flush=True)
@@ -454,6 +475,7 @@ def main():
     length = parser.add_mutually_exclusive_group()
     length.add_argument("--epochs", type=int, help="Ghi đè số epoch trong cấu hình GPU")
     length.add_argument("--max-iters", type=int, help="Giữ ngân sách theo số bước cho run cũ hoặc run thử")
+    parser.add_argument("--init-from", help="Tên run hoặc file best.pt khởi tạo cho fine-tune giai đoạn 2")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--smoke-iters", type=int, default=300)
     args = parser.parse_args()
