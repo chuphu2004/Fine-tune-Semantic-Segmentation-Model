@@ -107,6 +107,11 @@ def append(path, row):
         f.write(json.dumps(row) + "\n")
 
 
+def darken(img):
+    """Night-like start for img2img: at strength 0.65 SDXL keeps the init colours, so a day init stays day."""
+    return (np.clip((img / 255.0) ** 2.2 * 0.5 * np.array([0.85, 0.9, 1.1]), 0, 1) * 255).astype(np.uint8)
+
+
 def fit(a, w, h, flip, resample):
     out = np.array(Image.fromarray(a).resize((w, h), resample))
     return out[:, ::-1] if flip else out
@@ -172,7 +177,7 @@ def cmd_bank(a):
 def place(e, ys, xs, occupied, rng, tries=50):
     """One placement of bank entry e with its foot on a road pixel, or None."""
     x0, y0, w, h = e["bbox"]
-    if not 0.5 <= h / max(y0 + h - HORIZON, 1) <= 2:  # height vs depth below horizon contradicts the flat road
+    if not 0.5 <= h / max(y0 + h - HORIZON, 1) <= 2:  # [0.4, 2.5] tried 12-09: giant/floating pastes come back
         return None
     z = np.load(ME / "bank" / f"{e['bank_id']}.npz")
     for _ in range(tries):
@@ -240,7 +245,7 @@ def cmd_night(a):
         edges = cv2.Canny(cv2.GaussianBlur(cv2.cvtColor(day, cv2.COLOR_RGB2GRAY), (5, 5), 0), *a.canny)
         seed = seed_of(i)
         prompt = PROMPT.format(SCENES[seed % len(SCENES)])
-        out = pipe(prompt, negative_prompt=NEGATIVE, image=Image.fromarray(day),
+        out = pipe(prompt, negative_prompt=NEGATIVE, image=Image.fromarray(darken(day)),  # edges from the day image
                    control_image=Image.fromarray(np.stack([edges] * 3, -1)), strength=a.strength,
                    controlnet_conditioning_scale=a.cond, num_inference_steps=a.steps, guidance_scale=a.guidance,
                    generator=torch.Generator("cpu").manual_seed(seed)).images[0]
@@ -250,7 +255,8 @@ def cmd_night(a):
         sec = round(time.time() - t, 1)
         append(ME / "night.jsonl", {"id": i, "prompt": prompt, "negative": NEGATIVE, "seed": seed,
                                     "strength": a.strength, "cond": a.cond, "steps": a.steps, "guidance": a.guidance,
-                                    "canny": a.canny, "sdxl": SDXL, "controlnet": CN, "sec": sec})
+                                    "canny": a.canny, "init": "darken: gamma 2.2, x0.5, rgb x(0.85, 0.9, 1.1)",
+                                    "sdxl": SDXL, "controlnet": CN, "sec": sec})
         print(i, f"{sec}s", flush=True)
 
 

@@ -90,7 +90,11 @@ Kết quả: ảnh ngày đã dán và mask, kèm danh sách cụm đã dán (ba
 
 - Model: SDXL base 1.0 fp16 (cache HF, `HF_HOME=F:\AI20k\_models\huggingface`) + ControlNet canny SDXL. Pipeline `StableDiffusionXLControlNetImg2ImgPipeline`.
 - VAE dùng bản đã cache, có `force_upcast`.
-- Đầu vào: ảnh đã dán, kích thước 1280×720.
+- Đầu vào: ảnh đã dán, kích thước 1280×720. Ảnh được **làm tối trước** (gamma 2.2, nhân 0.5, kênh RGB nhân (0.85, 0.9, 1.1)) rồi mới đưa vào img2img. Canny vẫn lấy từ ảnh ngày. Thử ngày 12-09 trên 3 ảnh:
+  - Không làm tối, strength 0.65: ảnh ra vẫn là ban ngày.
+  - Không làm tối, strength 0.85: vẫn sáng (độ sáng 93–124) và vẽ thêm vật lạ.
+  - Làm tối, strength 0.65: ra cảnh đêm, độ sáng 22–33, hình dạng giữ nguyên.
+- Dán xe: thử nới khoảng `h / (y_orig − y_h)` lên [0.4, 2.5] thì lại có cụm khổng lồ và xe bay. Giữ [0.5, 2] và chấp nhận 121/550 ảnh không dán được xe.
 - Điều khiển: ảnh canny từ chính ảnh đó (thử làm mờ nhẹ trước khi tìm cạnh).
 - Prompt: 4 biến thể, chọn theo `hash(id) % 4`:
   1. Phố đô thị đêm, đèn đường.
