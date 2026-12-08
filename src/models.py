@@ -42,6 +42,24 @@ def logits_at(model, images, size, precision, flip=False):
     return F.interpolate(logits.float(), size=size, mode="bilinear", align_corners=False)
 
 
-def loss_sum(model, images, masks, precision, class_weights=None):
+def soft_dice_loss(logits, masks, smooth=1.0):
+    """Multi-class soft Dice loss chỉ tính trên các lớp có mặt trong batch để không đè âm lớp hiếm."""
+    valid = masks != IGNORE
+    if not valid.any():
+        return logits.sum() * 0.0
+    probs = logits.softmax(dim=1).permute(0, 2, 3, 1)[valid]
+    targets = F.one_hot(masks[valid], NUM_CLASSES).float()
+    gt_sum = targets.sum(dim=0)
+    present = gt_sum > 0
+    if not present.any():
+        return logits.sum() * 0.0
+    inter = (probs[:, present] * targets[:, present]).sum(dim=0)
+    denom = probs[:, present].sum(dim=0) + gt_sum[present]
+    dice = (2.0 * inter + smooth) / (denom + smooth)
+    return (1.0 - dice).mean()
+
+
+def loss_sum(model, images, masks, precision, class_weights=None, *, return_logits=False):
     logits = logits_at(model, images, masks.shape[-2:], precision)
-    return F.cross_entropy(logits, masks, weight=class_weights, ignore_index=IGNORE, reduction="sum")
+    ce = F.cross_entropy(logits, masks, weight=class_weights, ignore_index=IGNORE, reduction="sum")
+    return (ce, logits) if return_logits else ce

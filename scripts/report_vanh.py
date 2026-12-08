@@ -29,7 +29,23 @@ def report(names, baseline, destination):
         summary = read("train_summary.json")
         val, test = read("metrics_minival.json"), read("metrics_test.json")
         tta, bench = read("metrics_test_tta.json"), read("benchmark.json")
-        change = "CE · crop ưu tiên đèn" if cfg["hw"].get("light_crop") else "CE · crop thường"
+        loss_label = {"ce": "CE", "ce_dice": "CE+Dice", "weighted_ce": "Weighted CE"}.get(
+            cfg["model"]["loss"], cfg["model"]["loss"]
+        )
+        if cfg["hw"].get("rare_crop"):
+            crop_label = "rare_crop"
+        elif cfg["hw"].get("light_crop"):
+            crop_label = "crop ưu tiên đèn"
+        else:
+            crop_label = "crop thường"
+        parts = [loss_label, crop_label]
+        if cfg["model"].get("lr_schedule") == "cosine":
+            parts.append(f"cosine (head×{cfg['model']['head_lr_mult']})")
+        if cfg["hw"].get("eval_short", cfg["hw"]["base_short"]) > 512:
+            parts.append(f"eval {cfg['hw'].get('eval_short', cfg['hw']['base_short'])}p")
+        if cfg.get("init_from"):
+            parts.append("Stage2 Adapt")
+        change = " · ".join(parts)
         timestamp = directory / ("train_summary.json" if summary else "config.yaml")
         reference = run_dir(baseline) / "metrics_test.json"
         delta = (test["miou"] - json.loads(reference.read_text())["miou"]

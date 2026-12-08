@@ -8,6 +8,18 @@ import torch
 
 from .constants import CLASS_NAMES, IGNORE, NUM_CLASSES
 
+RARE_CROP_WEIGHTS = (
+    (CLASS_NAMES.index("train"), 25.0),
+    (CLASS_NAMES.index("motorcycle"), 8.0),
+    (CLASS_NAMES.index("rider"), 8.0),
+    (CLASS_NAMES.index("bicycle"), 6.0),
+    (CLASS_NAMES.index("traffic light"), 5.0),
+    (CLASS_NAMES.index("bus"), 3.0),
+    (CLASS_NAMES.index("traffic sign"), 3.0),
+    (CLASS_NAMES.index("wall"), 2.0),
+    (CLASS_NAMES.index("pole"), 1.5),
+)
+
 
 def resize_short(image, short, interpolation):
     scale = short / min(image.size)
@@ -19,6 +31,7 @@ class SegTransform:
     def __init__(self, data, hw, train=False):
         self.train = train
         self.focus = hw.get("light_crop", False)
+        self.rare_crop = hw.get("rare_crop", False)
         self.short = hw["base_short"] if train else hw.get("eval_short") or hw["base_short"]
         self.crop = tuple(hw["crop_size"])
         self.mean = torch.tensor(data["mean"]).view(3, 1, 1)
@@ -54,8 +67,31 @@ class SegTransform:
             score = (valid > 0, float(valid))
             if best_box is None or score > best_score:
                 best_box, best_score = box, score
+        # Chế độ rare_crop: ưu tiên các lớp hiếm theo trọng số (train > moto/rider/bike > đèn/biển/xe buýt...).
+        if self.rare_crop:
+            rare_rng = random.Random()
+            rare_rng.setstate(rng.getstate())
+            rare_rng.seed(rare_rng.getrandbits(64))
+            mask_arr = np.asarray(mask)
+            present_counts = np.bincount(mask_arr.ravel(), minlength=256)[:NUM_CLASSES]
+            candidates = [(cid, weight) for cid, weight in RARE_CROP_WEIGHTS if present_counts[cid] > 0]
+            if candidates:
+                has_train = present_counts[CLASS_NAMES.index("train")] > 0
+                trigger_prob = 0.85 if has_train else 0.65
+                if rare_rng.random() < trigger_prob:
+                    target_cid = rare_rng.choices(
+                        [cid for cid, _ in candidates],
+                        weights=[weight for _, weight in candidates],
+                        k=1,
+                    )[0]
+                    indices = np.flatnonzero(mask_arr == target_cid)
+                    if indices.size:
+                        y, x = divmod(int(indices[rare_rng.randrange(indices.size)]), mask.width)
+                        left = rare_rng.randint(max(0, x - width + 1), min(x, mask.width - width))
+                        top = rare_rng.randint(max(0, y - height + 1), min(y, mask.height - height))
+                        best_box = (left, top, left + width, top + height)
         # Với một nửa số ảnh có đèn, đặt cửa sổ crop chứa một pixel đèn còn lại sau resize.
-        if self.focus:
+        elif self.focus:
             focus_rng = random.Random()
             focus_rng.setstate(rng.getstate())
             focus_rng.seed(focus_rng.getrandbits(64))

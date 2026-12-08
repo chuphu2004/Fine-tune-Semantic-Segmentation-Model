@@ -18,7 +18,7 @@ from .constants import CLASS_NAMES, IGNORE, NUM_CLASSES
 from .datasets import BDDSegDataset, sample_signature, validate_splits
 from .evaluate import loader_for, measure, save_metrics
 from .metrics import summarize
-from .models import build_model, loss_sum
+from .models import build_model, loss_sum, soft_dice_loss
 from .transforms import SegTransform
 from .utils import atomic_write, checkpoint_dir, data_config, load_yaml, run_dir, write_json, write_yaml
 
@@ -93,13 +93,18 @@ def training_batches(dataset, hw, seed, consumed, device):
         epoch, offset = epoch + 1, 0
 
 
-def set_lr(optimizer, iteration, warmup, total):
+def set_lr(optimizer, iteration, warmup, total, schedule="linear", min_lr_ratio=0.05):
     if iteration < warmup:
         factor = (iteration + 1) / warmup
     elif total is None:
         factor = 1.0
-    else:
+    elif schedule == "cosine":
+        progress = min(1.0, max(0.0, (iteration - warmup) / max(1, total - warmup)))
+        factor = min_lr_ratio + (1.0 - min_lr_ratio) * 0.5 * (1.0 + math.cos(math.pi * progress))
+    elif schedule == "linear":
         factor = max(0.0, (total - iteration) / max(1, total - warmup))
+    else:
+        raise ValueError(f"Lịch LR chưa được hỗ trợ: {schedule}")
     for group in optimizer.param_groups:
         group["lr"] = group["base_lr"] * factor
 
@@ -116,7 +121,7 @@ def make_optimizer(model, config):
 def resolve_class_weights(cfg, samples, signature=None):
     """Tính CE thường hoặc đọc trọng số đã chốt từ thống kê train."""
     loss = cfg["model"]["loss"]
-    if loss == "ce":
+    if loss in ("ce", "ce_dice"):
         return None
     if loss != "weighted_ce":
         raise ValueError(f"Loss chưa được hỗ trợ: {loss}")
@@ -135,7 +140,16 @@ def resolve_class_weights(cfg, samples, signature=None):
     return weights
 
 
-def step(model, optimizer, scaler, batches, precision, device, class_weights=None):
+def dice_weight_for(mcfg):
+    if mcfg["loss"] != "ce_dice":
+        return 0.0
+    weight = float(mcfg.get("dice_weight", 0.25))
+    if not 0.0 < weight < 1.0:
+        raise ValueError("dice_weight phải nằm trong khoảng (0, 1).")
+    return weight
+
+
+def step(model, optimizer, scaler, batches, precision, device, class_weights=None, dice_weight=0.0):
     valid = [masks.ne(IGNORE) for _, masks, _ in batches]
     if class_weights is None:
         amounts = [int(pixels.sum()) for pixels in valid]
@@ -156,7 +170,13 @@ def step(model, optimizer, scaler, batches, precision, device, class_weights=Non
         if amount == 0:
             continue
         images, masks = images.to(device, non_blocking=True), masks.to(device, non_blocking=True)
-        loss = loss_sum(model, images, masks, precision, loss_weights) / normalizer
+        if dice_weight > 0.0:
+            ce_sum, logits = loss_sum(model, images, masks, precision, loss_weights, return_logits=True)
+            ce_term = ce_sum / normalizer
+            dice_term = soft_dice_loss(logits, masks) * (amount / normalizer)
+            loss = (1.0 - dice_weight) * ce_term + dice_weight * dice_term
+        else:
+            loss = loss_sum(model, images, masks, precision, loss_weights) / normalizer
         scaler.scale(loss).backward()
         total_loss += loss.detach()
     scaler.step(optimizer)
@@ -215,13 +235,14 @@ def smoke(args, device):
     data, hw, mcfg = cfg["data"], cfg["hw"], cfg["model"]
     augmented = BDDSegDataset(data, "train", SegTransform(data, hw, train=True))
     weights = resolve_class_weights(cfg, augmented.samples)
+    dice_w = dice_weight_for(mcfg)
     if len(augmented) < 8:
         raise ValueError("Smoke test cần ít nhất 8 ảnh có mask.")
     model = build_model(mcfg).to(device)
     optimizer, scaler = make_optimizer(model, mcfg), new_scaler(device, hw["precision"])
     batch_stream = training_batches(augmented, hw, cfg["seed"], 0, device)
     loss = step(model, optimizer, scaler, [next(batch_stream) for _ in range(hw["accum"])],
-                hw["precision"], device, weights)
+                hw["precision"], device, weights, dice_w)
     batch_stream.close()
     if not math.isfinite(loss):
         raise ValueError("Loss không hữu hạn ở bước train đầu.")
@@ -244,7 +265,7 @@ def smoke(args, device):
         if batch is None:
             iterator = iter(loader)
             batch = next(iterator)
-        step(model, optimizer, scaler, [batch], hw["precision"], device, weights)
+        step(model, optimizer, scaler, [batch], hw["precision"], device, weights, dice_w)
         if iteration % 25 == 0 or iteration == args.smoke_iters:
             now = monotonic()
             speed = (now - interval_start) / (iteration - interval_step)
@@ -300,6 +321,9 @@ def train(args, device):
     if progress and signature != progress["train_sha256"]:
         raise ValueError("Ảnh hoặc mask train đã đổi. Hãy dùng dữ liệu cũ hoặc tạo run mới.")
     weights = resolve_class_weights(cfg, dataset.samples, signature)
+    dice_w = dice_weight_for(mcfg)
+    lr_schedule = mcfg.get("lr_schedule", "linear")
+    min_lr_ratio = float(mcfg.get("min_lr_ratio", 0.05))
 
     random.seed(cfg["seed"])
     np.random.seed(cfg["seed"])
@@ -367,7 +391,7 @@ def train(args, device):
     while total is None or iteration < total:
         model.train()
         warmup_steps = min(warmup, max(1, total // 2)) if total is not None else warmup
-        set_lr(optimizer, iteration, warmup_steps, total)
+        set_lr(optimizer, iteration, warmup_steps, total, lr_schedule, min_lr_ratio)
         start = monotonic()
         # Bước cuối có thể tích lũy ít micro-batch hơn để dừng đúng cuối epoch.
         micro_batches = accum if target_batches is None else min(accum, target_batches - iteration * accum)
@@ -375,7 +399,7 @@ def train(args, device):
             micro_batches = min(accum, batches_per_epoch - (iteration % steps_per_epoch) * accum)
         batch_group = [next(batches) for _ in range(micro_batches)]
         loss = step(model, optimizer, scaler, batch_group,
-                    hw["precision"], device, weights)
+                    hw["precision"], device, weights, dice_w)
         if not math.isfinite(loss):
             raise ValueError(f"Loss không hữu hạn ở iter {iteration + 1}. Kiểm tra mask hoặc precision.")
         iteration += 1
