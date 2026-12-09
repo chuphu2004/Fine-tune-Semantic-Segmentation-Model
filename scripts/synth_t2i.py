@@ -44,7 +44,8 @@ COMMON = ("16:9 landscape, 1280x720 target, windshield-height dashcam viewpoint,
 # trial 1 (40 images): light trails, aerial views and sketch-style frames came out: negated below
 NEGATIVE = ("text overlay, watermark, duplicated objects, extra wheels, fused rider and vehicle, deformed, cartoon, "
             "illustration, painting, sketch, line art, 3d render, blurry, long exposure, light trails, motion blur, "
-            "aerial view, drone shot, elevated view, bird's eye view")
+            "aerial view, drone shot, elevated view, bird's eye view, high angle shot, top-down view, overhead view, "
+            "looking down from above")  # review 12-09: 14 of 100 p09 images were still shot from above
 # (id, period, target classes, prompt) verbatim from the sheet
 PROMPTS = [
     (1, "night", ["rider", "bicycle", "traffic light"],
