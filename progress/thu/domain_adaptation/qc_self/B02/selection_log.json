@@ -1,0 +1,24 @@
+{
+ "scanned": 4297,
+ "has_target_class": 2278,
+ "ignore<=0.35": 2252,
+ "color_and_not_black": 2250,
+ "hood_ok": 2069,
+ "near_dup_skipped": 133,
+ "selected": 260,
+ "per_city": {
+  "nagoya": 52,
+  "melbourne": 52,
+  "youtube": 5,
+  "london": 20,
+  "tokyo": 19,
+  "seoul": 2,
+  "dubai": 12,
+  "nyc": 33,
+  "toronto": 11,
+  "la": 10,
+  "helsinki": 22,
+  "hk": 14,
+  "chicago": 8
+ }
+}

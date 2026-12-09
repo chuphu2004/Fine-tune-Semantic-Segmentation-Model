@@ -1,0 +1,5 @@
+batch_id,n_images,road,sidewalk,building,wall,fence,pole,traffic light,traffic sign,vegetation,terrain,sky,person,rider,car,truck,bus,train,motorcycle,bicycle,night_images
+B02,260,260,224,259,58,149,254,158,154,203,82,260,219,129,256,51,70,67,60,137,260
+B03,238,217,173,204,95,50,0,140,6,168,57,154,171,114,155,41,50,26,112,119,104
+B04,22,22,22,22,6,13,22,4,22,22,13,22,17,8,21,0,0,1,9,12,22
+all,520,499,419,485,159,212,276,302,182,393,152,436,407,251,432,92,120,94,181,268,386
