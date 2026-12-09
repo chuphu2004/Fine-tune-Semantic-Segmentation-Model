@@ -15,36 +15,37 @@
 | **3. `data_v0` (20 epoch)** | `data_v0` (6.500) | Kéo dài lịch train lên 20 epoch (`light_crop` vượt `control` 50,41%) | 50,68% | 57,34% | 57,88% | 73,95% | +13,03 |
 | **4. `data_v1` · Stage 1 (20e)** | `data_v1` (8.900) | **+2.400 ảnh ngoài lọc lớp yếu & ban đêm/mưa**, `light_crop` | 50,93% | 57,77% | 58,91% | 74,23% | +13,46 |
 | **5. `data_v1` + Stage 2 Adapt (4e)** | `data_v1` → `data_v0` | **+ Fine-tune giai đoạn 2** (4 epoch LR thấp `1.5e-5` trên BDD100K gốc để kéo phân bố về miền đích) | **51,13%** | **57,96%** | **59,17%** | **74,63%** | **+13,64** |
-| **6. `v2` Tuned trên `data_v1`** *(đang chạy)* | `data_v1` → `data_v0` | **Đổi loss `0.75 CE + 0.25 Soft Dice`**, `head_lr_mult=4`, `Cosine` LR, `rare_crop` đa lớp hiếm, train `640×640` / eval `720p`, **Stage 2 Adapt 10 epoch** | *Đang đo* | *Đang đo* | *Đang đo* | *Đang đo* | *Đang đo* |
+| **6. `v2` Tuned Stage 1 (`CE+Dice`)** | `data_v1` (8.900) | **Loss `0.75 CE + 0.25 Soft Dice`**, `head_lr_mult=4`, `Cosine` LR, `rare_crop`, train `640×640` / eval `720p` | **54,37%** | **59,25%** | **59,81%** | 75,54% | **+14,94** |
+| **7. `v2` Tuned + Stage 2 Adapt (10e)** | `data_v1` → `data_v0` | Fine-tune tiếp 10 epoch trên BDD100K gốc (`CE+Dice`, `1.5e-5`, `Cosine`) | 53,85% | **59,25%** | 59,75% | **75,78%** | **+14,94** |
 
-- **Benchmark tốc độ & tài nguyên** (`Tesla T4`, FP16, batch 1, input `512×910 → 720×1280`, `3,72M` params, `best.pt` `14,3 MB`):
-  - Suy luận thường: **`20,48 ms`** (`48,82 FPS`), đỉnh VRAM **`0,40 GB`**.
-  - Suy luận Flip TTA: **`40,64 ms`** (`24,61 FPS`), đỉnh VRAM **`0,41 GB`**.
+- **Benchmark tốc độ & tài nguyên** (`Tesla T4`, FP16, batch 1, `3,72M` params, `best.pt` `14,3 MB`):
+  - Cấu hình `512×910 → 720×1280` (`v0` / `v1`): thường **`20,48 ms`** (`48,82 FPS`, `0,40 GB` VRAM); Flip TTA **`40,64 ms`** (`24,61 FPS`, `0,41 GB` VRAM).
+  - Cấu hình `720×1280` (`v2` Stage 1): thường **`56,12 ms`** (`17,82 FPS`, `0,76 GB` VRAM); Flip TTA **`112,86 ms`** (`8,86 FPS`, `0,78 GB` VRAM).
 
 ### 2. Bảng so sánh IoU 19 lớp trên tập `test` (1.000 ảnh BDD100K)
 
-| Lớp (`trainId`) | Nhóm | `data_v0` (20e `light_crop`) | `data_v1` Stage 1 (20e `light_crop`) | `data_v1` + Stage 2 Adapt (4e) | Δ (`v1` Stage 1 vs `v0`) | Δ (`v1+Adapt` vs `v0`) | Ghi chú cải tiến |
+| Lớp (`trainId`) | Nhóm | `data_v0` (20e `light_crop`) | `data_v1 + Adapt` (4e) | `v2` Stage 1 (`CE+Dice` 720p) | `v2` Stage 2 (`Adapt 10e`) | Δ (`v2 S1` vs `v0`) | Ghi chú cải tiến |
 |---|---|---:|---:|---:|---:|---:|---|
-| `motorcycle` (17) | Lớp yếu | 46,14% | 49,07% | **50,42%** | +2,93 | **+4,28** | Tăng mạnh nhất nhờ bổ sung +410 ảnh & Stage 2 |
-| `rider` (12) | Lớp yếu | 44,84% | 46,95% | **49,12%** | +2,11 | **+4,28** | Tăng vọt nhờ +505 ảnh & thích nghi miền |
-| `bicycle` (18) | Lớp yếu | 51,77% | 51,40% | **53,68%** | -0,37 | **+1,91** | Stage 2 kéo vượt hẳn `data_v0` |
-| `truck` (14) | Trung bình | 47,00% | 48,04% | **48,44%** | +1,04 | **+1,44** | Cải thiện ổn định ở cả 2 giai đoạn |
-| `bus` (15) | Lớp yếu | 73,65% | **75,77%** | 75,06% | **+2,12** | +1,41 | Bổ sung +593 ảnh giúp tăng rõ rệt |
-| `pole` (5) | Lớp nhỏ | 38,78% | 39,22% | **39,49%** | +0,44 | **+0,71** | Tăng đều qua từng bước |
-| `wall` (3) | Lớp yếu | 36,79% | 36,03% | **37,12%** | -0,76 | **+0,33** | Stage 2 khôi phục & vượt `data_v0` |
-| `building` (2) | Nền lớn | 83,77% | **83,94%** | 83,93% | +0,17 | +0,16 | Ổn định |
-| `vegetation` (8) | Nền lớn | 85,24% | **85,37%** | 85,34% | +0,13 | +0,10 | Ổn định |
-| `car` (13) | Nền lớn | 87,36% | **87,48%** | 87,43% | +0,12 | +0,07 | Ổn định |
-| `terrain` (9) | Lớp yếu | 46,72% | **48,33%** | 46,79% | **+1,61** | +0,07 | Tăng mạnh ở Stage 1 |
-| `sky` (10) | Nền lớn | 95,12% | 95,06% | **95,14%** | -0,06 | +0,02 | Ổn định |
-| `person` (11) | Trung bình | **59,47%** | 59,38% | 59,38% | -0,09 | -0,09 | Không bị suy giảm |
-| `sidewalk` (1) | Trung bình | 61,85% | **62,55%** | 61,73% | **+0,70** | -0,12 | Giữ ổn định |
-| `road` (0) | Nền lớn | 93,76% | **93,89%** | 93,59% | +0,13 | -0,17 | Giữ ổn định |
-| `fence` (4) | Lớp yếu | **48,67%** | 48,06% | 48,33% | -0,61 | -0,34 | Stage 2 kéo hồi một nửa chênh lệch |
-| `traffic light` (6) | Lớp nhỏ | 44,80% | **45,86%** | 44,34% | **+1,06** | -0,46 | Bản `light_crop` đạt **45,86%** (+1,06); bản `control` không ưu tiên đèn |
-| `traffic sign` (7) | Lớp nhỏ | **43,78%** | 41,18% | 41,82% | -2,60 | -1,96 | Khác biệt kiểu biển báo ngoài vs Mỹ; Stage 2 kéo hồi +0,64 |
-| `train` (16) | Cực hiếm | 0,00% | 0,00% | 0,00% | 0,00 | 0,00 | Bị đè âm dưới hàm `CE` + `head_lr_mult=10` → xử lý ở `v2` (`CE+Dice` + `rare_crop`) & `data_v2` |
-| **Trung bình (`mIoU`)** | **19 lớp** | **57,34%** | **57,77%** | **57,96%** | **+0,43** | **+0,62** | **Flip TTA: `57,88% → 58,91% → 59,17%` (+1,29)** |
+| `pole` (5) | Lớp nhỏ | 38,78% | 39,49% | **48,65%** | **48,87%** | **+9,87** | Tăng vọt nhờ nâng eval `720p` + `CE+Dice` |
+| `traffic light` (6) | Lớp nhỏ | 44,80% | 44,34% | **54,54%** | 54,18% | **+9,74** | Tăng gần 10 điểm % so với `v0` |
+| `bicycle` (18) | Lớp yếu | 51,77% | 53,68% | **56,86%** | 55,12% | **+5,09** | Tăng mạnh nhờ `data_v1` + `rare_crop` + `720p` |
+| `traffic sign` (7) | Lớp nhỏ | 43,78% | 41,82% | 47,99% | **50,12%** | **+4,21** | Hết tụt domain, Stage 2 kéo lên **+6,34** vs `v0` |
+| `rider` (12) | Lớp yếu | 44,84% | **49,12%** | 48,79% | 49,03% | **+3,95** | Giữ mức tăng ~+4 điểm % ổn định |
+| `person` (11) | Trung bình | 59,47% | 59,38% | **63,24%** | 62,86% | **+3,77** | Nâng `720p` + `CE+Dice` giúp rõ rệt |
+| `motorcycle` (17) | Lớp yếu | 46,14% | 50,42% | 49,72% | **52,97%** | **+3,58** | Stage 2 kéo vọt lên **52,97%** (+6,83 vs `v0`) |
+| `terrain` (9) | Lớp yếu | 46,72% | 46,79% | **49,35%** | 48,83% | **+2,63** | Tăng đều |
+| `bus` (15) | Lớp yếu | 73,65% | 75,06% | 75,57% | **76,86%** | **+1,92** | Stage 2 đạt **76,86%** (+3,21 vs `v0`) |
+| `building` (2) | Nền lớn | 83,77% | 83,93% | **84,87%** | 84,75% | **+1,10** | Cải thiện thêm |
+| `vegetation` (8) | Nền lớn | 85,24% | 85,34% | **86,29%** | 86,11% | **+1,05** | Cải thiện thêm |
+| `sky` (10) | Nền lớn | 95,12% | 95,14% | **95,45%** | 94,99% | +0,33 | Ổn định |
+| `car` (13) | Nền lớn | 87,36% | **87,43%** | 87,14% | 87,37% | -0,22 | Ổn định |
+| `road` (0) | Nền lớn | **93,76%** | 93,59% | 92,82% | 92,05% | -0,94 | Đổi lại biên vật thể nhỏ sắc hơn |
+| `fence` (4) | Lớp yếu | **48,67%** | 48,33% | 46,96% | 45,52% | -1,71 | — |
+| `truck` (14) | Trung bình | 47,00% | **48,44%** | 44,98% | 45,27% | -2,02 | — |
+| `sidewalk` (1) | Trung bình | **61,85%** | 61,73% | 59,77% | 59,04% | -2,08 | — |
+| `wall` (3) | Lớp yếu | 36,79% | **37,12%** | 32,77% | 31,78% | -4,02 | — |
+| `train` (16) | Cực hiếm | 0,00% | 0,00% | 0,00% | 0,00% | 0,00 | Cần thêm mẫu `train` đúng domain BDD100K |
+| **Trung bình (`mIoU`)** | **19 lớp** | **57,34%** | **57,96%** | **59,25%** | **59,25%** | **+1,91** | **Flip TTA: `57,88% → 59,17% → 59,81%` (+1,93)** |
 
 ---
 
