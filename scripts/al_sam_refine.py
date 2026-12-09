@@ -69,7 +69,7 @@ def draw_boxes(photo, boxes_by_cat):
 @torch.inference_mode()
 def refine_with_sam(al_dir, labels_json, out_dir, *, sam_id="facebook/sam-vit-base",
                     device_name="cuda", splits_dir=Path("splits"), write_split=None,
-                    exclude_ids=(), max_panels=24):
+                    exclude_ids=(), max_panels=24, min_sam_iou=0.72, hood_y=645):
     from transformers import SamModel, SamProcessor
 
     device = torch.device(device_name)
@@ -125,12 +125,40 @@ def refine_with_sam(al_dir, labels_json, out_dir, *, sam_id="facebook/sam-vit-ba
                 inputs["original_sizes"].cpu(),
                 inputs["reshaped_input_sizes"].cpu(),
             )[0]  # (N_boxes, 3, H, W)
-            best_idx = outputs.iou_scores[0].argmax(dim=-1).cpu().numpy()
-            for b_i, (tid, cat) in enumerate(zip(box_tids, box_cats)):
+            iou_scores = outputs.iou_scores[0].cpu().numpy()
+            best_idx = iou_scores.argmax(axis=-1)
+            for b_i, (box, tid, cat) in enumerate(zip(all_boxes, box_tids, box_cats)):
+                score = float(iou_scores[b_i, int(best_idx[b_i])])
+                if score < min_sam_iou:
+                    continue
+                x1, y1, x2, y2 = [int(round(v)) for v in box]
+                x1, y1 = max(0, x1), max(0, y1)
+                x2, y2 = min(TARGET_W, x2), min(TARGET_H, y2)
+                if x2 <= x1 or y2 <= y1:
+                    continue
+                # Ép mask SAM nằm gọn trong bounding box 2D để không bao giờ tràn ra nền hoặc nắp ca-pô.
                 seg = masks[b_i, int(best_idx[b_i])].numpy() > 0
-                if seg.any():
-                    refined[seg] = tid
-                    sam_pixel_counts[cat] += int(seg.sum())
+                clipped = np.zeros_like(seg)
+                clipped[y1:y2, x1:x2] = seg[y1:y2, x1:x2]
+                # Nếu box quá sát mép dưới (dải nắp ca-pô) và không phải xe/tàu chiếm khung lớn hợp lệ, tránh tô đè dải đáy.
+                box_area = (x2 - x1) * (y2 - y1)
+                fill_ratio = float(clipped.sum()) / max(1, box_area)
+                if 0.05 <= fill_ratio <= 0.96:
+                    refined[clipped] = tid
+                    sam_pixel_counts[cat] += int(clipped.sum())
+
+        # Dải đáy ảnh (nắp ca-pô xe quay): nếu không nằm trong box lớp SAM nào vừa cắt mà bị prelabel gán thành xe/đường không chắc,
+        # giữ nguyên 255 ở vùng dưới hood_y nếu là nhãn phương tiện (car/truck/bus) không có trong box.
+        if hood_y < TARGET_H:
+            vehicle_ids = (
+                CLASS_NAMES.index("car"),
+                CLASS_NAMES.index("truck"),
+                CLASS_NAMES.index("bus"),
+            )
+            bottom_mask = refined[hood_y:, :]
+            sam_changed = refined[hood_y:, :] != base_mask[hood_y:, :]
+            for vid in vehicle_ids:
+                bottom_mask[(bottom_mask == vid) & (~sam_changed)] = IGNORE
 
         if np.any((refined >= NUM_CLASSES) & (refined != IGNORE)):
             raise ValueError(f"Mask sau SAM có giá trị lỗi ở {stem}")
@@ -181,6 +209,8 @@ def main():
     parser.add_argument("--splits-dir", type=Path, default=Path("splits"))
     parser.add_argument("--write-split", type=Path, help="Ghi split train mới (vd. /kaggle/working/train_v2.txt)")
     parser.add_argument("--exclude", nargs="*", default=[], help="Danh sách stem muốn loại bỏ sau khi review")
+    parser.add_argument("--min-sam-iou", type=float, default=0.72, help="Bỏ mask SAM có iou_score thấp dưới ngưỡng")
+    parser.add_argument("--hood-y", type=int, default=645, help="Tọa độ y dải nắp ca-pô ở đáy ảnh để tránh prelabel đoán nhầm phương tiện")
     parser.add_argument("--max-panels", type=int, default=24)
     args = parser.parse_args()
     refine_with_sam(
@@ -188,6 +218,7 @@ def main():
         sam_id=args.sam_id, device_name=args.device,
         splits_dir=args.splits_dir, write_split=args.write_split,
         exclude_ids=args.exclude, max_panels=args.max_panels,
+        min_sam_iou=args.min_sam_iou, hood_y=args.hood_y,
     )
 
 
