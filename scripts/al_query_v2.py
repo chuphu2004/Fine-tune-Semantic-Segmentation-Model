@@ -28,7 +28,7 @@ from src.utils import atomic_write
 from src.visualize import overlay
 
 WEAK_BOX_CATEGORIES = (
-    "train", "motor", "rider", "bike", "traffic light", "bus", "traffic sign",
+    "train", "motor", "rider", "bike", "truck", "traffic light", "traffic sign", "bus",
 )
 
 
@@ -65,20 +65,22 @@ def scan_candidates(labels_json, images_dir, reserved_ids, *, dark_only=False):
             if img_path is None:
                 continue
 
-            # Ưu tiên cao nhất cho lớp `train` (hiện 0% IoU), sau đó motor/rider/bike/đèn/bus.
+            # Ưu tiên cao nhất cho lớp `train` (hiện 0% IoU), sau đó motor/rider/bike/truck/đèn/biển.
+            # Lấy cả ngày lẫn đêm; chỉ cộng nhẹ hệ số cho đêm/mưa để không bỏ sót ca ngày rõ nét.
             priority = (
                 40.0 * bool(counts.get("train"))
                 + 8.0 * bool(counts.get("motor"))
                 + 7.0 * bool(counts.get("rider"))
                 + 6.0 * bool(counts.get("bike"))
+                + 5.0 * bool(counts.get("truck"))
                 + 4.0 * bool(counts.get("traffic light"))
-                + 4.0 * bool(counts.get("bus"))
-                + 2.0 * bool(counts.get("traffic sign"))
+                + 3.0 * bool(counts.get("traffic sign"))
+                + 3.0 * bool(counts.get("bus"))
             )
             if is_dark:
-                priority *= 1.5
+                priority *= 1.15
             if weather == "rainy":
-                priority *= 1.4
+                priority *= 1.15
             candidates.append({
                 "stem": stem,
                 "image_path": img_path,
