@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 import random
 
-from src.datasets import paired_paths, read_ids, read_pair, validate_splits
+from src.datasets import paired_paths, read_ids, read_pair, resolve_extra_roots, validate_splits
 from src.utils import data_config
 
 
@@ -20,13 +20,13 @@ def main():
     validate_splits(cfg["splits_dir"], train_split)
 
     root = Path(cfg["data_root"])
-    extra_root = Path(cfg["extra_data_root"]) if cfg.get("extra_data_root") else None
+    extra_roots = resolve_extra_roots(cfg)
     expected = {
         "train": set(read_ids(cfg["splits_dir"], train_split)) | set(read_ids(cfg["splits_dir"], "minival")),
         "val": set(read_ids(cfg["splits_dir"], "test")),
     }
     for source, ids in expected.items():
-        roots = [root, extra_root] if source == "train" and extra_root else [root]
+        roots = [root, *extra_roots] if source == "train" and extra_roots else [root]
         images = {
             p.stem for base in roots
             for p in (base / cfg["img_dir"] / source).glob("*.jpg")
@@ -36,7 +36,7 @@ def main():
             p.name.removesuffix(suffix) for base in roots
             for p in (base / cfg["mask_dir"] / source).glob(f"*{suffix}")
         }
-        mismatch = (not ids <= images or not ids <= masks) if extra_root and source == "train" else (images != ids or masks != ids)
+        mismatch = (not ids <= images or not ids <= masks) if extra_roots and source == "train" else (images != ids or masks != ids)
         if mismatch:
             raise ValueError(
                 f"{source}: cần {len(ids)} ID trong split chung, có {len(images)} ảnh và "

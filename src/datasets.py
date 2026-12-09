@@ -1,6 +1,7 @@
 """Ghép ảnh với mask gốc BDD100K theo stem và danh sách split chung."""
 
 from hashlib import file_digest, sha256
+import os
 from pathlib import Path
 import re
 
@@ -37,6 +38,15 @@ def validate_splits(directory, train_split="train"):
             raise ValueError(f"{train_split} không được trùng ID với minival hoặc test.")
 
 
+def resolve_extra_roots(cfg):
+    raw = cfg.get("extra_data_root")
+    if not raw:
+        return []
+    if isinstance(raw, (list, tuple)):
+        return [Path(item) for item in raw if item]
+    return [Path(item) for item in str(raw).split(os.pathsep) if item]
+
+
 def paired_paths(cfg, split):
     root = Path(cfg["data_root"])
     folder = SOURCE[split]
@@ -45,16 +55,18 @@ def paired_paths(cfg, split):
     suffix = cfg["mask_suffix"]
     split_name = cfg.get("train_split", "train") if split == "train" else split
     ids = read_ids(cfg["splits_dir"], split_name)
-    extra_root = Path(cfg["extra_data_root"]) if split == "train" and cfg.get("extra_data_root") else None
-    extra_images = extra_root / cfg["img_dir"] / folder if extra_root else None
-    extra_masks = extra_root / cfg["mask_dir"] / folder if extra_root else None
+    extra_roots = resolve_extra_roots(cfg) if split == "train" else []
 
     for stem in ids:
         img_path = images / f"{stem}.jpg"
         mask_path = masks / f"{stem}{suffix}"
-        if extra_root is not None and not img_path.exists():
-            img_path = extra_images / f"{stem}.jpg"
-            mask_path = extra_masks / f"{stem}{suffix}"
+        if not img_path.exists():
+            for extra_root in extra_roots:
+                cand_img = extra_root / cfg["img_dir"] / folder / f"{stem}.jpg"
+                if cand_img.exists():
+                    img_path = cand_img
+                    mask_path = extra_root / cfg["mask_dir"] / folder / f"{stem}{suffix}"
+                    break
         yield stem, img_path, mask_path
 
 
