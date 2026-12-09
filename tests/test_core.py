@@ -181,10 +181,11 @@ def test_synth_t2i_chunks():
     m[3, 25:35, 21:35] = True  # same car again, lower score -> dropped
     objs = objects(["person", "bicycle", "car", "car"], [0.9, 0.8, 0.7, 0.6], m)
     assert sorted(c for c, _, _ in objs) == [12, 13, 18]
-    pred, conf = np.full((40, 40), 10, np.int64), np.full((40, 40), 0.95)  # sky, confident
-    conf[:, :2] = 0.5
-    lab = compose(pred, conf, objs)
-    assert lab[0, 0] == 255 and lab[0, 30] == 10 and lab[30, 30] == 13 and lab[12, 7] == 12  # rider over bicycle
+    pred = np.full((40, 40), 10, np.int64)  # sky
+    pred[2:5, 30:33] = 2   # 3x3 building speckle -> voted away
+    pred[:10, :10] = 11    # B2 person that SAM 3 did not find -> 255
+    lab = compose(pred, objs)
+    assert lab[0, 0] == 255 and lab[3, 31] == 10 and lab[30, 30] == 13 and lab[12, 7] == 12  # rider over bicycle
     import time
     from scripts.synth_t2i import deadline
     eve = time.mktime((2026, 12, 8, 23, 0, 0, 0, 0, -1))

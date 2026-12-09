@@ -255,9 +255,13 @@ def objects(labels, scores, masks):
             for l, s, m in kept]
 
 
-def compose(pred, conf, objs):
-    """B2 stuff where confident, SAM 3 objects painted on top (big first, riders last), the rest 255."""
-    lab = np.where(np.isin(pred, B2_STUFF) & (conf >= 0.9), pred, 255).astype(np.uint8)
+def compose(pred, objs):
+    """B2 stuff wherever it is the argmax (a 0.9 confidence cut left sky and road patchy), cleaned by a 15 px majority
+    vote, then SAM 3 objects painted on top (big first, riders last). Pixels B2 calls a thing stay 255 unless SAM 3 found it."""
+    lab = np.where(np.isin(pred, B2_STUFF), pred, 255).astype(np.uint8)
+    ids = np.unique(lab)
+    votes = np.stack([cv2.boxFilter((lab == c).astype(np.float32), -1, (15, 15)) for c in ids])
+    lab = ids[votes.argmax(0)].astype(np.uint8)
     for c, _, m in sorted(objs, key=lambda o: (o[0] == RIDER, -o[2].sum())):
         lab[m] = c
     return lab
@@ -281,10 +285,10 @@ def cmd_label(a):
         img = read_image(str(OUT / "raw" / f"{name}.jpg"), ImageReadMode.RGB)
         x, _ = tf(img, torch.zeros((H, W), dtype=torch.uint8))
         prob = predict(model, x[None].cuda(), (H, W), cfg["hw"]["precision"]).softmax(1)[0]
-        conf, pred = (t.cpu().numpy() for t in prob.max(0))
+        pred = prob.argmax(0).cpu().numpy()
         z = np.load(OUT / "sam3" / f"{name}.npz")
         objs = objects(z["labels"].tolist(), z["scores"].tolist(), np.unpackbits(z["masks"], axis=-1)[..., :W] > 0)
-        lab = compose(pred, conf, objs)
+        lab = compose(pred, objs)
         Image.fromarray(lab).save(OUT / "mask" / f"{name}.png")
         found = {}
         for c, s, m in objs:
