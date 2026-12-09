@@ -32,7 +32,7 @@ WEAK_BOX_CATEGORIES = (
 )
 
 
-def scan_candidates(labels_json, images_dir, reserved_ids, *, dark_only=False):
+def scan_candidates(labels_json, images_dir, reserved_ids, *, dark_only=False, day_only=False):
     import ijson
 
     # Hỗ trợ cả cấu trúc phẳng images/100k/train/*.jpg lẫn thư mục con trainA/trainB của Kaggle.
@@ -49,6 +49,8 @@ def scan_candidates(labels_json, images_dir, reserved_ids, *, dark_only=False):
             is_dark = timeofday in ("night", "dawn/dusk")
             if dark_only and not is_dark:
                 continue
+            if day_only and timeofday != "daytime":
+                continue
 
             boxes = []
             counts = {}
@@ -56,7 +58,11 @@ def scan_candidates(labels_json, images_dir, reserved_ids, *, dark_only=False):
                 cat = lbl.get("category")
                 if cat in WEAK_BOX_CATEGORIES and "box2d" in lbl:
                     b = lbl["box2d"]
-                    boxes.append((cat, float(b["x1"]), float(b["y1"]), float(b["x2"]), float(b["y2"])))
+                    x1, y1, x2, y2 = float(b["x1"]), float(b["y1"]), float(b["x2"]), float(b["y2"])
+                    # Bỏ box quá nhỏ/xa (< 400 px²) để SAM cắt được vật thể rõ nét.
+                    if (x2 - x1) * (y2 - y1) < 400.0:
+                        continue
+                    boxes.append((cat, x1, y1, x2, y2))
                     counts[cat] = counts.get(cat, 0) + 1
             if not counts:
                 continue
@@ -66,7 +72,6 @@ def scan_candidates(labels_json, images_dir, reserved_ids, *, dark_only=False):
                 continue
 
             # Ưu tiên cao nhất cho lớp `train` (hiện 0% IoU), sau đó motor/rider/bike/truck/đèn/biển.
-            # Lấy cả ngày lẫn đêm; chỉ cộng nhẹ hệ số cho đêm/mưa để không bỏ sót ca ngày rõ nét.
             priority = (
                 40.0 * bool(counts.get("train"))
                 + 8.0 * bool(counts.get("motor"))
@@ -77,10 +82,11 @@ def scan_candidates(labels_json, images_dir, reserved_ids, *, dark_only=False):
                 + 3.0 * bool(counts.get("traffic sign"))
                 + 3.0 * bool(counts.get("bus"))
             )
-            if is_dark:
-                priority *= 1.15
-            if weather == "rainy":
-                priority *= 1.15
+            if not day_only:
+                if is_dark:
+                    priority *= 1.15
+                if weather == "rainy":
+                    priority *= 1.15
             candidates.append({
                 "stem": stem,
                 "image_path": img_path,
@@ -162,6 +168,8 @@ def main():
     parser.add_argument("--min-confidence", type=float, default=0.70)
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     parser.add_argument("--dark-only", action="store_true", help="Chỉ lọc ảnh night hoặc dawn/dusk")
+    parser.add_argument("--day-only", action="store_true", help="Chỉ lọc ảnh ban ngày (daytime) để pre-label nền sạch")
+    parser.add_argument("--max-uncertain-global", type=float, default=1.0, help="Loại ảnh có tỉ lệ pixel nền 255 vượt ngưỡng (vd. 0.25)")
     parser.add_argument("--pool-limit", type=int, default=600, help="Số ảnh ứng viên đưa qua model chấm điểm")
     parser.add_argument("--top-k", type=int, default=150, help="Số ảnh chọn cho vòng Active Learning")
     parser.add_argument("--train-quota", type=int, default=50, help="Số ảnh có box `train` ưu tiên giữ lại")
@@ -174,7 +182,10 @@ def main():
     if (args.splits_dir / "train_v1.txt").is_file():
         reserved.update(read_ids(args.splits_dir, "train_v1"))
 
-    candidates = scan_candidates(args.labels_json, args.images_dir, reserved, dark_only=args.dark_only)
+    candidates = scan_candidates(
+        args.labels_json, args.images_dir, reserved,
+        dark_only=args.dark_only, day_only=args.day_only,
+    )
     n_train = sum(1 for c in candidates if c["counts"].get("train"))
     n_dark = sum(1 for c in candidates if c["timeofday"] in ("night", "dawn/dusk"))
     n_rain = sum(1 for c in candidates if c["weather"] == "rainy")
@@ -185,6 +196,10 @@ def main():
 
     if args.run_name:
         scored = score_pool(candidates, args.run_name, args.device, args.min_confidence, args.pool_limit)
+        if args.max_uncertain_global < 1.0:
+            before = len(scored)
+            scored = [item for item in scored if item["uncertain_global"] <= args.max_uncertain_global]
+            print(f"Lọc nền sạch (uncertain_global <= {args.max_uncertain_global:.2f}): giữ {len(scored)}/{before} ảnh.", flush=True)
     else:
         scored = [
             {**item, "uncertain_box": None, "uncertain_global": None, "entropy": None,
