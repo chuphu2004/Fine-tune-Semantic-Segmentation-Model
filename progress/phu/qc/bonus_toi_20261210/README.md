@@ -32,9 +32,10 @@ QC tự động theo mục 0.4–0.5 và 3.1 của `README.md` (nhánh `main`), 
 
 ## File
 
-- `kept.csv`: ảnh giữ. `sha256` (ảnh), `mask_sha256` (mask cuối trong zip), `auto_qc_verdict` / `auto_qc_reasons` (vòng QC tự động),
-  `auto_fix` (sửa tự động, số pixel đổi theo luật), `mask_changed` (1 = mask cuối khác mask gốc của teammate), `cvat_task`.
-- `dropped.csv`: ảnh bỏ, `sha256` ảnh gốc, lý do, task CVAT.
+- `metadata.csv`: tổng hợp, mỗi ảnh một dòng (đủ 3452). `status` = `kept` / `deleted`; `sha256` (ảnh); `mask_sha256` (mask cuối
+  trong zip, chỉ ảnh giữ); `auto_qc_verdict` / `auto_qc_reasons` (vòng QC tự động); `auto_fix` (sửa tự động, số pixel đổi theo luật);
+  `mask_changed` (1 = mask cuối khác mask gốc của teammate); `del_group` / `del_reason` (ảnh xoá); `cvat_task`.
+- `note_del.md`: ghi chú ảnh bị xoá theo nhóm lý do, kèm danh sách tên ảnh.
 - `auto_qc_round1.csv`: kết quả QC tự động cho cả 3452 ảnh (`scripts/qc_bonus_night.py verdict`).
 
 ## Quy trình
@@ -52,7 +53,7 @@ QC tự động theo mục 0.4–0.5 và 3.1 của `README.md` (nhánh `main`), 
    trời trống lớn ở 35 ảnh ACDC (lớp kề vùng trống, ràng buộc bởi B2; script một lần, không nằm trong repo), bỏ 2 ảnh vá hỏng;
    bỏ 4 ảnh tokyo (trần cầu vượt gán sai), 1 ảnh ACDC mất nhãn toà nhà; sửa 1 ảnh Chicago (SUV gán train → car).
 
-Lý do bỏ (số ảnh): `user_drop_round3` 737, `user_drop_round4` 5, `sky_fill_failed` 2, `label_of_other_image` 1.
+Ảnh xoá theo nhóm: `ai_addB` 605, `m33_rail` 132, `mislabel_overpass` 4, `sky_fill_failed` 2, `mislabel_building` 1, `label_of_other_image` 1 — chi tiết ở `note_del.md`.
 
 ## Lưu ý
 
