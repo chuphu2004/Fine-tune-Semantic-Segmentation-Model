@@ -36,6 +36,7 @@ QC tự động theo mục 0.4–0.5 và 3.1 của `README.md` (nhánh `main`), 
   trong zip, chỉ ảnh giữ); `auto_qc_verdict` / `auto_qc_reasons` (vòng QC tự động); `auto_fix` (sửa tự động, số pixel đổi theo luật);
   `mask_changed` (1 = mask cuối khác mask gốc của teammate); `del_group` / `del_reason` (ảnh xoá); `cvat_task`.
 - `note_del.md`: ghi chú ảnh bị xoá theo nhóm lý do, kèm danh sách tên ảnh.
+- `kept.csv` / `deleted.csv`: tách từ `metadata.csv` (cùng cột), chỉ ảnh giữ / chỉ ảnh xoá.
 - `auto_qc_round1.csv`: kết quả QC tự động cho cả 3452 ảnh (`scripts/qc_bonus_night.py verdict`).
 
 ## Quy trình
