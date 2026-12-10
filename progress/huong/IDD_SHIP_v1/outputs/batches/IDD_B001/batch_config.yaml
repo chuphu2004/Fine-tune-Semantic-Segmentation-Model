@@ -1,0 +1,17 @@
+batch_id: IDD_B001
+source_id: idd_segmentation
+split: train
+source_config: configs/sources/idd_segmentation.yaml
+source_config_sha256: 7e31f033484a84147f0222881262e32e51fe38a231b9f19d41d24686e0dcafd6
+selection_manifest: outputs/selections/idd_inspection/selected_candidate_manifest.csv
+selection_manifest_sha256: 31f7f23c34481ace82a6de016ccb7693c0c103942b3e48b35299a6ca7693ac56
+mapping: configs/mappings/idd_to_bdd100k19_v2.yaml
+mapping_sha256: 4ef4dab1e5f68dd2c564f2644a0f259f7049de47b78fb0f082e777b3ebc568a7
+archive: idd-segmentation.tar.gz
+archive_sha256: 49c0085eadd86d53d5b7ae0bfa98e3584d49a725aa58a2895e7c594a07b40802
+do_harmonize: true
+previews: true
+mapping_version: idd_to_bdd100k19@v2
+review_status: unreviewed
+qc_approved: false
+training_ready: false

@@ -1,0 +1,70 @@
+# IDD Segmentation (polygon JSON, level-4 names) -> BDD100K 19-class trainId mask.
+# Source of truth: official IDD anue_labels.py (csTrainId column).
+# Rule: bdd_train_id == official csTrainId unless override_reason is given.
+# status: direct | ignored | ambiguous  (ambiguous => mapped to ignore 255 unless stated)
+mapping_id: idd_to_bdd100k19
+version: 2
+source: idd_segmentation
+target: bdd100k_seg
+ignore_value: 255
+unlabeled_fill: 255
+target_classes: [road, sidewalk, building, wall, fence, pole, traffic light, traffic sign,
+  vegetation, terrain, sky, person, rider, car, truck, bus, train, motorcycle, bicycle]
+skip_labels:
+  license plate: >-
+    Official json2labelImg paints it 255 over cars; Cityscapes/BDD conventions keep car pixels.
+    Production skips it; crosscheck runs in strict-official mode and accounts for this difference.
+labels:
+  road:                  {id: 0,  official_cs_train_id: 0,   bdd_train_id: 0,   status: direct}
+  parking:               {id: 1,  official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+  drivable fallback:     {id: 2,  official_cs_train_id: 255, bdd_train_id: 255, status: ambiguous, note: mixed drivable surfaces}
+  sidewalk:              {id: 3,  official_cs_train_id: 1,   bdd_train_id: 1,   status: direct}
+  rail track:            {id: 4,  official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+  non-drivable fallback: {id: 5,  official_cs_train_id: 9,   bdd_train_id: 255, status: ambiguous, note: official maps to terrain; may include non-terrain, override_reason: "v2 (D-027): mixed non-drivable surfaces are not reliably BDD terrain; ignore instead of contaminating terrain"}
+  person:                {id: 6,  official_cs_train_id: 11,  bdd_train_id: 11,  status: direct}
+  animal:                {id: 7,  official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+  rider:                 {id: 8,  official_cs_train_id: 12,  bdd_train_id: 12,  status: direct}
+  motorcycle:            {id: 9,  official_cs_train_id: 17,  bdd_train_id: 17,  status: direct}
+  bicycle:               {id: 10, official_cs_train_id: 18,  bdd_train_id: 18,  status: direct}
+  autorickshaw:          {id: 11, official_cs_train_id: 255, bdd_train_id: 255, status: ambiguous, note: no BDD equivalent}
+  car:                   {id: 12, official_cs_train_id: 13,  bdd_train_id: 13,  status: direct}
+  truck:                 {id: 13, official_cs_train_id: 14,  bdd_train_id: 14,  status: direct}
+  bus:                   {id: 14, official_cs_train_id: 15,  bdd_train_id: 15,  status: direct}
+  caravan:               {id: 15, official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+  trailer:               {id: 16, official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+  train:                 {id: 17, official_cs_train_id: 16,  bdd_train_id: 16,  status: direct}
+  vehicle fallback:      {id: 18, official_cs_train_id: 255, bdd_train_id: 255, status: ambiguous}
+  curb:                  {id: 19, official_cs_train_id: 255, bdd_train_id: 255, status: ambiguous}
+  wall:                  {id: 20, official_cs_train_id: 3,   bdd_train_id: 3,   status: direct}
+  fence:                 {id: 21, official_cs_train_id: 4,   bdd_train_id: 4,   status: direct}
+  guard rail:            {id: 22, official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+  billboard:             {id: 23, official_cs_train_id: 255, bdd_train_id: 255, status: ambiguous}
+  traffic sign:          {id: 24, official_cs_train_id: 7,   bdd_train_id: 7,   status: direct}
+  traffic light:         {id: 25, official_cs_train_id: 6,   bdd_train_id: 6,   status: direct}
+  pole:                  {id: 26, official_cs_train_id: 5,   bdd_train_id: 5,   status: direct}
+  polegroup:             {id: 27, official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+  obs-str-bar-fallback:  {id: 28, official_cs_train_id: 255, bdd_train_id: 255, status: ambiguous}
+  building:              {id: 29, official_cs_train_id: 2,   bdd_train_id: 2,   status: direct}
+  bridge:                {id: 30, official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+  tunnel:                {id: 31, official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+  vegetation:            {id: 32, official_cs_train_id: 8,   bdd_train_id: 8,   status: direct}
+  sky:                   {id: 33, official_cs_train_id: 10,  bdd_train_id: 10,  status: direct}
+  fallback background:   {id: 34, official_cs_train_id: 255, bdd_train_id: 255, status: ambiguous}
+  unlabeled:             {id: 35, official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+  ego vehicle:           {id: 36, official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+  rectification border:  {id: 37, official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+  out of roi:            {id: 38, official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+  license plate:         {id: 39, official_cs_train_id: 255, bdd_train_id: 255, status: ignored}
+rasterization:
+  order: file_order_later_overwrites
+  skip_deleted: true
+  min_points: 3
+  honor_draw_field: true   # crosscheck mode sets false to mirror official json2labelImg
+  unknown_label: count_and_skip
+resize:
+  target: [1280, 720]
+  policy: letterbox_fit_inside
+  image_resample: BILINEAR
+  mask_resample: NEAREST
+  pad_image_value: [0, 0, 0]
+  pad_mask_value: 255

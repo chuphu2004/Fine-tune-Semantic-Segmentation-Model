@@ -1,0 +1,42 @@
+===== PROJECT HEADER (added by data_profiler; NOT part of the license) =====
+Dataset        : IDD Segmentation (IDD 20k Part I) (18.5 GB)
+License title  : End-User License Agreement (Temporary)
+License name   : Indian Driving Dataset Research Use License
+Source URL     : https://idd.insaan.iiit.ac.in/dataset/license/1/  (login required)
+License ID     : 1 (from URL in screenshots)
+Captured       : 2026-12-10, 16:47:42-16:48:05 device local time (screenshot filenames;
+                 timezone of capture device not recorded)
+Account shown  : [redacted]
+Method         : MANUAL TRANSCRIPTION FROM SCREENSHOTS, NOT AN OFFICIAL DOWNLOADED COPY.
+                 The screenshots are the primary evidence; this text is for lookup only.
+Proof-read     : YES
+Evidence       : docs/licenses/evidence/SCREENSHOTS_SHA256SUMS.txt
+  Screenshot 2026-12-10 at 16.48.05.png  header + preamble (up to "...agree to:")
+  Screenshot 2026-12-10 at 16.48.00.png  "Permission is granted..." + clauses 1-6 (6 cut off)
+  Screenshot 2026-12-10 at 16.47.54.png  clauses 5-7 + EULA agreement text + "I Agree" checked
+Storage        : screenshots are kept locally by the owner and are NOT committed;
+                 only SCREENSHOTS_SHA256SUMS.txt is committed (request originals from the owner).
+Coverage       : consecutive screenshots overlap (preamble last line; clauses 5-6),
+                 so no gap in the license text is expected.
+Not captured   : target URL of the "IDD website" hyperlink in clause 1.
+===== END PROJECT HEADER =====
+
+IDD Segmentation (IDD 20k Part I) ▸ Dataset Download
+
+End-User License Agreement (Temporary)
+
+Indian Driving Dataset (IDD) is a collection of autonomous driving annotated street-level images captured on Indian roads, and formatted to facilitate use for the purpose of training AI systems and neural networks. IDD is willing to license the use of this Dataset pursuant to the terms of this Indian Driving Dataset Research Use License ("License") to you only if you obtained the Dataset directly from IDD, and only upon the condition that you accept all of the terms contained in this License.
+
+The dataset comes “AS IS”, without express or implied warranty. This dataset is made freely available to academic and non-academic entities for non-commercial purposes such as academic research, teaching, scientific publications, or personal experimentation. Permission is granted to use the data given that you agree to:
+
+1. Include a reference to the Indian Driving Dataset in any work that makes use of the dataset. For research papers, cite our preferred publication as listed on our website; for other media cite our preferred publication as listed on our website or link to the IDD website.
+2. That you do not distribute this dataset or modified versions. It is permissible to distribute derivative works in as far as they are abstract representations of this dataset (such as models trained on it or additional annotations that do not directly include any of our data) and do not allow to recover the dataset or something similar in character.
+3. Not permitted to use the dataset or any derivative work for commercial purposes as, for example, licensing or selling the data, or using the data with a purpose to procure a commercial gain.
+4. This dataset is only for non-commercial use. However, if you find yourself or your personal belongings in this data, please contact us, and we will immediately remove the respective data from our servers.
+5. A minimal portion of the Data may be reproduced as part of research papers, as appropriate, provided that no faces or license plates are reproduced or otherwise displayed.
+6. Prohibited to do any kind of identification that is concerned with the privacy of other people, organizations, entities. Face identification, vehicle identification is strictly prohibited. We are not liable for any misuse of the content.
+7. That all rights not expressly granted to you are reserved by the IDD team.
+
+[I Agree]  I have read the End-User License Agreement (EULA) above carefully before checking the "I Agree" box and clicking the "Download" button. By checking the "I Agree" box to the left, and clicking the "Download" button below, I agree to be bound by the terms and conditions of this EULA.
+
+[Generate Download Token]

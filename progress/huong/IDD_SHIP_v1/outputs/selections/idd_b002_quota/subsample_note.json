@@ -1,0 +1,51 @@
+{
+  "pool": "outputs/selections/idd_eligible/selected_candidate_manifest.csv",
+  "pool_sha256": "dd874d6c3d9df4ca99284c2b7fc8c52473113714d0d091248883452ada719c70",
+  "pool_rows": 6334,
+  "excludes": [
+    {
+      "path": "outputs/selections/idd_inspection/selected_candidate_manifest.csv",
+      "sha256": "31f7f23c34481ace82a6de016ccb7693c0c103942b3e48b35299a6ca7693ac56",
+      "rows": 40
+    }
+  ],
+  "excluded_rows": 40,
+  "n": 500,
+  "seed": 18,
+  "quotas": {
+    "traffic_light": 125,
+    "bicycle": 125
+  },
+  "quota_order": [
+    "traffic_light",
+    "bicycle"
+  ],
+  "quota_steps": [
+    {
+      "class": "traffic_light",
+      "quota": 125,
+      "already_covered": 0,
+      "added": 125
+    },
+    {
+      "class": "bicycle",
+      "quota": 125,
+      "already_covered": 13,
+      "added": 112
+    }
+  ],
+  "class_counts_pool_available": {
+    "traffic_light": 465,
+    "rider": 5974,
+    "motorcycle": 6151,
+    "bicycle": 628
+  },
+  "class_counts_selected": {
+    "traffic_light": 146,
+    "rider": 470,
+    "motorcycle": 483,
+    "bicycle": 144
+  },
+  "manifest_sha256": "db90c5325e052437523812422e30b95068f2554fd5ab1373c8cbdcb19159c375",
+  "note": "class distribution intentionally differs from source (quota sampling); unreviewed, not QC-approved"
+}

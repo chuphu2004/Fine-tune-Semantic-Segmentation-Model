@@ -1,0 +1,5 @@
+class,train_id,intended_samples,present_in_output,intended_but_absent,present_not_intended,objects_native,objects_survived,objects_lost,objects_occluded
+traffic_light,6,146,145,1,0,323,323,0,2
+rider,12,470,470,0,0,2564,2564,0,4
+motorcycle,17,483,483,0,0,2820,2816,4,13
+bicycle,18,144,141,3,0,163,163,0,3

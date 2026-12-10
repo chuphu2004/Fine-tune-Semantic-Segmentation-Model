@@ -1,0 +1,38 @@
+# macOS
+.DS_Store
+__MACOSX/
+._*
+.AppleDouble/
+
+# Python / tooling
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Source dataset archives (IDD EULA: no redistribution)
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+
+# Restricted dataset artifacts (reconstructed images/masks)
+outputs/rebuilt/
+**/rebuilt/
+**/dataset/
+**/images/
+**/masks/
+**/native/
+**/source/
+**/previews/
+
+# License capture evidence: screenshots stay local (show portal account name);
+# only their SHA-256 list is committed
+docs/licenses/evidence/*
+!docs/licenses/evidence/SCREENSHOTS_SHA256SUMS.txt
