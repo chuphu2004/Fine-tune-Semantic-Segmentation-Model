@@ -42,6 +42,28 @@ def logits_at(model, images, size, precision, flip=False):
     return F.interpolate(logits.float(), size=size, mode="bilinear", align_corners=False)
 
 
+def probs_multiscale(model, images, size, precision, scales, flip=False):
+    """Trung bình xác suất softmax qua nhiều tỉ lệ ảnh (và lật ngang) ở độ phân giải đích."""
+    height, width = images.shape[-2:]
+    total, count = None, 0
+    for scale in scales:
+        if scale == 1.0:
+            scaled = images
+        else:
+            target = (max(32, round(height * scale)), max(32, round(width * scale)))
+            scaled = F.interpolate(images, size=target, mode="bilinear", align_corners=False)
+        views = [(scaled, False), (scaled.flip(-1), True)] if flip else [(scaled, False)]
+        for view, mirrored in views:
+            with precision_context(images.device, precision):
+                logits = model(pixel_values=view).logits
+            if mirrored:
+                logits = logits.flip(-1)
+            probs = F.interpolate(logits.float(), size=size, mode="bilinear", align_corners=False).softmax(1)
+            total = probs if total is None else total + probs
+            count += 1
+    return total / count
+
+
 def soft_dice_loss(logits, masks, smooth=1.0):
     """Multi-class soft Dice loss chỉ tính trên các lớp có mặt trong batch để không đè âm lớp hiếm."""
     valid = masks != IGNORE
