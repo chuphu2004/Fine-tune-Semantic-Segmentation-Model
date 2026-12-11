@@ -3,11 +3,15 @@
 Nguồn: `data_bonus-20261210T092314Z-1-001.zip` (teammate gom), chỉ phần `data_bonus/toi/`: 3452 cặp ảnh–mask.
 QC tự động theo mục 0.4–0.5 và 3.1 của `README.md` (nhánh `main`), sau đó người QC (Phú) duyệt trên CVAT local qua 4 vòng.
 
-**Kết quả: giữ 2707, bỏ 745.** Data không commit; bản cuối nằm trên Drive:
+**Kết quả: giữ 2707, bỏ 745.** Mask cuối (370 mask đã sửa) đã đồng bộ vào data trong repo theo cấu trúc của Nam
+(nhánh `LuuNam`): `data_bonus/toi/label/` và `data_bn_fn1/` (metadata + manifest cập nhật). Drive
+[`data_bonus`](https://drive.google.com/drive/folders/1Yv6_VoQ064wlo0TnrPEdlkktuCjyd1cs): xem `toi/qc_sync_phu_20261211/`.
 
-- File: `bonus_toi_final_20261210.zip` (463 MB) gồm `bonus_toi_final_20261210/images/<stem>.jpg` và `label/<stem>_train_id.png`
-- SHA-256: `3b65e8dee58c721862691704b6685891fc9607cdb9bad56486c2da1f9e4b4ccb`
-- Drive: _(điền link sau khi upload)_
+- Bản cuối riêng phần `toi` (chỉ 2707 ảnh giữ): `bonus_toi_final_20261210.zip` (464 MB, local của Phú),
+  SHA-256 `f43c1f2f4ad0df0f608a3994e0fc0d21d3edfbae4ddd2746c8b27d5bdb5e9196`.
+- `mask_sha256` trong `metadata.csv` / `kept.csv`: mask không sửa (`mask_changed = 0`) là đúng file gốc của teammate (cùng
+  sha256 với `data_bonus/toi/label/`). Bản trước (commit `ee6360d`) ghi hash của PNG ghi lại nên lệch 1069 ảnh dù pixel giống
+  hệt; đã sửa.
 
 | Nguồn | Tổng | Giữ | Trong đó mask đã sửa | Bỏ |
 |---|---|---|---|---|
