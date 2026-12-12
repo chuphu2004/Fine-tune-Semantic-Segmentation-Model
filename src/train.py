@@ -18,7 +18,7 @@ from .constants import CLASS_NAMES, IGNORE, NUM_CLASSES
 from .datasets import BDDSegDataset, sample_signature, validate_splits
 from .evaluate import loader_for, measure, save_metrics
 from .metrics import summarize
-from .models import build_model, loss_sum, lovasz_softmax_loss, soft_dice_loss
+from .models import build_model, logits_at, loss_sum, lovasz_softmax_loss, ohem_ce_loss, soft_dice_loss
 from .transforms import SegTransform
 from .utils import atomic_write, checkpoint_dir, data_config, load_yaml, run_dir, write_json, write_yaml
 
@@ -121,7 +121,7 @@ def make_optimizer(model, config):
 def resolve_class_weights(cfg, samples, signature=None):
     """Tính CE thường hoặc đọc trọng số đã chốt từ thống kê train."""
     loss = cfg["model"]["loss"]
-    if loss in ("ce", "ce_dice", "ce_lovasz"):
+    if loss in ("ce", "ce_dice", "ce_lovasz", "ohem_ce_dice"):
         return None
     if loss != "weighted_ce":
         raise ValueError(f"Loss chưa được hỗ trợ: {loss}")
@@ -144,17 +144,23 @@ def aux_loss_spec(mcfg):
     loss = mcfg["loss"]
     if loss == "ce_dice":
         weight = float(mcfg.get("dice_weight", 0.25))
+    elif loss == "ohem_ce_dice":
+        weight = float(mcfg.get("dice_weight", 0.25))
     elif loss == "ce_lovasz":
         weight = float(mcfg.get("lovasz_weight", 0.50))
     else:
-        return None, 0.0
+        return None, 0.0, {}
     if not 0.0 < weight < 1.0:
         raise ValueError(f"Trọng số loss phụ phải nằm trong khoảng (0, 1): {weight}")
-    return loss, weight
+    extra = {}
+    if loss == "ohem_ce_dice":
+        extra["ohem_thresh"] = float(mcfg.get("ohem_thresh", 0.7))
+        extra["ohem_min_kept"] = int(mcfg.get("ohem_min_kept", 100000))
+    return loss, weight, extra
 
 
-def step(model, optimizer, scaler, batches, precision, device, class_weights=None, aux_spec=(None, 0.0)):
-    aux_kind, aux_weight = aux_spec
+def step(model, optimizer, scaler, batches, precision, device, class_weights=None, aux_spec=(None, 0.0, {})):
+    aux_kind, aux_weight, aux_extra = aux_spec
     valid = [masks.ne(IGNORE) for _, masks, _ in batches]
     if class_weights is None:
         amounts = [int(pixels.sum()) for pixels in valid]
@@ -175,7 +181,17 @@ def step(model, optimizer, scaler, batches, precision, device, class_weights=Non
         if amount == 0:
             continue
         images, masks = images.to(device, non_blocking=True), masks.to(device, non_blocking=True)
-        if aux_weight > 0.0:
+        if aux_kind == "ohem_ce_dice":
+            logits = logits_at(model, images, masks.shape[-2:], precision)
+            scale = amount / normalizer
+            ce_term = ohem_ce_loss(
+                logits, masks,
+                thresh=aux_extra.get("ohem_thresh", 0.7),
+                min_kept=aux_extra.get("ohem_min_kept", 100000),
+            ) * scale
+            dice_term = soft_dice_loss(logits, masks) * scale
+            loss = (1.0 - aux_weight) * ce_term + aux_weight * dice_term
+        elif aux_weight > 0.0:
             ce_sum, logits = loss_sum(model, images, masks, precision, loss_weights, return_logits=True)
             ce_term = ce_sum / normalizer
             aux_fn = lovasz_softmax_loss if aux_kind == "ce_lovasz" else soft_dice_loss

@@ -117,3 +117,20 @@ def loss_sum(model, images, masks, precision, class_weights=None, *, return_logi
     logits = logits_at(model, images, masks.shape[-2:], precision)
     ce = F.cross_entropy(logits, masks, weight=class_weights, ignore_index=IGNORE, reduction="sum")
     return (ce, logits) if return_logits else ce
+
+
+def ohem_ce_loss(logits, masks, thresh=0.7, min_kept=100000):
+    """Online Hard Example Mining CE: dồn gradient vào các pixel khó (prob < thresh), giữ tối thiểu min_kept pixel."""
+    valid = masks != IGNORE
+    n_valid = int(valid.sum())
+    if n_valid == 0:
+        return logits.sum() * 0.0
+    per_pixel = F.cross_entropy(logits, masks, ignore_index=IGNORE, reduction="none")[valid]
+    min_k = min(int(min_kept), n_valid)
+    threshold = float(-torch.log(torch.tensor(max(1e-6, min(float(thresh), 1.0 - 1e-6)))))
+    sorted_loss, _ = torch.sort(per_pixel, descending=True)
+    if sorted_loss[min_k - 1] > threshold:
+        hard = sorted_loss[sorted_loss > threshold]
+    else:
+        hard = sorted_loss[:min_k]
+    return hard.mean()
