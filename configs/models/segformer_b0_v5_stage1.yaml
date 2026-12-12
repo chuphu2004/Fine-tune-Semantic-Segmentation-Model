@@ -1,0 +1,16 @@
+# Cấu hình v5 Stage 1 (Mức 1):
+# - Giữ SegFormer-B0 + 0.75 CE + 0.25 Soft Dice + Cosine LR
+# - Bổ sung EMA trọng số (decay=0.999) để làm mượt dao động giữa các epoch
+arch: segformer
+name: segformer_b0
+init: cityscapes
+hf_id: nvidia/segformer-b0-finetuned-cityscapes-1024-1024
+lr: 0.00006
+weight_decay: 0.01
+head_lr_mult: 4
+loss: ce_dice
+dice_weight: 0.25
+lr_schedule: cosine
+min_lr_ratio: 0.05
+warmup_iters: 1000
+ema_decay: 0.999

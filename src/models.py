@@ -81,6 +81,38 @@ def soft_dice_loss(logits, masks, smooth=1.0):
     return (1.0 - dice).mean()
 
 
+def _lovasz_grad(gt_sorted):
+    """Gradient của Lovász extension cho Jaccard loss (Berman et al., CVPR 2018)."""
+    gts = gt_sorted.sum()
+    intersection = gts - gt_sorted.float().cumsum(0)
+    union = gts + (1 - gt_sorted).float().cumsum(0)
+    jaccard = 1.0 - intersection / union
+    if gt_sorted.numel() > 1:
+        jaccard[1:] = jaccard[1:] - jaccard[:-1]
+    return jaccard
+
+
+def lovasz_softmax_loss(logits, masks):
+    """Multi-class Lovász-Softmax chỉ tính trên các lớp có mặt trong batch để tối ưu trực tiếp mIoU."""
+    valid = masks != IGNORE
+    if not valid.any():
+        return logits.sum() * 0.0
+    probs = logits.float().softmax(dim=1).permute(0, 2, 3, 1)[valid]
+    labels = masks[valid]
+    losses = []
+    for cid in range(NUM_CLASSES):
+        fg = (labels == cid).float()
+        if fg.sum() == 0:
+            continue
+        errors = (fg - probs[:, cid]).abs()
+        errors_sorted, perm = torch.sort(errors, 0, descending=True)
+        fg_sorted = fg[perm]
+        losses.append(torch.dot(errors_sorted, _lovasz_grad(fg_sorted)))
+    if not losses:
+        return logits.sum() * 0.0
+    return torch.stack(losses).mean()
+
+
 def loss_sum(model, images, masks, precision, class_weights=None, *, return_logits=False):
     logits = logits_at(model, images, masks.shape[-2:], precision)
     ce = F.cross_entropy(logits, masks, weight=class_weights, ignore_index=IGNORE, reduction="sum")

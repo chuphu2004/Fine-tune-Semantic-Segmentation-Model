@@ -32,6 +32,13 @@ class SegTransform:
         self.train = train
         self.focus = hw.get("light_crop", False)
         self.rare_crop = hw.get("rare_crop", False)
+        custom_rare = hw.get("rare_crop_weights")
+        if custom_rare:
+            self.rare_weights = tuple((CLASS_NAMES.index(name), float(w)) for name, w in custom_rare.items())
+            self.has_custom_rare = True
+        else:
+            self.rare_weights = RARE_CROP_WEIGHTS
+            self.has_custom_rare = False
         self.short = hw["base_short"] if train else hw.get("eval_short") or hw["base_short"]
         self.crop = tuple(hw["crop_size"])
         self.mean = torch.tensor(data["mean"]).view(3, 1, 1)
@@ -74,10 +81,10 @@ class SegTransform:
             rare_rng.seed(rare_rng.getrandbits(64))
             mask_arr = np.asarray(mask)
             present_counts = np.bincount(mask_arr.ravel(), minlength=256)[:NUM_CLASSES]
-            candidates = [(cid, weight) for cid, weight in RARE_CROP_WEIGHTS if present_counts[cid] > 0]
+            candidates = [(cid, weight) for cid, weight in self.rare_weights if present_counts[cid] > 0]
             if candidates:
-                has_train = present_counts[CLASS_NAMES.index("train")] > 0
-                trigger_prob = 0.85 if has_train else 0.65
+                has_train = (not self.has_custom_rare) and present_counts[CLASS_NAMES.index("train")] > 0
+                trigger_prob = 0.85 if has_train else (0.70 if self.has_custom_rare else 0.65)
                 if rare_rng.random() < trigger_prob:
                     target_cid = rare_rng.choices(
                         [cid for cid, _ in candidates],

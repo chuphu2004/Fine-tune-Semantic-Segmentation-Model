@@ -18,7 +18,7 @@ from .constants import CLASS_NAMES, IGNORE, NUM_CLASSES
 from .datasets import BDDSegDataset, sample_signature, validate_splits
 from .evaluate import loader_for, measure, save_metrics
 from .metrics import summarize
-from .models import build_model, loss_sum, soft_dice_loss
+from .models import build_model, loss_sum, lovasz_softmax_loss, soft_dice_loss
 from .transforms import SegTransform
 from .utils import atomic_write, checkpoint_dir, data_config, load_yaml, run_dir, write_json, write_yaml
 
@@ -121,7 +121,7 @@ def make_optimizer(model, config):
 def resolve_class_weights(cfg, samples, signature=None):
     """Tính CE thường hoặc đọc trọng số đã chốt từ thống kê train."""
     loss = cfg["model"]["loss"]
-    if loss in ("ce", "ce_dice"):
+    if loss in ("ce", "ce_dice", "ce_lovasz"):
         return None
     if loss != "weighted_ce":
         raise ValueError(f"Loss chưa được hỗ trợ: {loss}")
@@ -140,16 +140,21 @@ def resolve_class_weights(cfg, samples, signature=None):
     return weights
 
 
-def dice_weight_for(mcfg):
-    if mcfg["loss"] != "ce_dice":
-        return 0.0
-    weight = float(mcfg.get("dice_weight", 0.25))
+def aux_loss_spec(mcfg):
+    loss = mcfg["loss"]
+    if loss == "ce_dice":
+        weight = float(mcfg.get("dice_weight", 0.25))
+    elif loss == "ce_lovasz":
+        weight = float(mcfg.get("lovasz_weight", 0.50))
+    else:
+        return None, 0.0
     if not 0.0 < weight < 1.0:
-        raise ValueError("dice_weight phải nằm trong khoảng (0, 1).")
-    return weight
+        raise ValueError(f"Trọng số loss phụ phải nằm trong khoảng (0, 1): {weight}")
+    return loss, weight
 
 
-def step(model, optimizer, scaler, batches, precision, device, class_weights=None, dice_weight=0.0):
+def step(model, optimizer, scaler, batches, precision, device, class_weights=None, aux_spec=(None, 0.0)):
+    aux_kind, aux_weight = aux_spec
     valid = [masks.ne(IGNORE) for _, masks, _ in batches]
     if class_weights is None:
         amounts = [int(pixels.sum()) for pixels in valid]
@@ -170,11 +175,12 @@ def step(model, optimizer, scaler, batches, precision, device, class_weights=Non
         if amount == 0:
             continue
         images, masks = images.to(device, non_blocking=True), masks.to(device, non_blocking=True)
-        if dice_weight > 0.0:
+        if aux_weight > 0.0:
             ce_sum, logits = loss_sum(model, images, masks, precision, loss_weights, return_logits=True)
             ce_term = ce_sum / normalizer
-            dice_term = soft_dice_loss(logits, masks) * (amount / normalizer)
-            loss = (1.0 - dice_weight) * ce_term + dice_weight * dice_term
+            aux_fn = lovasz_softmax_loss if aux_kind == "ce_lovasz" else soft_dice_loss
+            aux_term = aux_fn(logits, masks) * (amount / normalizer)
+            loss = (1.0 - aux_weight) * ce_term + aux_weight * aux_term
         else:
             loss = loss_sum(model, images, masks, precision, loss_weights) / normalizer
         scaler.scale(loss).backward()
@@ -182,6 +188,33 @@ def step(model, optimizer, scaler, batches, precision, device, class_weights=Non
     scaler.step(optimizer)
     scaler.update()
     return float(total_loss)
+
+
+def init_ema(model, progress=None):
+    if progress and progress.get("ema_model"):
+        device = next(model.parameters()).device
+        return {k: v.to(device=device, dtype=torch.float32 if v.is_floating_point() else v.dtype).clone()
+                for k, v in progress["ema_model"].items()}
+    return {k: (v.detach().float().clone() if v.is_floating_point() else v.detach().clone())
+            for k, v in model.state_dict().items()}
+
+
+@torch.no_grad()
+def update_ema(ema_state, model, decay):
+    for k, v in model.state_dict().items():
+        if v.is_floating_point():
+            ema_state[k].mul_(decay).add_(v.detach().float(), alpha=1.0 - decay)
+        else:
+            ema_state[k].copy_(v)
+
+
+def measure_with_ema(model, ema_state, loader, precision, device):
+    backup = {k: v.detach().clone() for k, v in model.state_dict().items()}
+    try:
+        model.load_state_dict({k: v.to(dtype=backup[k].dtype) for k, v in ema_state.items()})
+        return measure(model, loader, precision, device)
+    finally:
+        model.load_state_dict(backup)
 
 def write_log(path, iteration):
     rows = []
@@ -235,14 +268,14 @@ def smoke(args, device):
     data, hw, mcfg = cfg["data"], cfg["hw"], cfg["model"]
     augmented = BDDSegDataset(data, "train", SegTransform(data, hw, train=True))
     weights = resolve_class_weights(cfg, augmented.samples)
-    dice_w = dice_weight_for(mcfg)
+    aux_spec = aux_loss_spec(mcfg)
     if len(augmented) < 8:
         raise ValueError("Smoke test cần ít nhất 8 ảnh có mask.")
     model = build_model(mcfg).to(device)
     optimizer, scaler = make_optimizer(model, mcfg), new_scaler(device, hw["precision"])
     batch_stream = training_batches(augmented, hw, cfg["seed"], 0, device)
     loss = step(model, optimizer, scaler, [next(batch_stream) for _ in range(hw["accum"])],
-                hw["precision"], device, weights, dice_w)
+                hw["precision"], device, weights, aux_spec)
     batch_stream.close()
     if not math.isfinite(loss):
         raise ValueError("Loss không hữu hạn ở bước train đầu.")
@@ -265,7 +298,7 @@ def smoke(args, device):
         if batch is None:
             iterator = iter(loader)
             batch = next(iterator)
-        step(model, optimizer, scaler, [batch], hw["precision"], device, weights, dice_w)
+        step(model, optimizer, scaler, [batch], hw["precision"], device, weights, aux_spec)
         if iteration % 25 == 0 or iteration == args.smoke_iters:
             now = monotonic()
             speed = (now - interval_start) / (iteration - interval_step)
@@ -321,9 +354,10 @@ def train(args, device):
     if progress and signature != progress["train_sha256"]:
         raise ValueError("Ảnh hoặc mask train đã đổi. Hãy dùng dữ liệu cũ hoặc tạo run mới.")
     weights = resolve_class_weights(cfg, dataset.samples, signature)
-    dice_w = dice_weight_for(mcfg)
+    aux_spec = aux_loss_spec(mcfg)
     lr_schedule = mcfg.get("lr_schedule", "linear")
     min_lr_ratio = float(mcfg.get("min_lr_ratio", 0.05))
+    ema_decay = float(mcfg.get("ema_decay", 0.0))
 
     random.seed(cfg["seed"])
     np.random.seed(cfg["seed"])
@@ -335,6 +369,7 @@ def train(args, device):
     model = build_model(mcfg, init_snapshot).to(device)
     if init_snapshot is not progress:
         del init_snapshot
+    ema_state = init_ema(model, progress) if ema_decay > 0.0 else None
     model_device = next(model.parameters()).device
     hardware = torch.cuda.get_device_name(model_device) if model_device.type == "cuda" else "CPU"
     print(f"Model train đã nạp trên {model_device} · {hardware}", flush=True)
@@ -399,9 +434,11 @@ def train(args, device):
             micro_batches = min(accum, batches_per_epoch - (iteration % steps_per_epoch) * accum)
         batch_group = [next(batches) for _ in range(micro_batches)]
         loss = step(model, optimizer, scaler, batch_group,
-                    hw["precision"], device, weights, dice_w)
+                    hw["precision"], device, weights, aux_spec)
         if not math.isfinite(loss):
             raise ValueError(f"Loss không hữu hạn ở iter {iteration + 1}. Kiểm tra mask hoặc precision.")
+        if ema_state is not None:
+            update_ema(ema_state, model, ema_decay)
         iteration += 1
         elapsed = monotonic() - start
         train_seconds += elapsed
@@ -441,7 +478,8 @@ def train(args, device):
         if should_evaluate:
             print(f"Đang chấm minival ở bước {iteration}...", flush=True)
             eval_start = monotonic()
-            matrix = measure(model, validation, hw["precision"], device)
+            matrix = (measure_with_ema(model, ema_state, validation, hw["precision"], device)
+                      if ema_state is not None else measure(model, validation, hw["precision"], device))
             miou = summarize(matrix)["miou"]
             print(f"Minival bước {iteration}: {miou:.2%} mIoU | {format_duration(monotonic() - eval_start)}", flush=True)
             if miou > best:
@@ -467,9 +505,19 @@ def train(args, device):
                 "cpu_rng": torch.get_rng_state(),
                 "cuda_rng": torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
             }
+            if ema_state is not None:
+                payload["ema_model"] = {k: v.detach().cpu() for k, v in ema_state.items()}
             atomic_write(last_path, lambda temp: torch.save(payload, temp))
             if improved:
-                persist_best(best_path, payload)
+                if ema_state is not None:
+                    best_payload = dict(payload)
+                    best_payload["model"] = {
+                        k: v.detach().cpu().to(dtype=payload["model"][k].dtype)
+                        for k, v in ema_state.items()
+                    }
+                    persist_best(best_path, best_payload)
+                else:
+                    persist_best(best_path, payload)
                 save_metrics(cfg, "minival", matrix, len(validation.dataset), iteration)
             last_saved = monotonic()
             print(f"Đã lưu checkpoint ở bước {iteration}"
