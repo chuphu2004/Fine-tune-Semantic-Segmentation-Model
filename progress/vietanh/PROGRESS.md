@@ -1,6 +1,6 @@
 # Tiến độ Nguyễn Việt Anh (`VANH` · Nhánh `vanh` · `SegFormer-B0`)
 
-## 2026-12-11 — Tổng hợp so sánh `data_v0` → `data_v1` → `data_v2` → `data_final_bn1` (`SegFormer-B0`)
+## 2026-12-12 — Tổng hợp so sánh `data_v0` → `data_v1` → `data_v2` → `v4` → `v5` (`SegFormer-B0`)
 
 - **Split đánh giá cố định**: `minival` (500 ảnh) chọn `best.pt`; `test` (1.000 ảnh BDD100K `seg/val`) và `vis_ids` (24 ảnh) giữ nguyên tuyệt đối ở mọi mốc.
 - **Các phiên bản dữ liệu**:
@@ -25,6 +25,12 @@
 | **9. `data_v2` + Stage 2 Adapt (10e)** | `data_v2` → `data_v0` | **Thích nghi miền 10 epoch trên BDD100K gốc** từ checkpoint `data_v2` Stage 1 | 53,62% | 59,53% | 60,10% | **76,36%** | +15,21 |
 | **10. `data_final_bn1` Stage 1 (`train_v4_final`)** | `data_final_bn1` (8.017) | **Bộ bonus final sạch `m33-data-bn-fn1/train` (+1.517 ảnh)** (`CE+Dice`, `Cosine`, `RareCrop`, `720p`, 20e) | 52,32% | 59,54% | 59,80% | 75,72% | +15,22 |
 | **11. `data_final_bn1` + Stage 2 Adapt (10e)** | `data_final_bn1` → `data_v0` | **Thích nghi miền 10 epoch trên BDD100K gốc** từ `train_v4_final` Stage 1 (`56,31 ms` / `17,76 FPS`) | 52,51% | **59,80%** | **60,11%** | 76,10% | **+15,49** |
+| **12. `v5` Stage 1 (`train_v5_fn`, 26e)** | `data_final_bn1` (8.017) | **+ EMA `0.999`, `base_short=720`, Rare-crop v5 (bỏ `train`, ưu tiên `wall/truck/rider/pole`)**, 26e | 52,55% | 59,75% | 59,99% | 76,20% | +15,44 |
+| **13. `v5` Stage 2 (+ Adapt 4e `CE+Lovász`)** | `data_final_bn1` → `data_v0` | **+ Adapt 4e `0.5 CE + 0.5 Lovász` + EMA** · **MS-Flip TTA `60,82%`** (`77,60%` mAP) · `bn1/test` (996 ảnh): **`56,88%`** (`57,29%` TTA) | **52,60%** | 59,68% | 60,03% | 76,31% | +15,37 |
+
+- **Đối chiếu mở rộng (Multi-scale Flip TTA `0.75/1.0/1.25/1.5` trên 1.000 ảnh BDD100K & 996 ảnh `m33-data-bn-fn1/test`):**
+  - `v4` Stage 2: BDD100K MS-TTA **`60,57%`** (`77,38%` mAP) · `bn1/test` **`56,31%`** (`56,93%` TTA).
+  - `v5` Stage 2: BDD100K MS-TTA **`60,82%`** (`77,60%` mAP, **+0,25 vs v4**) · `bn1/test` **`56,88%`** (`57,29%` TTA, **+0,57 plain / +0,36 TTA vs v4**).
 
 - **Benchmark tốc độ & tài nguyên** (`Tesla T4`, FP16, batch 1, `3,72M` params, `best.pt` `14,3 MB`):
   - Cấu hình `512×910 → 720×1280` (`v0` / `v1`): thường **`20,48 ms`** (`48,82 FPS`, `0,40 GB` VRAM); Flip TTA **`40,64 ms`** (`24,61 FPS`, `0,41 GB` VRAM).
