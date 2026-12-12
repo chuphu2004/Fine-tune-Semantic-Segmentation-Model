@@ -20,6 +20,21 @@ Các run B1 ở 512×910 cùng kiến trúc, nên chênh lệch tốc độ gi�
 PHUHR suy luận ở 720×1280: chậm hơn 1.7 lần, bộ nhớ 0.70 GB.
 SegFormer-B2 gấp đôi tham số và chậm hơn B1 khoảng 2.6 lần (54.78 so với 21.26 ms). p90 68.88 ms cho thấy lần đo B2 có nhiễu. Chưa đo `segformer_b2__zeroshot`.
 
+### TTA nhiều scale và ensemble (2026-12-07)
+
+Cùng thiết lập như bảng trên nhưng chỉ đo 50 lần, bằng script ngoài repo gọi `predict` và `timed` của `scripts/benchmark.py`. Hệ số scale nhân vào ảnh 512×910.
+
+| Cấu hình | Latency mean (ms) | Peak GPU (GB) | minival mIoU |
+|---|---|---|---|
+| `segformer_b2__gpu_12g__PHU` không TTA | 47.58 | 1.06 | 0.5692 |
+| B2 flip | 87.68 | 1.07 | 0.5681 |
+| B2 flip + scale 1/1.5 | 279.23 | 2.27 | 0.5711 |
+| B2 flip + scale 1/1.25/1.5 | 416.79 | 2.27 | 0.5697 |
+| B2 flip + scale 0.75/1/1.25/1.5 | 474.19 | 2.27 | 0.5681 |
+| `ensemble__b2_hr` (B2@512 + PHUHR@720, 0.6/0.4) | 85.69 | — | 0.5812 |
+
+Lần đo này B2 không TTA ra 47.58 ms, so với 54.78 ms ở bảng trên: đó là nhiễu đo. Ensemble tốn khoảng tổng thời gian của hai model. Eval minival với scale 2.0 ở batch 4 làm tràn 12 GB VRAM nên phải dừng.
+
 ## Train
 
 | Run | Profile | batch × accum | crop | Tổng iter | Epoch | sec/iter | Giờ train | Peak GPU train (GB) |

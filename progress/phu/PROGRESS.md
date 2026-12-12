@@ -11,6 +11,50 @@ Tài liệu trong thư mục này:
 | `benchmark.md` | Tốc độ, bộ nhớ, kích thước model, chi phí train |
 | `archive/` | Notebook đã chạy kèm output của từng run |
 
+## 2026-12-12
+- Đã làm: 6 run SegFormer-B2 có thêm dữ liệu bonus của team (`data_bn_fn1/`).
+  - Các run chạy tự động bằng `scripts/run_queue.py`, dùng notebook `train_gpu_local.ipynb` và hàng đợi `configs/queue/bonus_20261212.yaml`.
+  - Mọi run dùng init Cityscapes, 20000 iter, và `best.pt` được chọn trên BDD minival.
+  - Quy tắc chọn model: trung bình mIoU của minival và bonus_val. Không chọn trên test.
+- Kết quả (mIoU %):
+
+  | Run | Thay đổi | minival | test | test TTA | bonus_val | bonus_test | Điểm chọn |
+  |---|---|---|---|---|---|---|---|
+  | PHU | B2, chỉ BDD (12-06) | 56.92 | 63.27 | 64.10 | 55.24 | 58.06 | 56.08 |
+  | PHUBN1 | thêm 1517 ảnh `data_bn_fn1/train`, loss `ce` | 55.92 | 61.99 | 63.20 | 60.64 | 61.64 | 58.28 |
+  | PHUBN1OH | PHUBN1 với loss `ohem` | 56.02 | 62.35 | 63.38 | 61.35 | 61.78 | 58.69 |
+  | PHUBNNOMAP | PHUBN1OH bỏ 372 ảnh mapillary | 55.61 | 63.31 | 64.09 | 60.70 | 59.85 | 58.16 |
+  | **PHUBNREAL** | PHUBN1OH thêm 380 ảnh đêm thật | 56.04 | 63.11 | 64.03 | 61.78 | 64.32 | **58.91** |
+  | PHUBNREALW | PHUBNREAL thêm trọng số lớp sqrt | 55.68 | 62.69 | 63.68 | 61.64 | 64.13 | 58.66 |
+
+  - bonus_test theo ca (mỗi ca 332 ảnh), từ PHU sang PHUBNREAL:
+    - sáng 61.5 → 66.7;
+    - chiều 63.9 → 70.3;
+    - tối 48.6 → 55.1 (ACDC 46.6 → 53.1, NightCity 45.2 → 48.0).
+  - Ensemble PHU + PHUBNREAL (`results/ensemble__b2_phu_real/`, trọng số bằng nhau): test 63.88, bonus_test 62.86. Không dùng, vì bonus_test thấp hơn PHUBNREAL đơn và thời gian suy luận gấp đôi.
+  - Ảnh so sánh PHU và PHUBNREAL ban đêm ở `results/compare_night/`:
+    - Tập ảnh là 182 ảnh đêm thật ACDC và NightCity trong bonus_test; 127 ảnh tốt lên.
+    - Có 6 ảnh tăng nhiều nhất và 2 ảnh giảm nhiều nhất.
+- Rút ra:
+  - 380 ảnh đêm thật có ích hơn 994 ảnh đêm tổng hợp. Ảnh tổng hợp chỉ giúp ca tối tăng khoảng 1 điểm và làm giảm điểm trên ACDC và NightCity.
+  - Mapillary gán nhãn `traffic sign` dày hơn BDD.
+    - Bỏ ảnh mapillary thì `traffic sign` trên BDD tăng 2.6 (precision 75 → 81.5).
+    - Đổi lại mất phần lợi cho person, rider, wall.
+    - Sign trên các ảnh mapillary của bonus_test giảm 43.0 → 27.9.
+  - Trọng số lớp sqrt tăng recall của các lớp yếu 5–12 điểm nhưng giảm precision, nên IoU không đổi. Bỏ hướng này (giống PHUW trên B1).
+  - `ohem` so với `ce`: +0.4 trên test, nằm trong mức nhiễu.
+- Vướng mắc / cần team quyết:
+  - bonus_val (217 ảnh) không có ảnh đêm thật.
+  - GT của m33 được làm từ dự đoán của PHU nên thiên vị PHU.
+  - Mỗi cấu hình mới chạy một seed.
+- Model chọn: `segformer_b2__gpu_12g__PHUBNREAL`.
+- Đang chạy: `PHUBNREALMSI`, tức PHUBNREAL với các pixel `traffic sign` của 372 mask mapillary đặt thành ignore (`scripts/mapillary_sign_ignore.py`).
+- Việc tiếp theo:
+  - thêm ảnh đêm thật, hoặc chia lại split bonus;
+  - đưa ảnh đêm thật vào bonus_val;
+  - chạy lại PHUBNREAL với seed khác;
+  - cân nhắc B3.
+
 ## 2026-12-08
 - Đã làm (làm giàu dữ liệu, chưa train): 500 ảnh đêm tổng hợp có mask 19 lớp, phần của Phu trong 1000 ảnh team chốt ngày 12-07. Spec: `docs/superpowers/specs/2026-12-08-night-synth-design.md`. Script: `scripts/synth_night.py`.
   - Cách làm: lấy ảnh BDD train ban ngày, dán 1–3 cụm xe hai bánh cắt từ ảnh train khác, rồi vẽ lại thành cảnh đêm bằng SDXL base 1.0 img2img + ControlNet canny SDXL mid (fp16). Nhãn là mask sau khi dán.
@@ -37,6 +81,38 @@ Tài liệu trong thư mục này:
   - 141 ảnh không dán được cụm nào, vì luật tỉ lệ chiều cao/khoảng cách tới đường chân trời [0.5, 2] chặn. Nới thành [0.4, 2.5] thì xe bay và xe khổng lồ quay lại.
   - Đường chân trời cố định ở 45% chiều cao ảnh nên tỉ lệ xe dán chỉ gần đúng.
 - Việc tiếp theo: Phu soát 63 sheet `synth_night/phu/sheets/export_*.jpg` và ghi id ảnh lỗi vào `reject.txt`, rồi chạy lại `export`. Gửi `synth_night/sources_partner.txt` cho người cùng làm. Team quyết định cách trộn vào train.
+
+## 2026-12-07
+- Đã làm (chỉ suy luận, không train): cải thiện các lớp mảnh `wall`, `fence`, `pole`, `traffic light`, `traffic sign` của `segformer_b2__gpu_12g__PHU`.
+  - `src/evaluate.py` thêm multi-scale TTA (`--scales`), mặc định giữ hành vi cũ, có test `test_predict_scales`. Chi tiết trong nhật ký sai lệch của `pipeline.md`.
+  - Eval B2 trên minival: chỉ flip, và flip kèm 3 bộ scale.
+  - Ensemble B2@512 + PHUHR@720 (`results/ensemble__b2_hr/`).
+  - Thử thêm ensemble với B2 flip + (1.0, 1.5) trên minival bằng script ngoài repo, không lưu kết quả.
+- Kết quả minival (500 ảnh, dùng để chọn). ms/ảnh đo theo cách của `scripts/benchmark.py` (batch 1, 50 lần):
+
+  | Cấu hình | mIoU | mIoU bỏ `train` | wall | fence | pole | traffic light | traffic sign | ms/ảnh |
+  |---|---|---|---|---|---|---|---|---|
+  | B2 không TTA | 0.5692 | 0.6008 | 0.474 | 0.551 | 0.340 | 0.246 | 0.498 | 47.6 |
+  | B2 flip | 0.5681 | 0.5996 | 0.470 | 0.553 | 0.370 | 0.256 | 0.512 | 87.7 |
+  | B2 flip + scale 0.75/1/1.25/1.5 | 0.5681 | 0.5996 | 0.471 | 0.556 | 0.361 | 0.254 | 0.520 | 474.2 |
+  | B2 flip + scale 1/1.25/1.5 | 0.5697 | 0.6013 | 0.469 | 0.554 | 0.370 | 0.260 | 0.526 | 416.8 |
+  | B2 flip + scale 1/1.5 | 0.5711 | 0.6028 | 0.467 | 0.554 | **0.377** | **0.261** | **0.529** | 279.2 |
+  | Ensemble B2 + PHUHR, trọng số đều 0.5/0.5 | 0.5754 | 0.6073 | 0.442 | 0.538 | 0.375 | 0.253 | 0.507 | 85.7 |
+  | **Ensemble B2 + PHUHR, tuned 0.6/0.4** | **0.5812** | **0.6134** | 0.471 | 0.549 | 0.372 | 0.254 | 0.513 | 85.7 |
+  | Ensemble 0.6/0.4, B2 dùng flip + scale 1/1.5 | 0.5799 | 0.6121 | 0.452 | 0.545 | 0.385 | 0.259 | 0.522 | ~315 (ước tính) |
+
+  - **Chọn `ensemble__b2_hr` (tuned 0.6/0.4):** minival +0.0120 so với B2 (+0.0126 khi bỏ `train`). Tốc độ 85.7 ms, ngang B2 flip (87.7 ms).
+  - Test (chỉ báo cáo): mIoU 0.6423, bỏ `train` 0.6780. B2 là 0.6327, B2 flip là 0.6410. So với B2 trên test: `pole` +0.047, `traffic light` +0.021, `traffic sign` +0.017, `fence` +0.007, `wall` −0.007. Leave-one-out: chỉ còn B2 là 0.6327, chỉ còn PHUHR là 0.6081.
+  - Multi-scale tăng lớp mảnh nhỏ (`pole` +0.037, `traffic sign` +0.031 so với không TTA). Đổi lại `wall` giảm và tổng chỉ tăng +0.0019, chậm gấp 5.9 lần. Bỏ scale nhỏ (0.75) thì tốt hơn. Không chọn.
+  - Ghép multi-scale vào ensemble không tăng thêm (0.5799 < 0.5812). Chỉ flip trên minival còn giảm −0.0011, nhưng trên test lại +0.0083, nên chênh lệch nằm trong nhiễu.
+  - Tune trọng số ở 720×1280 cho ra cùng trọng số 0.6/0.4 như ở 360×640, nên độ phân giải lúc tune không ảnh hưởng với 2 model.
+  - Bộ scale 1/1.5/2.0 bị dừng: batch 4 ở 1024×1820 làm đầy 12 GB VRAM và chạy 56 phút chưa xong (bộ 1/1.5 chỉ mất 129 s).
+- Nhận xét: suy luận chỉ giúp được `pole`, `traffic light`, `traffic sign` (+0.01–0.05). `wall` và `fence` gần như không đổi: lỗi nhầm với `building` là lỗi ngữ nghĩa, không phải do độ phân giải.
+- Việc tiếp theo (gợi ý, chưa chạy):
+  - Train B2 ở 720 với crop 720×1280 (`hw.base_short=720 hw.crop_size=[720,1280] hw.batch_size=2 hw.accum=4`). Cần smoke test khoảng 100 iter để đo VRAM và s/iter; ước tính khoảng 9 h.
+  - Thêm loss `ce_lovasz` (CE + Lovász-softmax) để tối ưu trực tiếp IoU. Một run B2 512 khoảng 4.5 h.
+  - B3: chờ team quyết theo README §0.3.
+  - Đề xuất Hương QC tính nhất quán nhãn `wall`/`fence`/`building`.
 
 ## 2026-12-06
 - Đã làm:
