@@ -1,0 +1,65 @@
+# python scripts/run_queue.py configs/queue/bonus_20261212.yaml  (launcher: scripts/run_queue.cmd)
+# One notebook session per entry, in order. Keys = variables of the notebook parameter cell; the rest keep the
+# notebook's values (HW gpu_12g, FINAL True, TTA True, PROGRESS_DIR progress/phu, ...).
+# All = SegFormer-B2, loss ohem, 20000 iters; 1-3 differ only in extra train data, 4-7 = 2 + one change each.
+
+# 1. resumes from checkpoints/<run>/last.pt (stopped at iter 12000 on 2026-12-11)
+- MODEL: segformer_b2
+  OWNER: PHUBN1OH
+  OVERRIDES: ["data.extra_train=[data_bn_fn1/train]", "model.loss=ohem"]
+  PREV_RUN: segformer_b2__gpu_12g__PHU
+  CHANGE_NOTE: "train BDD 6500 -> + data_bn_fn1/train 1517 (bonus QC của team), loss ohem như PHU"
+  DATA_VERSION: data_bn_fn1
+
+# 2. + 380 real night images (splits/extra/bonus_realnight.txt, scripts/extra_splits.py)
+- MODEL: segformer_b2
+  OWNER: PHUBNREAL
+  OVERRIDES: ["data.extra_train=[data_bn_fn1/train, {dir: data_bonus/toi, ids: splits/extra/bonus_realnight.txt}]", "model.loss=ohem"]
+  PREV_RUN: segformer_b2__gpu_12g__PHUBN1OH
+  CHANGE_NOTE: "+ 380 ảnh đêm thật (NightCity/ACDC/IDD-AW, nhóm không trùng bonus val/test)"
+  DATA_VERSION: data_bn_fn1+realnight380
+
+# 3. data_bn_fn1/train without the 372 mapillary images (traffic sign convention check)
+- MODEL: segformer_b2
+  OWNER: PHUBNNOMAP
+  OVERRIDES: ["data.extra_train=[{dir: data_bn_fn1/train, ids: splits/extra/bonus_train_no_mapillary.txt}]", "model.loss=ohem"]
+  PREV_RUN: segformer_b2__gpu_12g__PHUBN1OH
+  CHANGE_NOTE: "bỏ 372 ảnh mapillary khỏi data_bn_fn1/train (kiểm tra traffic sign)"
+  DATA_VERSION: data_bn_fn1-mapillary
+
+# 4-6 build on 2 (PHUBNREAL, best after evaluating 1-2 on 2026-12-12), one change each.
+# 4. = 2 + mild class weights in the ohem loss: sqrt(results/data_stats/class_weights.json), max/min 3.5x
+#    (the full weights, loss ce_weighted, cost B1 PHUW -2.6 minival mIoU)
+- MODEL: segformer_b2
+  OWNER: PHUBNREALW
+  OVERRIDES: ["data.extra_train=[data_bn_fn1/train, {dir: data_bonus/toi, ids: splits/extra/bonus_realnight.txt}]", "model.loss=ohem", "model.class_weight_power=0.5"]
+  PREV_RUN: segformer_b2__gpu_12g__PHUBNREAL
+  CHANGE_NOTE: "PHUBNREAL + trọng số lớp sqrt(class_weights.json) cho lớp yếu"
+  DATA_VERSION: data_bn_fn1+realnight380
+
+# 5. = 2 without the 372 mapillary images (3 = the same change on 1)
+- MODEL: segformer_b2
+  OWNER: PHUBNREALNM
+  OVERRIDES: ["data.extra_train=[{dir: data_bn_fn1/train, ids: splits/extra/bonus_train_no_mapillary.txt}, {dir: data_bonus/toi, ids: splits/extra/bonus_realnight.txt}]", "model.loss=ohem"]
+  PREV_RUN: segformer_b2__gpu_12g__PHUBNREAL
+  CHANGE_NOTE: "PHUBNREAL bỏ 372 ảnh mapillary (traffic sign)"
+  DATA_VERSION: data_bn_fn1-mapillary+realnight380
+
+# 6. = 2 with another seed (default 42): run-to-run noise for the comparisons
+- MODEL: segformer_b2
+  OWNER: PHUBNREALS2
+  OVERRIDES: ["data.extra_train=[data_bn_fn1/train, {dir: data_bonus/toi, ids: splits/extra/bonus_realnight.txt}]", "model.loss=ohem", "seed=2"]
+  PREV_RUN: segformer_b2__gpu_12g__PHUBNREAL
+  CHANGE_NOTE: "PHUBNREAL chạy lại seed 2 (đo nhiễu giữa các lần chạy)"
+  DATA_VERSION: data_bn_fn1+realnight380
+
+# 5 and 6 were skipped (queue stopped by the user after 4; their checkpoints/<run>/queue_done say so).
+# 7. = 2 with the traffic sign pixels of the 372 mapillary masks set to ignore: 3 showed Mapillary's denser sign
+#    labels cost BDD sign precision, while the images help person/rider/wall. Needs data_derived/ from
+#    python scripts/mapillary_sign_ignore.py
+- MODEL: segformer_b2
+  OWNER: PHUBNREALMSI
+  OVERRIDES: ["data.extra_train=[{dir: data_bn_fn1/train, ids: splits/extra/bonus_train_no_mapillary.txt}, data_derived/mapillary_sign_ignore, {dir: data_bonus/toi, ids: splits/extra/bonus_realnight.txt}]", "model.loss=ohem"]
+  PREV_RUN: segformer_b2__gpu_12g__PHUBNREAL
+  CHANGE_NOTE: "PHUBNREAL, pixel traffic sign của 372 mask mapillary -> ignore (giữ ảnh)"
+  DATA_VERSION: data_bn_fn1(mapillary sign->ignore)+realnight380

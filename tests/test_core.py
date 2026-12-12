@@ -86,6 +86,25 @@ def test_ensemble():
     assert summarize(c_mix)["pixel_acc"] == 1
 
 
+def test_predict_scales():
+    from src.evaluate import n_views, predict
+    torch.manual_seed(0)
+    conv = torch.nn.Conv2d(3, 19, 1)
+
+    class Fake(torch.nn.Module):  # 1/4-resolution logits like SegFormer
+        def predict_logits(self, x):
+            return conv(torch.nn.functional.avg_pool2d(x, 4))
+
+    m, x, size = Fake(), torch.randn(2, 3, 32, 48), (40, 60)
+    up = lambda o: torch.nn.functional.interpolate(o, size=size, mode="bilinear", align_corners=False)
+    assert torch.equal(predict(m, x, size, "fp32"), up(m.predict_logits(x)))  # default = old behaviour
+    old_tta = up(m.predict_logits(x).softmax(1) + m.predict_logits(x.flip(-1)).flip(-1).softmax(1))
+    assert torch.equal(predict(m, x, size, "fp32", tta=True), old_tta)
+    out = predict(m, x, size, "fp32", tta=True, scales=(0.5, 1.0, 1.5))
+    assert out.shape == (2, 19, 40, 60) and n_views(True, (0.5, 1.0, 1.5)) == 6
+    assert torch.allclose(out.sum(1), torch.full((2, 40, 60), 6.0))  # sum of 6 softmaxes
+
+
 def test_average_precision():
     g = torch.Generator().manual_seed(0)
     gt = torch.randint(0, 3, (2, 16, 16), generator=g)
@@ -137,6 +156,15 @@ def test_ohem():
         assert abs(loss.item() + p[kept].log().mean().item()) < 1e-6, (thresh, min_kept, loss.item())
         loss.backward()
         assert [i for i in range(8) if x.grad.flatten(2)[0, :, i].any()] == kept  # only kept pixels get gradient
+    w = torch.tensor([1.0, 2.0, 4.0])  # kept [2, 3, 4, 6] have GT classes 2, 0, 1, 2
+    expect = -(p[[2, 3, 4, 6]].log() * torch.tensor([4.0, 1, 2, 4])).sum() / 11
+    assert abs(ohem_ce(logits, gt, 0.7, 2, weight=w).item() - expect.item()) < 1e-6
+    assert abs(ohem_ce(logits, gt, 0.7, 2, weight=torch.ones(3)).item() - ohem_ce(logits, gt, 0.7, 2).item()) < 1e-6
+    from src.models import SegModel
+    assert SegModel({"loss": "ohem"}).class_weight is None
+    sq = SegModel({"loss": "ohem", "class_weight_power": 0.5}).class_weight
+    assert abs((sq.max() / sq.min()).item() ** 2 - (SegModel({"loss": "ce_weighted"}).class_weight.max()
+                                                    / SegModel({"loss": "ce_weighted"}).class_weight.min()).item()) < 1e-3
 
 
 def test_overrides():
@@ -147,6 +175,37 @@ def test_overrides():
         raise RuntimeError("typo must fail")
     except AssertionError:
         pass
+
+
+def test_extra_train():
+    import tempfile
+    from PIL import Image
+    from src.datasets import make_dataset
+    tmp = Path(tempfile.mkdtemp())
+    for stem in ("a", "b"):
+        (tmp / "images").mkdir(parents=True, exist_ok=True), (tmp / "label").mkdir(exist_ok=True)
+        Image.new("RGB", (8, 4)).save(tmp / "images" / f"{stem}.jpg")
+        Image.new("L", (8, 4), 7).save(tmp / "label" / f"{stem}_train_id.png")
+    cfg = {"data_root": "bdd100k_seg/bdd100k/seg", "img_dir": "images", "mask_dir": "labels", "splits_dir": "splits",
+           "mask_suffix": "_train_id.png", "extra_train": [str(tmp)]}
+    ds = make_dataset(cfg, "train", lambda i, m: (i, m))
+    n_bdd = len(Path("splits/train.txt").read_text().split()) if Path("splits/train.txt").exists() else 6500
+    assert len(ds) == n_bdd + 2
+    img, mask, stem = ds[len(ds) - 1]
+    assert stem == "b" and img.shape == (3, 4, 8) and int(mask.max()) == 7
+    (tmp / "ids.txt").write_text("b" + chr(10))
+    cfg["extra_train"] = [str(tmp), {"dir": str(tmp), "ids": str(tmp / "ids.txt")}]  # whole folder + a subset
+    assert len(make_dataset(cfg, "train", lambda i, m: (i, m))) == n_bdd + 3
+
+
+def test_queue_params():
+    import nbformat
+    from scripts.extra_splits import group
+    from scripts.run_queue import NOTEBOOK, run_name, set_params
+    nb = set_params(nbformat.read(NOTEBOOK, as_version=4), {"OWNER": "X1", "OVERRIDES": ["data.extra_train=[a]"]})
+    assert run_name(nb)[0].endswith("__X1") and "OVERRIDES = ['data.extra_train=[a]']" in nb.cells[2].source
+    assert group("acdc_night_GOPR0376_frame_000001") == group("acdc_night_GP010376_frame_000009") == "acdc:0376"
+    assert group("nightcity_Tokyo_0001") == group("enrich_nightcity_val_tokyo_3") and group("m33_p02_090") is None
 
 
 def test_synth_night():

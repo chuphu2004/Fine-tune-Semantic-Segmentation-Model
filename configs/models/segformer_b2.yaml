@@ -8,6 +8,7 @@ weight_decay: 0.01
 backbone_lr_mult: 1.0
 head_lr_mult: 10.0
 loss: ce                        # ce | ce_weighted (results/data_stats/class_weights.json) | ohem
+class_weight_power: 0           # >0: class_weights.json ** power also weights ce / ohem (0.5 = sqrt, milder)
 ohem_thresh: 0.7                # loss ohem: keep pixels whose GT-class prob <= thresh ...
 ohem_min_kept: 100000           # ... and at least the min_kept hardest pixels of each batch (mmseg OHEMPixelSampler)
 grad_clip: null
