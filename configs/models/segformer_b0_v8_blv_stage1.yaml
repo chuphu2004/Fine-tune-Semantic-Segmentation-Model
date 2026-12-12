@@ -1,0 +1,18 @@
+# V8 stage1: segformer_b0_v5_stage1.yaml plus BLV, nothing else changed.
+arch: segformer
+name: segformer_b0
+init: cityscapes
+hf_id: nvidia/segformer-b0-finetuned-cityscapes-1024-1024
+lr: 0.00006
+weight_decay: 0.01
+head_lr_mult: 4
+loss: ce_dice
+dice_weight: 0.25
+lr_schedule: cosine
+min_lr_ratio: 0.05
+warmup_iters: 1000
+ema_decay: 0.999
+# Balancing Logit Variation (CVPR 2023): noise on training logits only.
+blv:
+  enabled: true
+  sigma: 4

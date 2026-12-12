@@ -113,8 +113,24 @@ def lovasz_softmax_loss(logits, masks):
     return torch.stack(losses).mean()
 
 
-def loss_sum(model, images, masks, precision, class_weights=None, *, return_logits=False):
+def blv_scale(class_pixels):
+    """Per-class noise scale of Balancing Logit Variation (Wang et al., CVPR 2023)."""
+    # A class without pixels counts as one pixel so the log stays finite.
+    counts = torch.tensor(class_pixels, dtype=torch.float64).clamp_min(1)
+    spread = counts.sum().log() - counts.log()
+    return (spread / spread.max()).float()
+
+
+def blv_perturb(logits, scale, sigma):
+    """Add the BLV training noise: |clamp(N(0, sigma), -1, 1)| * class scale, as in grantword8/BLV."""
+    noise = torch.empty_like(logits).normal_(0.0, sigma).clamp_(-1.0, 1.0).abs_()
+    return logits + noise * scale.to(logits.device).view(1, -1, 1, 1)
+
+
+def loss_sum(model, images, masks, precision, class_weights=None, *, return_logits=False, perturb=None):
     logits = logits_at(model, images, masks.shape[-2:], precision)
+    if perturb is not None:
+        logits = perturb(logits)
     ce = F.cross_entropy(logits, masks, weight=class_weights, ignore_index=IGNORE, reduction="sum")
     return (ce, logits) if return_logits else ce
 

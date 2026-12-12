@@ -15,10 +15,11 @@ import torch
 from torch.utils.data import DataLoader, Sampler, Subset
 
 from .constants import CLASS_NAMES, IGNORE, NUM_CLASSES
-from .datasets import BDDSegDataset, sample_signature, validate_splits
+from .datasets import BDDSegDataset, read_mask, sample_signature, validate_splits
 from .evaluate import loader_for, measure, save_metrics
 from .metrics import summarize
-from .models import build_model, logits_at, loss_sum, lovasz_softmax_loss, ohem_ce_loss, soft_dice_loss
+from .models import (blv_perturb, blv_scale, build_model, logits_at, loss_sum, lovasz_softmax_loss,
+                     ohem_ce_loss, soft_dice_loss)
 from .transforms import SegTransform
 from .utils import atomic_write, checkpoint_dir, data_config, load_yaml, run_dir, write_json, write_yaml
 
@@ -159,8 +160,36 @@ def aux_loss_spec(mcfg):
     return loss, weight, extra
 
 
-def step(model, optimizer, scaler, batches, precision, device, class_weights=None, aux_spec=(None, 0.0, {})):
+def count_class_pixels(samples, shape):
+    """Pixels per trainId over the train masks, ignore index excluded."""
+    counts = np.zeros(NUM_CLASSES, dtype=np.int64)
+    for _, _, mask_path in samples:
+        counts += np.bincount(read_mask(mask_path, shape).ravel(), minlength=256)[:NUM_CLASSES]
+    return counts.tolist()
+
+
+def resolve_blv(cfg, samples, device):
+    """Return (scale, sigma) when the model config enables BLV, else None."""
+    blv = cfg["model"].get("blv") or {}
+    if not blv.get("enabled"):
+        return None
+    sigma = float(blv.get("sigma", 4))
+    if sigma <= 0:
+        raise ValueError(f"blv.sigma phải dương: {sigma}")
+    # Số pixel được lưu vào config nên resume không phải đọc lại mask.
+    if "blv_class_pixels" not in cfg:
+        print(f"BLV: đếm pixel theo lớp trên {len(samples)} mask train...", flush=True)
+        cfg["blv_class_pixels"] = count_class_pixels(samples, cfg["data"]["orig_size"])
+    scale = blv_scale(cfg["blv_class_pixels"]).to(device)
+    print("BLV bật | sigma " + f"{sigma:g} | scale: "
+          + ", ".join(f"{name} {value:.2f}" for name, value in zip(CLASS_NAMES, scale.tolist())), flush=True)
+    return scale, sigma
+
+
+def step(model, optimizer, scaler, batches, precision, device, class_weights=None, aux_spec=(None, 0.0, {}),
+         blv=None):
     aux_kind, aux_weight, aux_extra = aux_spec
+    perturb = None if blv is None else (lambda logits: blv_perturb(logits, *blv))
     valid = [masks.ne(IGNORE) for _, masks, _ in batches]
     if class_weights is None:
         amounts = [int(pixels.sum()) for pixels in valid]
@@ -183,6 +212,8 @@ def step(model, optimizer, scaler, batches, precision, device, class_weights=Non
         images, masks = images.to(device, non_blocking=True), masks.to(device, non_blocking=True)
         if aux_kind == "ohem_ce_dice":
             logits = logits_at(model, images, masks.shape[-2:], precision)
+            if perturb is not None:
+                logits = perturb(logits)
             scale = amount / normalizer
             ce_term = ohem_ce_loss(
                 logits, masks,
@@ -192,13 +223,14 @@ def step(model, optimizer, scaler, batches, precision, device, class_weights=Non
             dice_term = soft_dice_loss(logits, masks) * scale
             loss = (1.0 - aux_weight) * ce_term + aux_weight * dice_term
         elif aux_weight > 0.0:
-            ce_sum, logits = loss_sum(model, images, masks, precision, loss_weights, return_logits=True)
+            ce_sum, logits = loss_sum(model, images, masks, precision, loss_weights,
+                                      return_logits=True, perturb=perturb)
             ce_term = ce_sum / normalizer
             aux_fn = lovasz_softmax_loss if aux_kind == "ce_lovasz" else soft_dice_loss
             aux_term = aux_fn(logits, masks) * (amount / normalizer)
             loss = (1.0 - aux_weight) * ce_term + aux_weight * aux_term
         else:
-            loss = loss_sum(model, images, masks, precision, loss_weights) / normalizer
+            loss = loss_sum(model, images, masks, precision, loss_weights, perturb=perturb) / normalizer
         scaler.scale(loss).backward()
         total_loss += loss.detach()
     scaler.step(optimizer)
@@ -285,13 +317,14 @@ def smoke(args, device):
     augmented = BDDSegDataset(data, "train", SegTransform(data, hw, train=True))
     weights = resolve_class_weights(cfg, augmented.samples)
     aux_spec = aux_loss_spec(mcfg)
+    blv = resolve_blv(cfg, augmented.samples, device)
     if len(augmented) < 8:
         raise ValueError("Smoke test cần ít nhất 8 ảnh có mask.")
     model = build_model(mcfg).to(device)
     optimizer, scaler = make_optimizer(model, mcfg), new_scaler(device, hw["precision"])
     batch_stream = training_batches(augmented, hw, cfg["seed"], 0, device)
     loss = step(model, optimizer, scaler, [next(batch_stream) for _ in range(hw["accum"])],
-                hw["precision"], device, weights, aux_spec)
+                hw["precision"], device, weights, aux_spec, blv)
     batch_stream.close()
     if not math.isfinite(loss):
         raise ValueError("Loss không hữu hạn ở bước train đầu.")
@@ -314,7 +347,7 @@ def smoke(args, device):
         if batch is None:
             iterator = iter(loader)
             batch = next(iterator)
-        step(model, optimizer, scaler, [batch], hw["precision"], device, weights, aux_spec)
+        step(model, optimizer, scaler, [batch], hw["precision"], device, weights, aux_spec, blv)
         if iteration % 25 == 0 or iteration == args.smoke_iters:
             now = monotonic()
             speed = (now - interval_start) / (iteration - interval_step)
@@ -371,6 +404,7 @@ def train(args, device):
         raise ValueError("Ảnh hoặc mask train đã đổi. Hãy dùng dữ liệu cũ hoặc tạo run mới.")
     weights = resolve_class_weights(cfg, dataset.samples, signature)
     aux_spec = aux_loss_spec(mcfg)
+    blv = resolve_blv(cfg, dataset.samples, device)
     lr_schedule = mcfg.get("lr_schedule", "linear")
     min_lr_ratio = float(mcfg.get("min_lr_ratio", 0.05))
     ema_decay = float(mcfg.get("ema_decay", 0.0))
@@ -450,7 +484,7 @@ def train(args, device):
             micro_batches = min(accum, batches_per_epoch - (iteration % steps_per_epoch) * accum)
         batch_group = [next(batches) for _ in range(micro_batches)]
         loss = step(model, optimizer, scaler, batch_group,
-                    hw["precision"], device, weights, aux_spec)
+                    hw["precision"], device, weights, aux_spec, blv)
         if not math.isfinite(loss):
             raise ValueError(f"Loss không hữu hạn ở iter {iteration + 1}. Kiểm tra mask hoặc precision.")
         if ema_state is not None:
