@@ -18,6 +18,12 @@
 | **8. `OHEM Cross-Entropy` (`thresh=0.7`, `min_kept=100k`)** | `v7` (đang chạy) | Online Hard Example Mining: dồn gradient vào các pixel khó (confidence `< 0.7`, giữ tối thiểu `100.000` pixel/batch) để đánh thẳng vào 3 cặp nhầm lớn nhất trên Confusion Matrix (`truck→car 29%`, `wall→building 17%`, `pole→building 17%`). | Đang chạy kiểm chứng trên Kaggle (`train_v7_ohem`). |
 | **9. Đánh giá TTA (`Flip TTA` & `Multi-scale Flip TTA`) + Chẩn đoán Confusion Matrix** | `v0`–`v7` | Trung bình xác suất softmax qua ảnh gốc + ảnh lật ngang (`Flip TTA`) và qua 4 tỉ lệ `[0.75, 1.0, 1.25, 1.5]` (`MS-Flip TTA`). Dùng Confusion Matrix 19×19 và tách riêng 3 ca (`sang`/`chieu`/`toi`) để định hướng vòng cải tiến tiếp theo. | `v5`: plain `59,68%` → Flip TTA `60,03%` → **MS-Flip TTA `60,82%`** (`77,60%` mAP). |
 
+### Giải thích thêm: Đánh giá TTA (Test-Time Augmentation) là gì?
+- **Khái niệm:** **TTA** là kỹ thuật tăng cường dữ liệu ngay ở bước suy luận/đánh giá (inference) mà **không cần train lại model**. Thay vì chỉ đưa ảnh gốc vào model 1 lần, ảnh được biến đổi thành nhiều góc nhìn khác nhau, chạy qua model để lấy bản đồ xác suất (`softmax`), biến đổi ngược về khung gốc rồi **tính trung bình xác suất** trước khi `argmax` ra nhãn cuối cùng — giúp giảm nhiễu ở biên vật thể và nhận diện tốt hơn các vật thể nhỏ/xa.
+- **2 mức TTA đã dùng trong báo cáo:**
+  1. **`Flip TTA` (2 lượt suy luận/ảnh):** chạy ảnh gốc + ảnh lật ngang (horizontal flip), lật ngược xác suất lại rồi lấy trung bình. Trên `Tesla T4` (`720×1280`), thời gian tăng từ `~56–57 ms` (`~17,5 FPS`) lên `~114 ms` (`~8,7 FPS`), đổi lại mIoU tăng ổn định thêm **`+0,30` đến `+0,41` điểm %** (`v4`: `59,80% → 60,11%`, `v5`: `59,68% → 60,03%`, `bn1/test`: `56,88% → 57,29%`).
+  2. **`Multi-scale Flip TTA` / `MS-Flip TTA` (8 lượt suy luận/ảnh):** kết hợp lật ngang trên 4 tỉ lệ ảnh `[0.75, 1.0, 1.25, 1.5]`. Phóng to (`1.25`, `1.5`) giúp soi rõ vật thể mảnh (`pole` tăng mạnh lên `52,11%`), còn thu nhỏ (`0.75`) giúp giữ ngữ cảnh rộng cho lớp lớn (`wall`, `truck`). Chỉ dùng khi đánh giá/báo cáo độ chính xác trần (không dùng cho realtime vì chậm gấp ~8 lần), kéo mIoU BDD100K của `v5` lên **`60,82%`** (`77,60%` mAP).
+
 ---
 
 ## 2. Kết quả tiến triển thực đo qua các mốc (`SegFormer-B0`)
