@@ -63,3 +63,21 @@
   PREV_RUN: segformer_b2__gpu_12g__PHUBNREAL
   CHANGE_NOTE: "PHUBNREAL, pixel traffic sign của 372 mask mapillary -> ignore (giữ ảnh)"
   DATA_VERSION: data_bn_fn1(mapillary sign->ignore)+realnight380
+
+# 6 (seed 2) re-enabled 2026-12-12 20:40 (its skip marker removed); 8-9 added for the overnight run until 12-13 noon.
+# 8. = 2 without the 1046 generated images of data_bn_fn1/train (phu_dark, phu_night, m33): do the synthetic
+#    night images help once real night is in? (python scripts/extra_splits.py -> bonus_train_no_synth.txt)
+- MODEL: segformer_b2
+  OWNER: PHUBNREALNOSYN
+  OVERRIDES: ["data.extra_train=[{dir: data_bn_fn1/train, ids: splits/extra/bonus_train_no_synth.txt}, {dir: data_bonus/toi, ids: splits/extra/bonus_realnight.txt}]", "model.loss=ohem"]
+  PREV_RUN: segformer_b2__gpu_12g__PHUBNREAL
+  CHANGE_NOTE: "PHUBNREAL bỏ 1046 ảnh tổng hợp (phu_dark, phu_night, m33) khỏi bonus train"
+  DATA_VERSION: data_bn_fn1-synth+realnight380
+
+# 9. = 2 with seed 3: with 2 and 6, three seeds of the chosen recipe (mean +- spread)
+- MODEL: segformer_b2
+  OWNER: PHUBNREALS3
+  OVERRIDES: ["data.extra_train=[data_bn_fn1/train, {dir: data_bonus/toi, ids: splits/extra/bonus_realnight.txt}]", "model.loss=ohem", "seed=3"]
+  PREV_RUN: segformer_b2__gpu_12g__PHUBNREAL
+  CHANGE_NOTE: "PHUBNREAL chạy lại seed 3 (đo nhiễu giữa các lần chạy)"
+  DATA_VERSION: data_bn_fn1+realnight380

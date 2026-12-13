@@ -7,6 +7,7 @@
   (GOPR0376 = GP010376 = GP020376: last 4 digits), same IDD-AW sequence; or when QC flagged it near-duplicate of a
   val/test image.
 - bonus_train_no_mapillary.txt: data_bn_fn1/train without the mapillary_* images.
+- bonus_train_no_synth.txt: data_bn_fn1/train without the generated images (SYNTH prefixes).
 
 Run: python scripts/extra_splits.py
 """
@@ -19,6 +20,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BN = ROOT / "data_bn_fn1"
 OUT = ROOT / "splits" / "extra"
+# generated images in data_bn_fn1/train: SDXL night img2img sets of scripts/synth_night.py (phu_night, phu_dark =
+# black-sky set) and the M33 text-to-image set (m33)
+SYNTH = ("phu_dark", "phu_night", "m33")
 
 
 def group(stem):
@@ -62,11 +66,14 @@ def main():
         assert (ROOT / "data_bonus/toi/images" / f"{s}.jpg").exists(), s
     train = sorted(p.stem for p in (BN / "train/images").glob("*.jpg"))
     no_map = [s for s in train if not s.startswith("mapillary_")]
+    no_synth = [s for s in train if not s.startswith(SYNTH)]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "bonus_realnight.txt").write_text("\n".join(night) + "\n", encoding="utf-8")
     (OUT / "bonus_train_no_mapillary.txt").write_text("\n".join(no_map) + "\n", encoding="utf-8")
+    (OUT / "bonus_train_no_synth.txt").write_text("\n".join(no_synth) + "\n", encoding="utf-8")
     print(f"bonus_realnight.txt: {len(night)} images | {dict(sorted(why.items()))}")
     print(f"bonus_train_no_mapillary.txt: {len(no_map)} of {len(train)} (dropped {len(train) - len(no_map)} mapillary)")
+    print(f"bonus_train_no_synth.txt: {len(no_synth)} of {len(train)} (dropped {len(train) - len(no_synth)} {SYNTH})")
 
 
 if __name__ == "__main__":

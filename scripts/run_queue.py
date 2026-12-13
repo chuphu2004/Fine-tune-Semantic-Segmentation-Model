@@ -55,11 +55,12 @@ def run_name(nb):
 
 
 def python_procs(*keys):
-    """Other python processes whose command line has one of `keys` (not this process or its venv launcher)."""
+    """Other python processes whose command line has one of `keys` (not this process or its venv launcher).
+    Matched on the executable name: a shell whose command line merely mentions python.exe and src.* is not one."""
     mine = {os.getpid(), *(p.pid for p in psutil.Process().parents())}
-    for p in psutil.process_iter(["pid", "cmdline"]):
+    for p in psutil.process_iter(["pid", "name", "cmdline"]):
         cmd = " ".join(p.info["cmdline"] or [])
-        if p.info["pid"] not in mine and "python" in cmd.lower() and any(k in cmd for k in keys):
+        if p.info["pid"] not in mine and (p.info["name"] or "").lower().startswith("python") and any(k in cmd for k in keys):
             yield p
 
 

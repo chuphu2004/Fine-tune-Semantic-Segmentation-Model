@@ -373,3 +373,7 @@ Sau khi có `metrics_test.json`: chạy `python scripts/update_leaderboard.py` �
     - bonus train đã bỏ ảnh mapillary.
 - **2026-12-12 — `src/ensemble.py`:** `--report-on` nhận nhiều split (`test`, `bonus_test`).
 - **2026-12-12 — dữ liệu dẫn xuất:** `scripts/mapillary_sign_ignore.py` ghi `data_derived/mapillary_sign_ignore/` (không commit). `scripts/night_compare.py` sinh ảnh so sánh ban đêm vào `results/compare_night/`.
+- **2026-12-13 — `scripts/run_queue.py` và `scripts/run_queue.cmd`:**
+  - `python_procs` giờ nhận diện pipeline theo tên tiến trình `python*`. Trước đây nó chỉ tìm chữ "python" trong command line, nên một shell có nhắc tới `python.exe src.ensemble` cũng bị coi là pipeline, làm hàng đợi chờ mãi.
+  - `run_queue.cmd` bỏ lệnh `pause` ở cuối. Cửa sổ dừng ở `pause` giữ task Task Scheduler ở trạng thái Running, nên lần khởi động sau bị bỏ qua.
+- **2026-12-13 — `scripts/extra_splits.py`:** sinh thêm `splits/extra/bonus_train_no_synth.txt`, là `data_bn_fn1/train` sau khi bỏ 1046 ảnh tổng hợp (phu_dark, phu_night, m33). File này dùng cho run `PHUBNREALNOSYN`.
