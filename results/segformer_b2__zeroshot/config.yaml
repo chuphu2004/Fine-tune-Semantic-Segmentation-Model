@@ -20,6 +20,7 @@ data:
   - 0.229
   - 0.224
   - 0.225
+  extra_train: []
 model:
   arch: segformer
   hf_id: nvidia/segformer-b2-finetuned-cityscapes-1024-1024
@@ -30,6 +31,7 @@ model:
   backbone_lr_mult: 1.0
   head_lr_mult: 10.0
   loss: ce
+  class_weight_power: 0
   ohem_thresh: 0.7
   ohem_min_kept: 100000
   grad_clip: null
