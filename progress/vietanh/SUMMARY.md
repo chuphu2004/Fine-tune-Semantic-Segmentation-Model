@@ -28,6 +28,15 @@ Zero-shot Cityscapes: **44,31** trên test BDD100K.
 
 Gộp test BDD100K + BN1 (1.996 ảnh, thường / Flip): v5 S2 59,65 / 60,04 · v6 S2 59,72 / 60,04 · v7 S2 59,40 / 59,76 · v8 S1 59,47 / 59,95.
 
+Loại 108 ảnh Bonus Test được AI vẽ lại từ BDD100K train (mIoU %, thường / Flip):
+
+| Checkpoint | Bonus Test 996 ảnh | Đã loại, 888 ảnh | Gộp 1.996 ảnh | Gộp đã loại, 1.888 ảnh |
+|---|---:|---:|---:|---:|
+| v6 Stage 2 | 56,94 / 57,24 | 58,64 / 58,95 | 59,72 / 60,04 | 60,97 / 61,30 |
+| v8 Stage 1 | 56,76 / 57,27 | 58,52 / 59,06 | 59,47 / 59,95 | 60,73 / 61,23 |
+
+Bỏ 108 ảnh thì điểm tăng, nên số công bố không bị đội lên bởi các ảnh này. Chúng đều là ảnh đêm nên phần tăng cũng phản ánh việc tập còn lại ít ảnh tối hơn.
+
 ## 3. Checkpoint
 
 **Checkpoint chính: v8 Stage 1** (`segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2`), chọn trên mini-val và 217 ảnh bonus val, không dựa trên test.

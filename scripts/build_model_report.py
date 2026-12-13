@@ -520,6 +520,35 @@ def build():
         "<li>Không có MS-Flip và mAP gộp: điểm MS-Flip trên BDD vẫn ở bảng riêng; mAP gộp cần điểm dự đoán "
         "hoặc histogram tương thích, ma trận nhầm lẫn không đủ.</li></ul>")
 
+    clean_rows, pooled_rows = [], []
+    for label in ("v6 S2", "v8 S1"):
+        run = by_label[label]
+        folder = ROOT / run["dir"]
+        bn1, pooled = [], []
+        for suffix, key in (("", "test_bn1"), ("_tta", "test_bn1_tta")):
+            meta = read_json(folder / f"metrics_bonus_test_clean{suffix}.json")
+            assert meta["n_images"] == 888
+            clean = load_counts(folder / f"confusion_bonus_test_clean{suffix}.csv")
+            assert abs(matrix_miou(clean) - meta["miou"]) < 1e-9
+            bdd = load_counts(folder / f"confusion_test{suffix}.csv")
+            bn1 += [val(run, key), meta["miou"] * 100]
+            pooled.append(matrix_miou([[x + y for x, y in zip(m, n)] for m, n in zip(bdd, clean)]) * 100)
+            assert bn1[-1] > bn1[-2] and pooled[-1] > combined[label][len(pooled) - 1]
+        clean_rows.append(("", [names[label]] + [num(v) for v in bn1]))
+        pooled_rows.append(("", [names[label], num(combined[label][0]), num(pooled[0]),
+                                 num(combined[label][1]), num(pooled[1])]))
+    combined_body += (
+        "<h3>Loại 108 ảnh AI vẽ lại từ BDD100K train</h3>"
+        "<p>108 ảnh <code>phu_dark</code>/<code>phu_night</code> trong Bonus Test được vẽ lại từ ảnh train. "
+        "Bảng dưới chấm lại v6 S2 và v8 S1 sau khi bỏ chúng (Bonus Test còn 888 ảnh, gộp còn 1.888 ảnh).</p>" +
+        table(["Checkpoint", "Gộp · Thường (1.996)", "Gộp · Thường, đã loại (1.888)", "Gộp · Flip (1.996)",
+               "Gộp · Flip, đã loại (1.888)"], pooled_rows) +
+        table(["Checkpoint", "Bonus Test · Thường (996)", "Đã loại (888)", "Bonus Test · Flip (996)",
+               "Đã loại (888)"], clean_rows) +
+        "<p class='sub'>Bỏ 108 ảnh thì điểm tăng, nên các số có chúng không cao hơn số đã loại. Đây đều là ảnh đêm, "
+        "nhóm khó nhất, nên phần tăng cũng phản ánh việc tập còn lại ít ảnh tối hơn; phép đo này không tách được "
+        "riêng ảnh hưởng của việc đã thấy cảnh gốc. Cột đã loại được chấm trên RTX 4050, cùng mã đánh giá.</p>")
+
     # --- 6. time of day ---
     shift_rows = []
     for version, keys in shifts.items():
