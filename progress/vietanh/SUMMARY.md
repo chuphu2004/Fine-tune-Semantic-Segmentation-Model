@@ -8,7 +8,7 @@ Cập nhật 13/12/2026. Đây là trang đọc nhanh cho cả nhóm và để t
 - 19 lớp BDD100K, chấm ở 1280×720. Train trên Tesla T4 (Kaggle), FP16, seed 42.
 - Mini-val 500 ảnh để chọn checkpoint; test BDD100K 1.000 ảnh; Bonus Test (BN1) 996 ảnh, mỗi ca sáng, chiều, tối 332 ảnh.
 - Dữ liệu Stage 1: v0 6.500 (BDD100K gốc) · v1, v2 8.900 · v3 9.229 · v4–v8 8.017 (6.500 gốc + 1.517 Bonus Final đã cả nhóm QC). Stage 2 (từ v1) chạy trên 6.500 ảnh BDD100K gốc.
-- Nhóm ảnh bổ sung `add_` trong Bonus Final gồm cả ảnh AI gen và ảnh thật, có ở cả train và Bonus Test.
+- Bonus Final bổ sung ảnh cho lớp yếu và ảnh tối, gồm cả ảnh thật và ảnh AI sinh: ít nhất 1.046/1.517 ảnh train (`phu_dark`, `phu_night`, `m33`) và 174/996 ảnh Bonus Test là ảnh tổng hợp, trong đó 108 ảnh Bonus Test được vẽ lại từ ảnh BDD100K train. Đánh giá chính là test BDD100K gốc; Bonus Test là đánh giá bổ sung.
 
 ## 2. Kết quả (mIoU %, run đại diện mỗi lượt)
 
@@ -30,21 +30,22 @@ Gộp test BDD100K + BN1 (1.996 ảnh, thường / Flip): v5 S2 59,65 / 60,04 ·
 
 ## 3. Checkpoint
 
-**Checkpoint chính: v8 Stage 1** (`segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2`). Chọn theo cùng kiểu tiêu chí với Nam và Phú (mini-val cộng 217 ảnh bonus val), không dựa trên test.
+**Checkpoint chính: v8 Stage 1** (`segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2`), chọn trên mini-val và 217 ảnh bonus val, không dựa trên test.
 
-| Checkpoint | Mini-val 500 | Bonus val 217 | Trung bình hai tập (kiểu Phú) | Gộp 717 ảnh (kiểu Nam) |
+| Checkpoint | Mini-val (500) | Bonus val (217) | Trung bình mIoU hai tập | mIoU gộp 717 ảnh |
 |---|---:|---:|---:|---:|
 | v6 Stage 2 | 52,83 | 57,59 | 55,21 | 58,44 |
 | **v8 Stage 1** | **53,25** | **58,13** | **55,69** | **58,84** |
 
-Bonus val được chấm sau khi train, trên máy RTX 4050. v6 Stage 2 vẫn là điểm test BDD100K cao nhất quan sát được (60,11 so với 59,26), ghi kèm để tham chiếu; `rider` của v8 thấp hơn v6 khoảng 7 điểm.
+- Hai cách tổng hợp cùng cho v8 Stage 1 đứng trên. Cột trung bình coi hai tập ngang nhau; cột gộp cộng ma trận nhầm lẫn nên mỗi pixel có trọng số như nhau.
+- Bonus val được chấm sau khi train, trên RTX 4050. 147/217 ảnh của tập này là ảnh AI sinh.
+- v6 Stage 2 (`segformer_b0__kaggle_vanh_v6_ema_bal720_e26_b4_a2__adapt_dice_e5`) giữ làm tham chiếu vì có điểm test BDD100K cao nhất (60,11 so với 59,26); IoU `rider` của v8 thấp hơn khoảng 7 điểm.
 
-| Vai trò | SHA-256 của `best.pt` |
+| Checkpoint | SHA-256 của `best.pt` (không lưu trong git) |
 |---|---|
-| v8 Stage 1 (chính) | `fbe69abff9c8723c82d18c13765b126b4fed0c805197b79ae81ff5e6bbca384f` |
-| v6 Stage 2 (tham chiếu, `segformer_b0__kaggle_vanh_v6_ema_bal720_e26_b4_a2__adapt_dice_e5`) | `68707ace0b6122549cf183340e94e035331fa749f31f575ef0a50b88d34bfa29` |
+| v8 Stage 1 | `fbe69abff9c8723c82d18c13765b126b4fed0c805197b79ae81ff5e6bbca384f` |
+| v6 Stage 2 | `68707ace0b6122549cf183340e94e035331fa749f31f575ef0a50b88d34bfa29` |
 
-- Checkpoint không commit (quy tắc nhóm); để trên Drive chung.
 - Tốc độ trên T4, batch 1, 720p: v6 S2 đạt 17,63 FPS thường, 8,75 FPS Flip. MS-Flip chưa benchmark.
 
 ## 4. Điểm yếu và giới hạn
@@ -54,12 +55,11 @@ Bonus val được chấm sau khi train, trên máy RTX 4050. v6 Stage 2 vẫn l
 - Mỗi cấu hình chỉ chạy một seed và test đã được xem qua nhiều vòng; chênh lệch dưới khoảng 1 điểm không đủ để kết luận.
 - Ngân sách: 20 run, 293.093 optimizer step, 37,2 giờ GPU.
 
-## 5. Đính chính so với ghi chép cũ
+## 5. Phạm vi số liệu
 
-- **BN1 của v4 (56,31 / 56,93) không dùng được.** File `metrics_test_bn1.json` của v4 thực chất là test BDD100K (1.000 ảnh, trùng hash và điểm).
-- v8 đã train xong. Phương án fine-tune thêm 3 epoch từ v6 đã bỏ.
-- Bài báo BLV dùng crop 512×1024 trên Cityscapes ([arXiv 2306.02061](https://arxiv.org/abs/2306.02061)), không phải 1024×1024 như `V8_ASSESSMENT.md`.
-- Chỉ có trong Markdown, chưa đối chiếu được với output: v0 Colab 8.000 bước (49,83 / 56,92), v4 MS-Flip (60,57), v5 theo buổi.
+- Mọi số trong bảng đều có file output trong `results/`.
+- v4 không có kết quả BN1: file `metrics_test_bn1.json` của run này là bản sao của test BDD100K.
+- Một số phép đo cũ chỉ còn trong ghi chép, liệt kê ở phụ lục của [FINETUNE_REPORT.md](FINETUNE_REPORT.md).
 
 ## 6. Tìm gì ở đâu
 
@@ -71,4 +71,4 @@ Bonus val được chấm sau khi train, trên máy RTX 4050. v6 Stage 2 vẫn l
 | Notebook từng lượt | `notebooks/kaggle_train_v*.ipynb` (v4 là `kaggle_train_final_bn1.ipynb`) |
 | Nhật ký tiến độ | [PROGRESS.md](PROGRESS.md), [train_history.csv](train_history.csv), `runs/`, [FINETUNE_REPORT.md](FINETUNE_REPORT.md) |
 
-**Lưu ý khi gộp vào `main`:** `results/leaderboard.csv`, `results/data_stats/` và `results/compare/` trùng tên với nhánh `phu` và `LuuNam`, cần nối chứ không ghi đè. `README.md` của `vanh` khác `main` nên có thể xung đột.
+**Khi gộp vào `main`:** `results/leaderboard.csv`, `results/data_stats/` và `results/compare/` trùng tên với nhánh `phu` và `LuuNam` nên được nối, không ghi đè. `README.md` của `vanh` là trang giới thiệu riêng của nhánh, `main` giữ README của nhóm.

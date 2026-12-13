@@ -373,12 +373,13 @@ def build():
         rule_rows.append(("", [name, num(val(run, "minival")), num(bonus["miou"] * 100), num(mean), num(pooled)]))
     assert all(scores["V8 Stage 1"][i] > scores["V6 Stage 2"][i] for i in (0, 1))
     rule_body = (
-        "<h3>Đối chiếu theo tiêu chí của Nam và Phú (thêm 217 ảnh bonus val)</h3>" +
-        table(["Checkpoint", "Mini-val 500", "Bonus val 217", "Trung bình hai tập", "Gộp 717 ảnh"], rule_rows) +
-        "<p class='sub'>Phú xếp theo trung bình mIoU của mini-val và bonus val; Nam tính mIoU trên 717 ảnh gộp. "
-        "Cả hai cách đều xếp V8 Stage 1 trên V6 Stage 2. Bonus val được chấm sau khi train, trên máy RTX 4050 "
-        "(cùng mã đánh giá; chạy lại Bonus Test lệch dưới 0,001 điểm so với số Kaggle). Hai checkpoint không train "
-        "trên tập này.</p>")
+        "<h3>Chọn checkpoint trên mini-val và bonus val</h3>" +
+        table(["Checkpoint", "Mini-val (500)", "Bonus val (217)", "Trung bình mIoU hai tập", "mIoU gộp 717 ảnh"],
+              rule_rows) +
+        "<p class='sub'>Hai cách tổng hợp cùng xếp V8 Stage 1 trên V6 Stage 2. Cột trung bình coi hai tập ngang nhau; "
+        "cột gộp cộng ma trận nhầm lẫn nên mỗi pixel có trọng số như nhau. Bonus val được chấm sau khi train, trên "
+        "RTX 4050 (chạy lại Bonus Test lệch dưới 0,001 điểm so với số Kaggle); hai checkpoint không train trên tập "
+        "này. 147/217 ảnh bonus val là ảnh AI sinh.</p>")
 
     candidates = (
         '<div class="multi">'
@@ -447,7 +448,7 @@ def build():
         "tra và lọc cuối của nhóm. Từ V4 đến V8, Stage 1 dùng 6.500 ảnh BDD100K gốc cùng 1.517 ảnh Bonus Final đã "
         "được cả nhóm tổng hợp từ các nguồn của Việt Anh và các thành viên khác, sau đó kiểm tra và lọc lần cuối. "
         "Stage 2 fine-tune trên 6.500 ảnh BDD100K gốc.</p>"
-        "<p>Nhóm ảnh bổ sung <code>add_</code> trong Bonus Final gồm cả ảnh AI gen và ảnh thật, có ở cả train và Bonus Test.</p>" +
+        "<p>Bonus Final bổ sung ảnh cho lớp yếu và ảnh tối, gồm cả ảnh thật và ảnh AI sinh: ít nhất 1.046/1.517 ảnh train (<code>phu_dark</code>, <code>phu_night</code>, <code>m33</code>) và 174/996 ảnh Bonus Test là ảnh tổng hợp, trong đó 108 ảnh Bonus Test được vẽ lại từ ảnh BDD100K train. Đánh giá chính là test BDD100K gốc; Bonus Test là đánh giá bổ sung.</p>" +
         table(["Phiên bản", "Dùng cho", "Số ảnh", "Thành phần"], data_rows, left=4) +
         "<p>500 ảnh mini-val dùng để chọn checkpoint; 1.000 ảnh BDD100K Test dùng để báo cáo; 996 ảnh Bonus Test "
         "(BN1, có từ V4) gồm 332 ảnh mỗi ca sáng, chiều, tối và chỉ dùng để báo cáo. Dữ liệu và các split đã chốt "
@@ -660,7 +661,7 @@ def build():
         "<p class='sub'>† Lấy từ file Markdown trong <code>progress/vietanh/</code> và <b>chưa đối chiếu được với "
         "output gốc</b>. Các số này không dùng trong bảng, biểu đồ, tổng số bước, tổng giờ hay kết luận.</p>"
         "<p class='sub'>V8 trong báo cáo là lượt BLV đã train xong (<code>results/*_v8_blv_*</code>). Phương án fine-tune "
-        "thêm 3 epoch từ V6 là đề xuất trước đó và đã bỏ (FINAL_V8.md).</p>"
+        "thêm 3 epoch từ V6 là phương án trước đó và đã bỏ.</p>"
         "<p class='sub'>V4 không có artifact BN1 hợp lệ nên để — trong mọi bảng chính.</p>")
 
     # --- 13. sources ---

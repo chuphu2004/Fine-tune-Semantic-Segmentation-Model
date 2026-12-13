@@ -14,8 +14,8 @@
   - BDD test cao nhất quan sát được vẫn là v6 Stage 2: 60,11% thường, 60,39% Flip, 60,90% MS-Flip.
   - Gộp 1.996 ảnh (thường / Flip): v6 S2 59,72 / 60,04; v8 S1 59,47 / 59,95.
   - Phát hiện `metrics_test_bn1.json` của v4 thực chất là test BDD, nên số BN1 56,31 / 56,93 của v4 không dùng được.
-- Vướng mắc / cần team quyết: cần đưa `best.pt` lên Drive chung; chưa rõ số ảnh AI gen trong nhóm `add_`.
-- Việc tiếp theo: leader gộp vào `main`, sau đó dọn nhánh `vanh`.
+- Vướng mắc / cần team quyết: —
+- Việc tiếp theo: bàn giao nhánh `vanh` cho leader gộp vào `main`.
 
 ## 2026-12-12 — v5, v6, v7
 
