@@ -13,6 +13,10 @@ Fine-tune một model semantic segmentation bằng ảnh và mask semantic gốc
 
 > **Nguồn nhãn:** Dùng mask gốc của bộ BDD100K semantic segmentation theo quyết định trong `data.md` của nhóm.
 
+## Kết quả nhánh `vanh` (SegFormer-B0, v0–v8)
+
+Test BDD100K tăng từ **44,31%** (zero-shot) lên **60,11%** mIoU (v6, Stage 2). Đọc nhanh ở [SUMMARY.md](progress/vietanh/SUMMARY.md); báo cáo đầy đủ ở [MODEL_REPORT.html](progress/vietanh/MODEL_REPORT.html) (tải về rồi mở bằng trình duyệt).
+
 ---
 
 ## Chạy trên Colab (nhánh vanh)

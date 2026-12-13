@@ -1,0 +1,6 @@
+{
+  "completed_iters": 22260,
+  "completed_epochs": 20,
+  "best_minival_miou": 0.5092968022671321,
+  "train_seconds": 5605.063433135993
+}

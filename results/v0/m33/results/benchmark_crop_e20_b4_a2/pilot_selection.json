@@ -1,0 +1,29 @@
+{
+  "criterion": "miou_minival",
+  "changed": "light_crop",
+  "winner": "segformer_b0__kaggle_vanh_ce_light_crop_e20_b4_a2",
+  "runs": [
+    {
+      "run_name": "segformer_b0__kaggle_vanh_ce_control_e20_b4_a2",
+      "loss": "ce",
+      "backbone_lr": 6e-05,
+      "head_lr": 0.0006000000000000001,
+      "seed": 42,
+      "total_iters": 16260,
+      "best_iter": 13821,
+      "miou_minival": 0.5040610362916363,
+      "light_crop": false
+    },
+    {
+      "run_name": "segformer_b0__kaggle_vanh_ce_light_crop_e20_b4_a2",
+      "loss": "ce",
+      "backbone_lr": 6e-05,
+      "head_lr": 0.0006000000000000001,
+      "seed": 42,
+      "total_iters": 16260,
+      "best_iter": 14634,
+      "miou_minival": 0.5067574624359499,
+      "light_crop": true
+    }
+  ]
+}

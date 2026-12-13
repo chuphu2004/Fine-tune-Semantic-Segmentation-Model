@@ -1,0 +1,3 @@
+run_name,loss,backbone_lr,head_lr,seed,total_iters,best_iter,miou_minival,light_crop,selected
+segformer_b0__kaggle_vanh_ce_control_e20_b4_a2,ce,6e-05,0.0006000000000000001,42,16260,13821,0.5040610362916363,False,False
+segformer_b0__kaggle_vanh_ce_light_crop_e20_b4_a2,ce,6e-05,0.0006000000000000001,42,16260,14634,0.5067574624359499,True,True

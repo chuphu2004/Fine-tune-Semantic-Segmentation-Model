@@ -1,0 +1,31 @@
+{
+  "run_name": "segformer_b0__kaggle_zeroshot",
+  "gpu": "Tesla T4",
+  "precision": "fp16",
+  "batch": 1,
+  "input_hw": [
+    512,
+    910
+  ],
+  "output_hw": [
+    720,
+    1280
+  ],
+  "iters": 100,
+  "params_m": 3.72,
+  "best_pt_mb": null,
+  "plain": {
+    "latency_ms_mean": 19.87,
+    "latency_ms_p50": 19.8,
+    "latency_ms_p90": 19.94,
+    "fps": 50.32,
+    "peak_mem_gb": 0.4
+  },
+  "tta": {
+    "latency_ms_mean": 38.94,
+    "latency_ms_p50": 38.95,
+    "latency_ms_p90": 39.18,
+    "fps": 25.68,
+    "peak_mem_gb": 0.41
+  }
+}

@@ -1,0 +1,2 @@
+date,run_name,commit,model,data_version,change_vs_prev,total_iters,train_hours,miou_minival,miou_test,miou_test_tta,map_test,delta_vs_baseline,status
+2026-12-08,segformer_b0__kaggle_vanh_v1_ce_control_e20_b4_a2__adapt_e4,N/A,segformer_b0,data_v0,CE · crop thường,3252,0.22908227811360524,0.511279496016983,0.579555871065013,0.5917387320209438,0.7463358145123467,0.1364358217799539,done

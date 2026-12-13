@@ -1,0 +1,31 @@
+{
+  "run_name": "segformer_b0__kaggle_vanh_ce_light_crop_e20_b4_a2",
+  "gpu": "Tesla T4",
+  "precision": "fp16",
+  "batch": 1,
+  "input_hw": [
+    512,
+    910
+  ],
+  "output_hw": [
+    720,
+    1280
+  ],
+  "iters": 100,
+  "params_m": 3.72,
+  "best_pt_mb": 14.3,
+  "plain": {
+    "latency_ms_mean": 19.84,
+    "latency_ms_p50": 19.76,
+    "latency_ms_p90": 19.91,
+    "fps": 50.42,
+    "peak_mem_gb": 0.4
+  },
+  "tta": {
+    "latency_ms_mean": 39.01,
+    "latency_ms_p50": 39.0,
+    "latency_ms_p90": 39.21,
+    "fps": 25.64,
+    "peak_mem_gb": 0.41
+  }
+}

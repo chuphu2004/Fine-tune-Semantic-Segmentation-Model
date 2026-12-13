@@ -1,0 +1,31 @@
+{
+  "run_name": "segformer_b0__kaggle_vanh_v5_ema_rare720_e26_b4_a2",
+  "gpu": "Tesla T4",
+  "precision": "fp16",
+  "batch": 1,
+  "input_hw": [
+    720,
+    1280
+  ],
+  "output_hw": [
+    720,
+    1280
+  ],
+  "iters": 100,
+  "params_m": 3.72,
+  "best_pt_mb": 14.3,
+  "plain": {
+    "latency_ms_mean": 56.69,
+    "latency_ms_p50": 56.76,
+    "latency_ms_p90": 57.06,
+    "fps": 17.64,
+    "peak_mem_gb": 0.76
+  },
+  "tta": {
+    "latency_ms_mean": 114.14,
+    "latency_ms_p50": 114.21,
+    "latency_ms_p90": 114.99,
+    "fps": 8.76,
+    "peak_mem_gb": 0.78
+  }
+}

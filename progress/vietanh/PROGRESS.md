@@ -1,5 +1,9 @@
 # Tiến độ Nguyễn Việt Anh (`VANH` · Nhánh `vanh` · `SegFormer-B0`)
 
+## 2026-12-13 — [Kết quả v6, v7 và phương án v8](FINAL_V8.md)
+
+V6 Stage 2 đạt 60,11% mIoU BDD thường và 60,90% MS-Flip. V8 đang ở bước chuẩn bị.
+
 ## 2026-12-12 — Tổng hợp so sánh `data_v0` → `data_v1` → `data_v2` → `v4` → `v5` (`SegFormer-B0`)
 
 - **Split đánh giá cố định**: `minival` (500 ảnh) chọn `best.pt`; `test` (1.000 ảnh BDD100K `seg/val`) và `vis_ids` (24 ảnh) giữ nguyên tuyệt đối ở mọi mốc.
@@ -7,7 +11,7 @@
   - `data_v0`: 6.500 ảnh BDD100K gốc (`splits/train.txt`).
   - `data_v1`: 6.500 gốc + 2.400 ảnh ngoài lọc lớp yếu (`ACDC` 600 + `NightCity` 1.000 + `Mapillary` 800) = **8.900 ảnh** (`splits/train_v1.txt`).
   - `data_v2`: `data_v1` + 150 ảnh Active Learning + SAM (`BDD100K 100K`, 45 ảnh `train`) + 179 ảnh lọc sạch từ `bdd_enrich_seg` (`140 iddaw + 39 nightcity` mới) = **9.229 ảnh**.
-  - `data_final_bn1`: 6.500 gốc + 1.517 ảnh bonus final đã qua QC tổng hợp của nhóm (`m33-data-bn-fn1/train`) = **8.017 ảnh**.
+  - **V4, v5, v6 và v7 dùng chung bộ train Stage 1 `data_final_bn1` gồm 8.017 ảnh** (6.500 ảnh BDD100K gốc + 1.517 ảnh bonus final từ `m33-data-bn-fn1/train`). Bộ bonus final đã qua QC, được nhóm tổng hợp từ các nguồn Việt Anh đã thu thập và thử nghiệm ở v1–v3 cùng các nguồn do các thành viên khác tìm được. Stage 2 của cả bốn phiên bản tiếp tục thích nghi trên 6.500 ảnh BDD100K gốc.
 
 ### 1. Bảng so sánh tổng hợp qua các lần cải tiến (`SegFormer-B0`)
 
