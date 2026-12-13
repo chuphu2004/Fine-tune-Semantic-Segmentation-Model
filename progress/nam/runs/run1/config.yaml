@@ -1,0 +1,61 @@
+run_name: segman_s__colab_t4__NAM__bonus_fn1__4h__weighted_qc1211_0449a1a1e2
+model_key: segman_s
+seed: 42
+data:
+  data_root: bdd100k_seg/bdd100k/seg
+  img_dir: images
+  mask_dir: labels
+  mask_suffix: _train_id.png
+  splits_dir: splits
+  num_classes: 19
+  ignore_index: 255
+  orig_size:
+  - 720
+  - 1280
+  mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  std:
+  - 0.229
+  - 0.224
+  - 0.225
+model:
+  arch: segman
+  init: cityscapes
+  init_checkpoint: checkpoints/pretrained/segman_s_cityscapes.pth
+  optimizer: adamw
+  lr: 6.0e-05
+  weight_decay: 0.01
+  backbone_lr_mult: 1.0
+  head_lr_mult: 10.0
+  loss: ce_weighted
+  grad_clip: null
+  warmup_iters: 1500
+  mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  std:
+  - 0.229
+  - 0.224
+  - 0.225
+  size_divisor: 32
+hw:
+  name: colab_t4
+  precision: fp16
+  base_short: 512
+  eval_short: 512
+  crop_size:
+  - 512
+  - 512
+  batch_size: 2
+  accum: 4
+  num_workers: 2
+  time_budget_hours: 4
+  max_iters: 20000
+  eval_interval: 2000
+  ckpt_root: /content/drive/MyDrive/M33/checkpoints
+train:
+  total_iters: 7000
+  sec_per_iter: 1.6456
