@@ -11,6 +11,31 @@ Tài liệu trong thư mục này:
 | `benchmark.md` | Tốc độ, bộ nhớ, kích thước model, chi phí train |
 | `archive/` | Notebook đã chạy kèm output của từng run |
 
+## 2026-12-13
+- Đã làm: chạy hàng đợi qua đêm 12-12 → 12-13 gồm `PHUBNREALMSI`, `PHUBNREALS2` (seed 2), `PHUBNREALNOSYN` và `PHUBNREALS3` (seed 3). Sau đó:
+  - ensemble 3 seed của REAL (`results/ensemble__b2_real_seeds/`);
+  - chấm bonus_val/bonus_test cho các model B1 và zero-shot;
+  - chấm theo từng ảnh để tách kết quả theo ca và theo nguồn ảnh;
+  - viết handoff làm slide `handoff_slides_2026-12-13.md`, kèm báo cáo tương tác `model_report_2026-12-13.html`.
+- Kết quả (mIoU %):
+  - REAL qua 3 seed: BDD test 62.24 ± 0.87, bonus_test 63.02 ± 1.16, gộp test 64.41 ± 1.01, ca tối 53.61 ± 1.49.
+  - Seed 42 (63.11 / 64.32) là seed tốt nhất.
+  - Ensemble 3 seed: BDD test 63.48, bonus_test 64.50.
+  - NOSYN (bỏ 1046 ảnh tổng hợp): trên 822 ảnh thật của bonus_test đạt 65.52, trong khi các seed REAL đạt 63.2–65.3. Trên ảnh AI của bonus_val chỉ đạt 46.5, so với 52.4.
+  - MSI (đặt nhãn biển báo của Mapillary thành ignore): precision lớp sign trên BDD tăng từ 74 lên 81, nhưng mIoU không đổi.
+- Rút ra:
+  - Train lại cùng công thức thì dao động khoảng ±1 mIoU, nên chênh lệch dưới khoảng 2 điểm giữa hai lần chạy đơn lẻ không đủ để kết luận.
+  - Ảnh đêm thật giúp rõ, vượt nhiễu: ACDC ban đêm 52.3 ± 0.75, trong khi bản chưa có đêm thật được 45.9.
+  - Ảnh tổng hợp chỉ giúp trên ảnh tổng hợp.
+  - `best.pt` chọn theo minival bắt nhầm nhiễu: seed 2 và seed 3 lấy checkpoint ở iter 10k và 8k.
+- Model chọn: `segformer_b2__gpu_12g__PHUBNREAL` (seed 42), vì có điểm chọn cao nhất: 58.91.
+- Cần team quyết:
+  - Đưa ảnh đêm thật vào bonus_val (hiện bonus_val có 68% ảnh AI, ca tối toàn ảnh AI).
+  - Bỏ khỏi bonus_test 108 ảnh phu_dark/phu_night được vẽ lại từ ảnh BDD train.
+  - Thống nhất quy ước nhãn biển báo giữa Mapillary và BDD.
+  - Chia lại split để dùng được 818 ảnh đêm thật đang bị loại.
+- Việc tiếp theo: xem mục 11 trong `handoff_slides_2026-12-13.md`.
+
 ## 2026-12-12
 - Đã làm: 6 run SegFormer-B2 có thêm dữ liệu bonus của team (`data_bn_fn1/`).
   - Các run chạy tự động bằng `scripts/run_queue.py`, dùng notebook `train_gpu_local.ipynb` và hàng đợi `configs/queue/bonus_20261212.yaml`.
