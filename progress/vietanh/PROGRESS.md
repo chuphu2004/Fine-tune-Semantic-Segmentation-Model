@@ -6,12 +6,15 @@
   - Thêm Balancing Logit Variation (`src/`, config, notebook v8, `tests/test_v8.py`), train v8 Stage 1 26 epoch và Stage 2 5 epoch.
   - Viết [MODEL_REPORT.html](MODEL_REPORT.html), [SUMMARY.md](SUMMARY.md), script `scripts/build_model_report.py`; tính mIoU gộp BDD100K test + BN1.
   - Đẩy báo cáo và file số liệu v0–v8 lên `origin/vanh`; gộp [train_history.csv](train_history.csv) và `runs/` theo mẫu nhóm.
+  - Đồng bộ thư mục với Nam và Phú: `results/<run_name>/`, `results/leaderboard.csv`.
+  - Chấm thêm 217 ảnh bonus val để chọn checkpoint theo cùng kiểu tiêu chí với nhóm.
 - Kết quả / số liệu:
+  - Chọn **v8 Stage 1**: trung bình mini-val và bonus val 55,69 (v6 S2: 55,21); gộp 717 ảnh 58,84 (58,44).
   - v8 Stage 1: mini-val 53,25% (v6 S2: 52,83%), test BDD 59,26%, MS-Flip 60,22%. v8 Stage 2: mini-val 53,23%, test 59,66%.
   - BDD test cao nhất quan sát được vẫn là v6 Stage 2: 60,11% thường, 60,39% Flip, 60,90% MS-Flip.
   - Gộp 1.996 ảnh (thường / Flip): v6 S2 59,72 / 60,04; v8 S1 59,47 / 59,95.
   - Phát hiện `metrics_test_bn1.json` của v4 thực chất là test BDD, nên số BN1 56,31 / 56,93 của v4 không dùng được.
-- Vướng mắc / cần team quyết: chưa chốt checkpoint nộp cuối (v6 S2 hay v8 S1); cần đưa `best.pt` lên Drive chung; chưa rõ số ảnh AI gen trong nhóm `add_`.
+- Vướng mắc / cần team quyết: cần đưa `best.pt` lên Drive chung; chưa rõ số ảnh AI gen trong nhóm `add_`.
 - Việc tiếp theo: leader gộp vào `main`, sau đó dọn nhánh `vanh`.
 
 ## 2026-12-12 — v5, v6, v7

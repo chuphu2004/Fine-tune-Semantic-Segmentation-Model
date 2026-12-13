@@ -28,15 +28,23 @@ Zero-shot Cityscapes: **44,31** trên test BDD100K.
 
 Gộp test BDD100K + BN1 (1.996 ảnh, thường / Flip): v5 S2 59,65 / 60,04 · v6 S2 59,72 / 60,04 · v7 S2 59,40 / 59,76 · v8 S1 59,47 / 59,95.
 
-## 3. Hai checkpoint cần biết
+## 3. Checkpoint
 
-| Vai trò | Run | SHA-256 của `best.pt` |
-|---|---|---|
-| Điểm test BDD100K cao nhất quan sát được (xếp hạng hồi cứu) | `segformer_b0__kaggle_vanh_v6_ema_bal720_e26_b4_a2__adapt_dice_e5` | `68707ace0b6122549cf183340e94e035331fa749f31f575ef0a50b88d34bfa29` |
-| Được chọn trong lượt v8 theo mini-val (`results/v8/m33/selection.json`) | `segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2` | `fbe69abff9c8723c82d18c13765b126b4fed0c805197b79ae81ff5e6bbca384f` |
+**Checkpoint chính: v8 Stage 1** (`segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2`). Chọn theo cùng kiểu tiêu chí với Nam và Phú (mini-val cộng 217 ảnh bonus val), không dựa trên test.
 
-- Checkpoint không commit (quy tắc nhóm). Hiện nằm trên máy Việt Anh; cần đưa lên Drive chung.
-- Nhóm **chưa chốt** checkpoint nộp cuối trong tài liệu này.
+| Checkpoint | Mini-val 500 | Bonus val 217 | Trung bình hai tập (kiểu Phú) | Gộp 717 ảnh (kiểu Nam) |
+|---|---:|---:|---:|---:|
+| v6 Stage 2 | 52,83 | 57,59 | 55,21 | 58,44 |
+| **v8 Stage 1** | **53,25** | **58,13** | **55,69** | **58,84** |
+
+Bonus val được chấm sau khi train, trên máy RTX 4050. v6 Stage 2 vẫn là điểm test BDD100K cao nhất quan sát được (60,11 so với 59,26), ghi kèm để tham chiếu; `rider` của v8 thấp hơn v6 khoảng 7 điểm.
+
+| Vai trò | SHA-256 của `best.pt` |
+|---|---|
+| v8 Stage 1 (chính) | `fbe69abff9c8723c82d18c13765b126b4fed0c805197b79ae81ff5e6bbca384f` |
+| v6 Stage 2 (tham chiếu, `segformer_b0__kaggle_vanh_v6_ema_bal720_e26_b4_a2__adapt_dice_e5`) | `68707ace0b6122549cf183340e94e035331fa749f31f575ef0a50b88d34bfa29` |
+
+- Checkpoint không commit (quy tắc nhóm); để trên Drive chung.
 - Tốc độ trên T4, batch 1, 720p: v6 S2 đạt 17,63 FPS thường, 8,75 FPS Flip. MS-Flip chưa benchmark.
 
 ## 4. Điểm yếu và giới hạn
@@ -57,10 +65,10 @@ Gộp test BDD100K + BN1 (1.996 ảnh, thường / Flip): v5 S2 59,65 / 60,04 ·
 
 | Cần | Đường dẫn |
 |---|---|
-| Số liệu gốc từng run | `results/v0` … `results/v8`, trong `m33/results/<run>/` |
+| Số liệu gốc từng run | `results/<run_name>/`, bảng chung `results/leaderboard.csv` |
 | Sinh lại báo cáo | `python scripts/build_model_report.py` |
 | Code train, đánh giá | `src/`, `configs/` |
 | Notebook từng lượt | `notebooks/kaggle_train_v*.ipynb` (v4 là `kaggle_train_final_bn1.ipynb`) |
 | Nhật ký tiến độ | [PROGRESS.md](PROGRESS.md), [train_history.csv](train_history.csv), `runs/`, [FINETUNE_REPORT.md](FINETUNE_REPORT.md) |
 
-**Lưu ý khi gộp vào `main`:** số liệu đang xếp theo `results/v<N>/m33/`, chưa theo dạng `results/<run_name>/` trong `pipeline.md`. `README.md` của `vanh` khác `main` nên có thể xung đột.
+**Lưu ý khi gộp vào `main`:** `results/leaderboard.csv`, `results/data_stats/` và `results/compare/` trùng tên với nhánh `phu` và `LuuNam`, cần nối chứ không ghi đè. `README.md` của `vanh` khác `main` nên có thể xung đột.

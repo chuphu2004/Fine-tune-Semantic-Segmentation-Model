@@ -41,6 +41,7 @@ VERSIONS = {
     "v8": ("data_final_bn1", 8017,
            "Công thức v6 + BLV (Balancing Logit Variation, CVPR 2023), train lại từ pretrained Cityscapes."),
 }
+V8_S1 = "segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2"
 # The run that stands for each version in per-version charts.
 MAIN_SUFFIX = {
     "v0": "ce_light_crop_e20_b4_a2", "v1": "ce_control_e20_b4_a2__adapt_e4",
@@ -166,6 +167,16 @@ def combined_miou(run, tta):
     return matrix_miou(merged) * 100
 
 
+def version_of(name):
+    """Training round of a run, from its name."""
+    if "v2_al_" in name:
+        return "v3"
+    if "final_bn1" in name:
+        return "v4"
+    found = re.search(r"_(v\d)_", name)
+    return found.group(1) if found else "v0"
+
+
 def run_label(version, name):
     stage = 2 if "__adapt" in name else 1
     variant = ""
@@ -176,11 +187,9 @@ def run_label(version, name):
 
 def load_runs():
     runs = []
-    for version in VERSIONS:
-        base = RESULTS / version / "m33" / "results"
-        for folder in sorted(base.iterdir()):
-            if not (folder / "train_summary.json").exists() or "zeroshot" in folder.name:
-                continue
+    folders = [f for f in RESULTS.iterdir() if (f / "train_summary.json").exists()]
+    for folder in sorted(folders, key=lambda f: (version_of(f.name), f.name)):
+            version = version_of(folder.name)
             label, stage = run_label(version, folder.name)
             summary = read_json(folder / "train_summary.json")
             evals = {k: load_eval(folder / f"metrics_{k}.json")
@@ -209,7 +218,7 @@ def load_shifts(runs):
     """BN1 per-time-of-day mIoU, keyed by version."""
     out = {}
     for version in ("v6", "v7", "v8"):
-        folder = next((RESULTS / version / "m33").glob("shifts_*"))
+        folder = next(RESULTS.glob(f"*_{version}_*/shifts"))
         out[version] = {}
         for key, name in (("test_bn1", "bn1_shifts_summary.csv"),
                           ("test_bn1_tta", "bn1_shifts_tta_summary.csv")):
@@ -294,12 +303,12 @@ def build():
     assert {r["v"] for r in runs} == set(VERSIONS), "missing a version"
     assert all(sum(r["main"] for r in runs if r["v"] == v) == 1 for v in VERSIONS)
 
-    zero_dir = RESULTS / "v0" / "m33" / "results" / "segformer_b0__kaggle_zeroshot"
+    zero_dir = RESULTS / "segformer_b0__zeroshot"
     zero = {"label": "Zero-shot Cityscapes",
             "evals": {k: load_eval(zero_dir / f"metrics_{k}.json") for k in ("minival", "test")},
             "bench": read_json(zero_dir / "benchmark.json")}
     shifts = load_shifts(runs)
-    selection = read_json(RESULTS / "v8" / "m33" / "selection.json")
+    selection = read_json(RESULTS / V8_S1 / "selection.json")
     a, b = by_label["v8 S1"], by_label["v6 S2"]
 
     # Guard the headline numbers against the values recorded in the progress notes.
@@ -351,10 +360,30 @@ def build():
         ("", ["Mini-val cao nhất trong lịch sử đã ghi nhận", "V2 Stage 1",
               f"{num(val(history_best, 'minival'))}% mini-val nhưng {num(val(history_best, 'test'))}% BDD test"]),
     ]
+    rule_rows, scores = [], {}
+    for run, name in ((b, "V6 Stage 2"), (a, "V8 Stage 1")):
+        folder = ROOT / run["dir"]
+        bonus = read_json(folder / "metrics_bonus_val.json")
+        assert bonus["n_images"] == 217 and bonus["tta"] is False
+        counts = [load_counts(folder / f"confusion_{k}.csv") for k in ("minival", "bonus_val")]
+        assert abs(matrix_miou(counts[1]) - bonus["miou"]) < 1e-9
+        pooled = matrix_miou([[x + y for x, y in zip(m, n)] for m, n in zip(*counts)]) * 100
+        mean = (val(run, "minival") + bonus["miou"] * 100) / 2
+        scores[name] = (mean, pooled)
+        rule_rows.append(("", [name, num(val(run, "minival")), num(bonus["miou"] * 100), num(mean), num(pooled)]))
+    assert all(scores["V8 Stage 1"][i] > scores["V6 Stage 2"][i] for i in (0, 1))
+    rule_body = (
+        "<h3>Đối chiếu theo tiêu chí của Nam và Phú (thêm 217 ảnh bonus val)</h3>" +
+        table(["Checkpoint", "Mini-val 500", "Bonus val 217", "Trung bình hai tập", "Gộp 717 ảnh"], rule_rows) +
+        "<p class='sub'>Phú xếp theo trung bình mIoU của mini-val và bonus val; Nam tính mIoU trên 717 ảnh gộp. "
+        "Cả hai cách đều xếp V8 Stage 1 trên V6 Stage 2. Bonus val được chấm sau khi train, trên máy RTX 4050 "
+        "(cùng mã đánh giá; chạy lại Bonus Test lệch dưới 0,001 điểm so với số Kaggle). Hai checkpoint không train "
+        "trên tập này.</p>")
+
     candidates = (
         '<div class="multi">'
         '<div class="tile pick"><div class="lab">Checkpoint được chọn trong lượt V8, theo mini-val</div>'
-        f'<div class="val">V8 · Stage 1 (BLV)</div><p><code>results/v8/m33/selection.json</code> ghi tiêu chí '
+        f'<div class="val">V8 · Stage 1 (BLV)</div><p><code>results/{V8_S1}/selection.json</code> ghi tiêu chí '
         f'“{esc(selection["criterion"])}”, mốc so sánh V6 S2 = {num(selection["v6_s2_minival"] * 100)}% và mục '
         f'<code>submit</code> là V8 Stage 1. Đây là quyết định theo tiêu chí của lượt V8, không phải xếp hạng test.'
         '</p></div>'
@@ -369,8 +398,9 @@ def build():
         f"mIoU ảnh tối trên BN1 của V8 chênh {signed(night)} điểm so với V6. "
         f"Chênh lệch mini-val giữa V8 S1 và V8 S2 chỉ {num(val(a, 'minival') - val(s2, 'minival'), 3)} điểm trên "
         "500 ảnh với một seed, đây là mức chênh nhỏ. Mini-val và test có thể xếp hạng khác nhau, như trường hợp "
-        "V2 Stage 1 ở bảng trên. Báo cáo này không ghi nhận quyết định của nhóm về checkpoint nộp cuối, nên hai "
-        "checkpoint được gọi theo vai trò.</p>")
+        "V2 Stage 1 ở bảng trên.</p>"
+        "<p><b>Checkpoint chính: V8 Stage 1</b>, chọn theo tiêu chí mini-val cộng bonus val dưới đây; V6 Stage 2 được "
+        "giữ làm tham chiếu điểm test.</p>" + rule_body)
 
     # --- 3. nine training rounds ---
     head = ["Lượt", "Số bước", "Giờ train", "Mini-val", "Test", "Test Flip", "MS-Flip", "mAP test"]
@@ -398,7 +428,7 @@ def build():
                                  num(total_hours)]))
     rounds += (
         f"<p><b>Ngân sách GPU:</b> {len(runs)} run, {num(total_iters, 0)} optimizer step, "
-        f"{num(total_hours)} giờ train. Gồm mọi stage và biến thể có log trong <code>results/v0–v8</code>; không "
+        f"{num(total_hours)} giờ train. Gồm mọi stage và biến thể có log trong <code>results/</code>; không "
         "gồm run Colab, pilot 10 epoch, thời gian đánh giá và thiết lập.</p>"
         "<details><summary>Chi tiết theo lượt</summary>" +
         table(["Lượt", "Run được tính", "Số run", "Optimizer step", "Giờ train"], budget_rows, left=2) +
@@ -437,7 +467,7 @@ def build():
         "<p class='sub'>Flip: trung bình ảnh gốc và ảnh lật (2 lượt). MS-Flip: thang 0,75 / 1,0 / 1,25 / 1,5 "
         "kèm lật (8 lượt). Không cần train lại, đổi bằng thời gian suy luận.</p>"
         "<p class='sub'>v4 không có kết quả BN1: file <code>metrics_test_bn1.json</code> trong "
-        "<code>results/v4</code> thực chất là test BDD (1.000 ảnh, trùng SHA-256 và điểm), nên đã bị loại.</p>")
+        "thư mục run v4 trong <code>results/</code> thực chất là test BDD (1.000 ảnh, trùng SHA-256 và điểm), nên đã bị loại.</p>")
     plain_b, flip_b = b["bench"]["plain"], b["bench"]["tta"]
     tta_body += (
         "<h3>Đọc phần tăng do TTA</h3><ul class='notes'>"
@@ -629,7 +659,7 @@ def build():
               [("", [esc(a_) + "<sup>†</sup>", esc(b_), c_, esc(d_)]) for a_, b_, c_, d_ in HISTORY], left=4) +
         "<p class='sub'>† Lấy từ file Markdown trong <code>progress/vietanh/</code> và <b>chưa đối chiếu được với "
         "output gốc</b>. Các số này không dùng trong bảng, biểu đồ, tổng số bước, tổng giờ hay kết luận.</p>"
-        "<p class='sub'>V8 trong báo cáo là lượt BLV đã train xong (<code>results/v8</code>). Phương án fine-tune "
+        "<p class='sub'>V8 trong báo cáo là lượt BLV đã train xong (<code>results/*_v8_blv_*</code>). Phương án fine-tune "
         "thêm 3 epoch từ V6 là đề xuất trước đó và đã bỏ (FINAL_V8.md).</p>"
         "<p class='sub'>V4 không có artifact BN1 hợp lệ nên để — trong mọi bảng chính.</p>")
 

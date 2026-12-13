@@ -1,3 +1,0 @@
-date,run_name,commit,model,data_version,change_vs_prev,total_iters,train_hours,miou_minival,miou_test,miou_test_tta,map_test,delta_vs_baseline,status
-2026-12-12,segformer_b0__kaggle_vanh_v6_ema_bal720_e26_b4_a2,N/A,segformer_b0,data_v0,CE+Dice · rare_crop · cosine (head×4) · eval 720p,26078,3.8586669907577336,0.5248474577520051,0.5978014274824518,0.6005972930703466,0.7606320973615355,0.15468137819739264,done
-2026-12-12,segformer_b0__kaggle_vanh_v6_ema_bal720_e26_b4_a2__adapt_dice_e5,N/A,segformer_b0,data_v0,CE+Dice · rare_crop · cosine (head×4) · eval 720p · Stage2 Adapt,4065,0.5914270631066595,0.5282828116757159,0.6010820308398941,0.6038850105660847,0.7611658933373886,0.15796198155483493,done

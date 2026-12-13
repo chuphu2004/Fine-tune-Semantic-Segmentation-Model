@@ -46,4 +46,4 @@ VANH · data_v1 · light_crop · CE 20 epoch, thêm dữ liệu ngoài
 | motorcycle | 0.3086127184437789 | 0.49068602306184256 |
 | bicycle | 0.39475706909492075 | 0.5140172193704338 |
 
-`results/v1/m33/results/segformer_b0__kaggle_vanh_v1_ce_light_crop_e20_b4_a2`
+`results/segformer_b0__kaggle_vanh_v1_ce_light_crop_e20_b4_a2`

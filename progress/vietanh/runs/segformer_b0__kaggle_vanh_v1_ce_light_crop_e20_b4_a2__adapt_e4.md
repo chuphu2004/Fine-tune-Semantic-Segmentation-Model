@@ -46,4 +46,4 @@ VANH · data_v0 · light_crop · Stage 2 adapt 4 epoch
 | motorcycle | 0.3152340425531915 | N/A |
 | bicycle | 0.3701122759026654 | N/A |
 
-`results/v1/m33/results/segformer_b0__kaggle_vanh_v1_ce_light_crop_e20_b4_a2__adapt_e4`
+`results/segformer_b0__kaggle_vanh_v1_ce_light_crop_e20_b4_a2__adapt_e4`

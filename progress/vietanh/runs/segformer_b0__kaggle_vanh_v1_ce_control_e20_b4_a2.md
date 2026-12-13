@@ -46,4 +46,4 @@ VANH · data_v1 · control · CE 20 epoch, thêm dữ liệu ngoài
 | motorcycle | 0.33691666173774176 | N/A |
 | bicycle | 0.39133489877966343 | N/A |
 
-`results/v1/m33/results/segformer_b0__kaggle_vanh_v1_ce_control_e20_b4_a2`
+`results/segformer_b0__kaggle_vanh_v1_ce_control_e20_b4_a2`
