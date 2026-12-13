@@ -1,10 +1,31 @@
 # Tiến độ Nguyễn Việt Anh (`VANH` · Nhánh `vanh` · `SegFormer-B0`)
 
-## 2026-12-13 — [Kết quả v6, v7 và phương án v8](FINAL_V8.md)
+## 2026-12-13 — v8 (BLV), báo cáo tổng hợp và đẩy nhánh `vanh`
 
-V6 Stage 2 đạt 60,11% mIoU BDD thường và 60,90% MS-Flip. V8 đang ở bước chuẩn bị.
+- Đã làm:
+  - Thêm Balancing Logit Variation (`src/`, config, notebook v8, `tests/test_v8.py`), train v8 Stage 1 26 epoch và Stage 2 5 epoch.
+  - Viết [MODEL_REPORT.html](MODEL_REPORT.html), [SUMMARY.md](SUMMARY.md), script `scripts/build_model_report.py`; tính mIoU gộp BDD100K test + BN1.
+  - Đẩy báo cáo và file số liệu v0–v8 lên `origin/vanh`; gộp [train_history.csv](train_history.csv) và `runs/` theo mẫu nhóm.
+- Kết quả / số liệu:
+  - v8 Stage 1: mini-val 53,25% (v6 S2: 52,83%), test BDD 59,26%, MS-Flip 60,22%. v8 Stage 2: mini-val 53,23%, test 59,66%.
+  - BDD test cao nhất quan sát được vẫn là v6 Stage 2: 60,11% thường, 60,39% Flip, 60,90% MS-Flip.
+  - Gộp 1.996 ảnh (thường / Flip): v6 S2 59,72 / 60,04; v8 S1 59,47 / 59,95.
+  - Phát hiện `metrics_test_bn1.json` của v4 thực chất là test BDD, nên số BN1 56,31 / 56,93 của v4 không dùng được.
+- Vướng mắc / cần team quyết: chưa chốt checkpoint nộp cuối (v6 S2 hay v8 S1); cần đưa `best.pt` lên Drive chung; chưa rõ số ảnh AI gen trong nhóm `add_`.
+- Việc tiếp theo: leader gộp vào `main`, sau đó dọn nhánh `vanh`.
 
-## 2026-12-12 — Tổng hợp so sánh `data_v0` → `data_v1` → `data_v2` → `v4` → `v5` (`SegFormer-B0`)
+## 2026-12-12 — v5, v6, v7
+
+- Đã làm:
+  - v5: EMA, base_short 720, RareCrop mới, Stage 2 CE + Lovász. v6: cân lại RareCrop, Stage 2 CE + Dice. v7: thêm OHEM ở Stage 1.
+  - Thêm đo mIoU theo ba ca sáng/chiều/tối và viết [FINETUNE_REPORT.md](FINETUNE_REPORT.md).
+- Kết quả / số liệu:
+  - Test BDD thường / MS-Flip: v5 S2 59,68 / 60,82; v6 S2 60,11 / 60,90; v7 S2 59,81 / 60,62.
+  - BN1 thường: v5 56,88; v6 56,94; v7 56,66. Ảnh tối kém hơn chiều khoảng 22 điểm.
+- Vướng mắc / cần team quyết: —
+- Việc tiếp theo: —
+
+## 2026-12-12 — Bảng so sánh `data_v0` → `data_v1` → `data_v2` → `v4` → `v5` (`SegFormer-B0`)
 
 - **Split đánh giá cố định**: `minival` (500 ảnh) chọn `best.pt`; `test` (1.000 ảnh BDD100K `seg/val`) và `vis_ids` (24 ảnh) giữ nguyên tuyệt đối ở mọi mốc.
 - **Các phiên bản dữ liệu**:
@@ -65,7 +86,46 @@ V6 Stage 2 đạt 60,11% mIoU BDD thường và 60,90% MS-Flip. V8 đang ở bư
 | `train` (16) | Cực hiếm | 0,00% | 0,00% | 0,00% | 0,00% | 0,00 | Edge case cực hiếm trên BDD100K |
 | **Trung bình (`mIoU`)** | **19 lớp** | **57,34%** | **57,96%** | **59,53%** | **59,80%** | **+2,46** | **Kỷ lục B0 · Flip TTA `60,11%` (+2,23 vs `v0`)** |
 
----
+## 2026-12-11 — v4 trên Bonus Final
+
+- Đã làm:
+  - Notebook `kaggle_train_final_bn1.ipynb`: 8.017 ảnh = 6.500 gốc + 1.517 Bonus Final.
+  - Thêm multi-scale TTA, `--data-override` và script phân tích ma trận nhầm lẫn.
+- Kết quả / số liệu:
+  - v4 Stage 2: mini-val 52,51%, test BDD 59,80%, Flip 60,11%.
+- Vướng mắc / cần team quyết: —
+- Việc tiếp theo: —
+
+## 2026-12-10 — QC dữ liệu bonus phần sáng
+
+- Đã làm:
+  - Kiểm tra 913 cặp ảnh–mask trong `data_bonus/sang/`, xem [QC_DATA_BONUS_SANG.md](QC_DATA_BONUS_SANG.md).
+- Kết quả / số liệu:
+  - Giữ 844 ảnh, loại 69 cặp `bdd_uuid` pre-label AL + SAM bị lỗi nhãn.
+- Vướng mắc / cần team quyết: —
+- Việc tiếp theo: —
+
+## 2026-12-09 — v3 với Active Learning + SAM
+
+- Đã làm:
+  - Viết query Active Learning trên BDD100K 100K, pre-label và tinh chỉnh mask bằng SAM; lọc 179 ảnh `bdd_enrich_seg`.
+  - Train v3 trên data_v2 (9.229 ảnh); ghi kết quả v2 vào bảng so sánh.
+  - Chuẩn bị `data_v3` và notebook synth (10.149 ảnh); chưa có run nào dùng bộ này.
+- Kết quả / số liệu:
+  - v3 Stage 1: test 58,58%. Stage 2: test 59,53%, Flip 60,10%.
+- Vướng mắc / cần team quyết: —
+- Việc tiếp theo: —
+
+## 2026-12-08 — v0, v1, v2
+
+- Đã làm:
+  - Train v0 20 epoch (control và light_crop).
+  - Lập phương án data_v1 (8.900 ảnh: thêm ACDC, NightCity, Mapillary), train v1 hai giai đoạn.
+  - Train v2: CE + Dice, cosine, RareCrop, eval 720p (ngày theo log run).
+- Kết quả / số liệu:
+  - Test BDD thường / Flip: v0 light_crop 57,34 / 57,88; v1 adapt 57,96 / 59,17; v2 S2 59,25 / 59,75.
+- Vướng mắc / cần team quyết: —
+- Việc tiếp theo: —
 
 ## 2026-12-07 — Thiết lập cơ sở nhánh `vanh`
 
@@ -73,3 +133,32 @@ V6 Stage 2 đạt 60,11% mIoU BDD thường và 60,90% MS-Flip. V8 đang ở bư
 - Dùng 4 danh sách split cố định của nhóm: `train` (6.500), `minival` (500), `test` (1.000) và `vis_ids` (24).
 - Bước 6B ghi lịch sử và log từng run trong `progress/vietanh/` ở thư mục artifact. Bước 8 bổ sung kết quả test, pixel mAP theo histogram 1.000 bin, benchmark FP16 batch 1 và điểm flip TTA khi bật. Bước 10 đóng gói báo cáo.
 - CE thường và CE crop ưu tiên đèn đạt `49,72%` và `50,16%` mIoU minival trong lần thử 10 epoch trên Kaggle; mốc CE 8.000 bước ban đầu đạt `56,92%` mIoU test so với B0 zero-shot `44,31%`.
+
+## 2026-12-06 — Chẩn đoán lỗi và đổi môi trường train
+
+- Đã làm:
+  - Chẩn đoán lỗi trên mini-val, so sánh crop ưu tiên đèn giao thông, đặt lịch train theo epoch.
+  - Thử chuyển quy trình sang Kaggle, khôi phục checkpoint từ Output; đọc code từ Drive để chạy repo private.
+- Kết quả / số liệu:
+  - Pilot 10 epoch CE thường / CE crop đèn: 49,72 / 50,16 mini-val † (chỉ có trong ghi chép, chưa có artifact).
+- Vướng mắc / cần team quyết: —
+- Việc tiếp theo: —
+
+## 2026-12-04 — Luồng chạy Colab
+
+- Đã làm:
+  - Hiển thị tiến độ train, bảng mini-val và test ngay trong Colab; thêm cấu hình chạy RTX 4050 local.
+- Kết quả / số liệu:
+  - Không có run mới được ghi nhận trong repo cho ngày này.
+- Vướng mắc / cần team quyết: —
+- Việc tiếp theo: —
+
+## 2026-12-03 — Dựng dự án
+
+- Đã làm:
+  - Tạo cấu trúc repo, pipeline fine-tune SegFormer-B0 trên Colab, chuyển sang ảnh và mask gốc BDD100K.
+  - Phân tích dữ liệu trước khi thử loss có trọng số; thêm run so sánh learning rate backbone.
+- Kết quả / số liệu:
+  - Nội dung theo lịch sử commit; không có artifact kết quả cho ngày này.
+- Vướng mắc / cần team quyết: —
+- Việc tiếp theo: —

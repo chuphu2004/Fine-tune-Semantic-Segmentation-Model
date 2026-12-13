@@ -416,7 +416,8 @@ def build():
         "<p>V0 dùng BDD100K gốc làm mốc. V1–V3 thử nghiệm các bộ bonus sơ bộ do Việt Anh tổng hợp, trước đợt kiểm "
         "tra và lọc cuối của nhóm. Từ V4 đến V8, Stage 1 dùng 6.500 ảnh BDD100K gốc cùng 1.517 ảnh Bonus Final đã "
         "được cả nhóm tổng hợp từ các nguồn của Việt Anh và các thành viên khác, sau đó kiểm tra và lọc lần cuối. "
-        "Stage 2 fine-tune trên 6.500 ảnh BDD100K gốc.</p>" +
+        "Stage 2 fine-tune trên 6.500 ảnh BDD100K gốc.</p>"
+        "<p>Nhóm ảnh bổ sung <code>add_</code> trong Bonus Final gồm cả ảnh AI gen và ảnh thật, có ở cả train và Bonus Test.</p>" +
         table(["Phiên bản", "Dùng cho", "Số ảnh", "Thành phần"], data_rows, left=4) +
         "<p>500 ảnh mini-val dùng để chọn checkpoint; 1.000 ảnh BDD100K Test dùng để báo cáo; 996 ảnh Bonus Test "
         "(BN1, có từ V4) gồm 332 ảnh mỗi ca sáng, chiều, tối và chỉ dùng để báo cáo. Dữ liệu và các split đã chốt "
@@ -629,8 +630,7 @@ def build():
         "<p class='sub'>† Lấy từ file Markdown trong <code>progress/vietanh/</code> và <b>chưa đối chiếu được với "
         "output gốc</b>. Các số này không dùng trong bảng, biểu đồ, tổng số bước, tổng giờ hay kết luận.</p>"
         "<p class='sub'>V8 trong báo cáo là lượt BLV đã train xong (<code>results/v8</code>). Phương án fine-tune "
-        "thêm 3 epoch từ V6 còn ghi trong FINETUNE_REPORT.md là đề xuất trước đó và đã bỏ (FINAL_V8.md); câu "
-        "“chưa chạy trên Kaggle” trong FINAL_V8.md được viết trước khi có kết quả.</p>"
+        "thêm 3 epoch từ V6 là đề xuất trước đó và đã bỏ (FINAL_V8.md).</p>"
         "<p class='sub'>V4 không có artifact BN1 hợp lệ nên để — trong mọi bảng chính.</p>")
 
     # --- 13. sources ---

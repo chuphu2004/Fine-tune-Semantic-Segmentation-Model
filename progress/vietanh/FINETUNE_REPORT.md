@@ -55,10 +55,13 @@
 | v6 | 60,11% | 60,39% | 60,90% | 56,94% | 57,24% | 43,54% | 43,61% |
 | v7 | 59,81% | 60,17% | 60,62% | 56,66% | 57,00% | 42,94% | 43,09% |
 
-## 3. Lộ trình v8 với dữ liệu đã chốt cùng nhóm
+## 3. v8 (đã chạy xong)
 
-**Giữ nguyên dữ liệu, danh sách ảnh và cách chia tập của v4–v7.** Stage 1 dùng 8.017 ảnh gồm BDD100K và bonus final của nhóm. Stage 2 dùng 6.500 ảnh BDD100K gốc. Các ca sáng, chiều, tối của BN1 chỉ dùng để báo cáo kết quả.
+V8 train lại từ pretrained Cityscapes theo công thức v6, thêm BLV (σ=4). Dữ liệu và split giữ nguyên như v4–v7.
 
-1. Kế thừa checkpoint v6 Stage 2. Giữ nguyên RareCrop, augmentation, CE + Dice và EMA của v6.
-2. [Phương án hiện có](FINAL_V8.md) là fine-tune thêm 3 epoch trên đúng split Stage 2 với LR đỉnh 5e-6. So sánh với v6 trên minival trước khi chấm test. Đây là đề xuất chưa chạy.
-3. Giữ Knowledge Distillation ở mức ý tưởng cho đến khi có teacher được kiểm chứng trên cùng nhiệm vụ. Notebook hiện tại chưa bật KD.
+| Run | Mini-val | BDD thường | BDD Flip | BDD MS-Flip | BN1 thường | BN1 Flip |
+|---|---:|---:|---:|---:|---:|---:|
+| v8 Stage 1 | 53,25% | 59,26% | 59,82% | 60,22% | 56,76% | 57,27% |
+| v8 Stage 2 | 53,23% | 59,66% | 60,20% | — | — | — |
+
+V8 Stage 1 được chọn trong lượt v8 theo mini-val. Điểm test BDD cao nhất quan sát được vẫn là v6 Stage 2. Phương án fine-tune thêm 3 epoch từ v6 (nêu trước đó) đã bỏ. Knowledge Distillation chưa được thử.

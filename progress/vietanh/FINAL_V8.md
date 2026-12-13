@@ -25,6 +25,8 @@
 
 Train lại từ pretrained Cityscapes theo công thức v6, thêm đúng một yếu tố là BLV (Balancing Logit Variation, CVPR 2023). Stage 1 26 epoch trên 8.017 ảnh, Stage 2 5 epoch trên 6.500 ảnh gốc. Lý do và giới hạn kỳ vọng ở [V8_ASSESSMENT.md](V8_ASSESSMENT.md). Phương án fine-tune thêm 3 epoch từ v6 đã bỏ.
 
-Tải `m33-vanh-code.zip` mới lên Kaggle Dataset, import [notebook v8](../../notebooks/kaggle_train_v8_final.ipynb), gắn BDD100K và `m33-data-bn-fn1`, bật GPU T4 và Internet, rồi Save & Run All. Notebook ghi `selection.json` theo minival trước khi chấm test. V8 không vượt v6 S2 (0,5282828116757159) thì giữ v6. Chưa chạy trên Kaggle.
+Tải `m33-vanh-code.zip` mới lên Kaggle Dataset, import [notebook v8](../../notebooks/kaggle_train_v8_final.ipynb), gắn BDD100K và `m33-data-bn-fn1`, bật GPU T4 và Internet, rồi Save & Run All. Notebook ghi `selection.json` theo minival trước khi chấm test. V8 không vượt v6 S2 (0,5282828116757159) thì giữ v6.
+
+**Cập nhật 13/12: đã chạy xong.** V8 Stage 1 đạt mini-val 53,25% (Stage 2: 53,23%), vượt mốc v6 S2 nên `results/v8/m33/selection.json` ghi V8 Stage 1. Trên test BDD, V8 Stage 1 đạt 59,26% (MS-Flip 60,22%), thấp hơn v6 S2 60,11% (MS-Flip 60,90%). Xem [SUMMARY.md](SUMMARY.md).
 
 Hai ZIP gốc nằm tại results/v6_full.zip và results/v7_full.zip trên máy. Trong results/v6/m33 và results/v7/m33 đã tách best.pt cả hai giai đoạn, config, log, metrics và bảng nhầm lẫn. ZIP và checkpoint bị loại khỏi Git theo .gitignore.

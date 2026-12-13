@@ -8,6 +8,7 @@ Cập nhật 13/12/2026. Đây là trang đọc nhanh cho cả nhóm và để t
 - 19 lớp BDD100K, chấm ở 1280×720. Train trên Tesla T4 (Kaggle), FP16, seed 42.
 - Mini-val 500 ảnh để chọn checkpoint; test BDD100K 1.000 ảnh; Bonus Test (BN1) 996 ảnh, mỗi ca sáng, chiều, tối 332 ảnh.
 - Dữ liệu Stage 1: v0 6.500 (BDD100K gốc) · v1, v2 8.900 · v3 9.229 · v4–v8 8.017 (6.500 gốc + 1.517 Bonus Final đã cả nhóm QC). Stage 2 (từ v1) chạy trên 6.500 ảnh BDD100K gốc.
+- Nhóm ảnh bổ sung `add_` trong Bonus Final gồm cả ảnh AI gen và ảnh thật, có ở cả train và Bonus Test.
 
 ## 2. Kết quả (mIoU %, run đại diện mỗi lượt)
 
@@ -48,7 +49,7 @@ Gộp test BDD100K + BN1 (1.996 ảnh, thường / Flip): v5 S2 59,65 / 60,04 ·
 ## 5. Đính chính so với ghi chép cũ
 
 - **BN1 của v4 (56,31 / 56,93) không dùng được.** File `metrics_test_bn1.json` của v4 thực chất là test BDD100K (1.000 ảnh, trùng hash và điểm).
-- v8 đã train xong. `FINAL_V8.md` còn ghi "chưa chạy trên Kaggle"; phương án fine-tune 3 epoch trong `FINETUNE_REPORT.md` đã bỏ.
+- v8 đã train xong. Phương án fine-tune thêm 3 epoch từ v6 đã bỏ.
 - Bài báo BLV dùng crop 512×1024 trên Cityscapes ([arXiv 2306.02061](https://arxiv.org/abs/2306.02061)), không phải 1024×1024 như `V8_ASSESSMENT.md`.
 - Chỉ có trong Markdown, chưa đối chiếu được với output: v0 Colab 8.000 bước (49,83 / 56,92), v4 MS-Flip (60,57), v5 theo buổi.
 
@@ -60,6 +61,6 @@ Gộp test BDD100K + BN1 (1.996 ảnh, thường / Flip): v5 S2 59,65 / 60,04 ·
 | Sinh lại báo cáo | `python scripts/build_model_report.py` |
 | Code train, đánh giá | `src/`, `configs/` |
 | Notebook từng lượt | `notebooks/kaggle_train_v*.ipynb` (v4 là `kaggle_train_final_bn1.ipynb`) |
-| Nhật ký tiến độ | [PROGRESS.md](PROGRESS.md), [FINETUNE_REPORT.md](FINETUNE_REPORT.md) |
+| Nhật ký tiến độ | [PROGRESS.md](PROGRESS.md), [train_history.csv](train_history.csv), `runs/`, [FINETUNE_REPORT.md](FINETUNE_REPORT.md) |
 
 **Lưu ý khi gộp vào `main`:** số liệu đang xếp theo `results/v<N>/m33/`, chưa theo dạng `results/<run_name>/` trong `pipeline.md`. `README.md` của `vanh` khác `main` nên có thể xung đột.
