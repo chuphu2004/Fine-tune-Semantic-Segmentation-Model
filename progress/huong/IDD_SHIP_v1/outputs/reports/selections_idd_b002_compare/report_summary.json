@@ -1,0 +1,40 @@
+{
+  "mode": "selection",
+  "out_dir": "outputs/reports/selections_idd_b002_compare",
+  "selections": {
+    "pool": {
+      "path": "outputs/selections/idd_eligible/selected_candidate_manifest.csv",
+      "rows": 6334,
+      "splits": {
+        "train": 6334
+      },
+      "duplicate_item_ids": 0
+    },
+    "b002_classblind": {
+      "path": "outputs/selections/idd_b002/selected_candidate_manifest.csv",
+      "rows": 500,
+      "splits": {
+        "train": 500
+      },
+      "duplicate_item_ids": 0
+    },
+    "b002_quota": {
+      "path": "outputs/selections/idd_b002_quota/selected_candidate_manifest.csv",
+      "rows": 500,
+      "splits": {
+        "train": 500
+      },
+      "duplicate_item_ids": 0
+    }
+  },
+  "mismatches": [],
+  "warnings": [],
+  "files": [
+    "selection_class_table.csv",
+    "selection_cooccurrence.csv",
+    "report_summary.json",
+    "REPORT.md",
+    "selection_class_images.png"
+  ],
+  "note": "annotation-level presence from manifests (no rescan); not pixel metrics; not QC-approved"
+}

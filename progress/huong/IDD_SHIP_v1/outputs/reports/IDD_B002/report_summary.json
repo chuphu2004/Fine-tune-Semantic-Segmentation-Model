@@ -1,0 +1,48 @@
+{
+  "mode": "batch",
+  "batch_id": "IDD_B002",
+  "batch_dir": "outputs/batches/IDD_B002",
+  "out_dir": "outputs/reports/IDD_B002",
+  "rows_total": 500,
+  "status_counts": {
+    "valid": 496,
+    "warning": 4
+  },
+  "rows_included": 500,
+  "included_statuses": [
+    "valid",
+    "warning"
+  ],
+  "pixel_totals": {
+    "output_px": 460800000,
+    "image_px": 452419200,
+    "padding_px": 8380800,
+    "labeled_output_px": 377812064,
+    "ignore_output_px": 82987936,
+    "ignore_in_image_px": 74607136,
+    "native_px": 842035200,
+    "labeled_native_px": 701439037,
+    "ignore_native_px": 140596163
+  },
+  "ignore_breakdown": {
+    "padding_share_of_output": 0.018187,
+    "ignore_in_image_share_of_image": 0.164907
+  },
+  "train_id_source": "validation_report column order, verified against BDD100K 19-class order",
+  "tolerance_px": 1.0,
+  "mismatches": [],
+  "native_mismatches_informational": [],
+  "warnings": [],
+  "note": "descriptive report only; unreviewed, not QC-approved",
+  "files": [
+    "class_pixel_stats.csv",
+    "target_class_stats.csv",
+    "target_cooccurrence.csv",
+    "report_summary.json",
+    "REPORT.md",
+    "class_pixel_share.png",
+    "target_presence.png",
+    "target_pixels_boxplot.png",
+    "target_cooccurrence.png"
+  ]
+}

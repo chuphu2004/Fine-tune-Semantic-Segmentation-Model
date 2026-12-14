@@ -1,0 +1,89 @@
+{
+  "source_id": "idd_segmentation",
+  "profiling_mode": "polygon_annotation",
+  "presence_basis": "eligible_polygon",
+  "presence_basis_option": "eligible",
+  "presence_column": "{class}_present",
+  "split": "train",
+  "classes": [
+    "traffic_light",
+    "rider",
+    "motorcycle",
+    "bicycle"
+  ],
+  "match": "any",
+  "seed": 17,
+  "per_class_limit": 10,
+  "total_limit": null,
+  "eligible_rows_before_sampling": 6334,
+  "selected_unique_samples": 40,
+  "per_class_selected": {
+    "traffic_light": 10,
+    "rider": 38,
+    "motorcycle": 38,
+    "bicycle": 11
+  },
+  "cooccurrence_selected": {
+    "traffic_light": {
+      "traffic_light": 10,
+      "rider": 9,
+      "motorcycle": 9,
+      "bicycle": 1
+    },
+    "rider": {
+      "traffic_light": 9,
+      "rider": 38,
+      "motorcycle": 37,
+      "bicycle": 10
+    },
+    "motorcycle": {
+      "traffic_light": 9,
+      "rider": 37,
+      "motorcycle": 38,
+      "bicycle": 10
+    },
+    "bicycle": {
+      "traffic_light": 1,
+      "rider": 10,
+      "motorcycle": 10,
+      "bicycle": 11
+    }
+  },
+  "matched_class_count_histogram": {
+    "1": 1,
+    "2": 22,
+    "3": 16,
+    "4": 1
+  },
+  "selection_note": "Polygon presence basis 'eligible' (eligible_polygon); candidates are unreviewed and not QC-approved.",
+  "verification_status_counts": {
+    "unverified": 40
+  },
+  "polygon_sums_selected": {
+    "traffic_light": {
+      "polygons": 25,
+      "verified": 0,
+      "unverified": 25,
+      "verified_unknown": 0
+    },
+    "rider": {
+      "polygons": 209,
+      "verified": 0,
+      "unverified": 209,
+      "verified_unknown": 0
+    },
+    "motorcycle": {
+      "polygons": 187,
+      "verified": 0,
+      "unverified": 187,
+      "verified_unknown": 0
+    },
+    "bicycle": {
+      "polygons": 14,
+      "verified": 0,
+      "unverified": 14,
+      "verified_unknown": 0
+    }
+  },
+  "verified_semantics": "The meaning of the IDD polygon `verified` field is not confirmed by official documentation. It is reported as evidence only; it is not a QC signal and does not approve any sample."
+}

@@ -1,0 +1,5 @@
+numpy>=1.24
+Pillow>=10.0
+PyYAML>=6.0
+# Optional: PNG charts for `python -m profiler report` (skipped with a warning when absent).
+# Install with: pip install "matplotlib>=3.7"

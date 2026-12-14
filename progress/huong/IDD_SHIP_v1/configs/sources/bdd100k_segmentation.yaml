@@ -1,0 +1,41 @@
+source_id: bdd100k_seg
+name: BDD100K Semantic Segmentation
+archive: ../../../archive.zip
+extracted_root: ../../../archive/bdd100k_seg/bdd100k/seg
+format: indexed_png
+splits:
+  train:
+    images: images/train
+    masks: labels/train
+    color_masks: color_labels/train
+  val:
+    images: images/val
+    masks: labels/val
+    color_masks: color_labels/val
+  test:
+    images: images/test
+    masks: null
+    color_masks: null
+pairing:
+  image_suffix: .jpg
+  mask_suffix: _train_id.png
+  color_mask_suffix: _train_color.png
+mask:
+  mode: L
+  width: 1280
+  height: 720
+  ignore_value: 255
+  allowed_values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 255]
+target_mapping:
+  traffic_light: 6
+  rider: 12
+  motorcycle: 17
+  bicycle: 18
+policy:
+  source_immutable: true
+  profile_splits: [train]
+  val_test_requires_approval: true
+  use_ground_truth_only: true
+license:
+  status: unresolved_from_archive
+  note: Verify official BDD100K terms before export or redistribution.

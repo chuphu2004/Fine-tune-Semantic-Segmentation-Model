@@ -1,0 +1,13 @@
+selection,class,images,image_rate,polygons,polygon_column
+pool,traffic_light,475,0.074992,1084,traffic_light_polygons
+pool,rider,6012,0.949163,28001,rider_polygons
+pool,motorcycle,6189,0.977108,31994,motorcycle_polygons
+pool,bicycle,639,0.100884,765,bicycle_polygons
+b002_classblind,traffic_light,27,0.054,53,traffic_light_polygons
+b002_classblind,rider,471,0.942,2032,rider_polygons
+b002_classblind,motorcycle,492,0.984,2456,motorcycle_polygons
+b002_classblind,bicycle,42,0.084,53,bicycle_polygons
+b002_quota,traffic_light,146,0.292,325,traffic_light_polygons
+b002_quota,rider,470,0.94,2568,rider_polygons
+b002_quota,motorcycle,483,0.966,2833,motorcycle_polygons
+b002_quota,bicycle,144,0.288,166,bicycle_polygons

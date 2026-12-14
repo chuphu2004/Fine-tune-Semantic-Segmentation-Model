@@ -1,0 +1,141 @@
+{
+  "batch_id": "IDD_B001",
+  "counts": {
+    "extracted_pairs": 40,
+    "harmonized_pairs": 40,
+    "invalid": 0,
+    "manifest_rows": 40,
+    "native_masks": 40,
+    "valid": 40,
+    "warning": 0
+  },
+  "disk_usage_bytes": 150494315,
+  "distributions": {
+    "ambiguous_pixel_ratio": {
+      "count": 40,
+      "max": 0.5719131,
+      "mean": 0.14144723450000002,
+      "min": 0.0173253,
+      "p50": 0.119005895
+    },
+    "final_ignore_pixel_ratio": {
+      "count": 40,
+      "max": 0.57213108,
+      "mean": 0.17489743424999998,
+      "min": 0.01732639,
+      "p50": 0.15340548999999998
+    },
+    "final_valid_pixel_ratio": {
+      "count": 40,
+      "max": 0.98267361,
+      "mean": 0.82510256575,
+      "min": 0.42786892,
+      "p50": 0.84659451
+    },
+    "native_ignore_ratio": {
+      "count": 40,
+      "max": 0.5721658,
+      "mean": 0.159665792,
+      "min": 0.01732639,
+      "p50": 0.143451545
+    },
+    "padding_ratio": {
+      "count": 40,
+      "max": 0.253125,
+      "mean": 0.01682291675,
+      "min": 0.0,
+      "p50": 0.0
+    },
+    "scale": {
+      "count": 40,
+      "max": 1.0,
+      "mean": 0.7706777340000001,
+      "min": 0.66666667,
+      "p50": 0.66666667
+    }
+  },
+  "do_harmonize": true,
+  "extraction": {
+    "actual_members": 80,
+    "archive": "idd-segmentation.tar.gz",
+    "available_bytes": 33893183488,
+    "extracted_pairs": 40,
+    "missing_members": [],
+    "required_bytes": 818481827,
+    "selected_uncompressed_bytes": 93870305,
+    "selected_uncompressed_mib": 89.522,
+    "sufficient": true,
+    "unsafe_members": []
+  },
+  "invalid_codes": {},
+  "mapping_version": "idd_to_bdd100k19@v2",
+  "notes": [
+    "Candidate selection and this batch are not QC approval, training approval or M33 release.",
+    "IDD verification status is preserved as source evidence; verified=0 is not treated as QC approval.",
+    "License status remains unresolved; use is limited to the approved local research pilot.",
+    "Production rasterization applies policy skips and maps unresolved ambiguous labels to ignore 255."
+  ],
+  "object_survival": {
+    "bicycle": {
+      "lost": 0,
+      "occluded": 0,
+      "survived": 14,
+      "visible": 14
+    },
+    "motorcycle": {
+      "lost": 0,
+      "occluded": 0,
+      "survived": 187,
+      "visible": 187
+    },
+    "rider": {
+      "lost": 0,
+      "occluded": 1,
+      "survived": 208,
+      "visible": 208
+    },
+    "traffic_light": {
+      "lost": 0,
+      "occluded": 0,
+      "survived": 25,
+      "visible": 25
+    }
+  },
+  "qc_approved": false,
+  "target_coverage": {
+    "bicycle": {
+      "intended_samples": 11,
+      "lost_samples": 0,
+      "native_samples": 11,
+      "output_samples": 11,
+      "train_id": 18
+    },
+    "motorcycle": {
+      "intended_samples": 38,
+      "lost_samples": 0,
+      "native_samples": 38,
+      "output_samples": 38,
+      "train_id": 17
+    },
+    "rider": {
+      "intended_samples": 38,
+      "lost_samples": 0,
+      "native_samples": 38,
+      "output_samples": 38,
+      "train_id": 12
+    },
+    "traffic_light": {
+      "intended_samples": 10,
+      "lost_samples": 0,
+      "native_samples": 10,
+      "output_samples": 10,
+      "train_id": 6
+    }
+  },
+  "target_size": [
+    1280,
+    720
+  ],
+  "training_ready": false,
+  "warning_codes": {}
+}
