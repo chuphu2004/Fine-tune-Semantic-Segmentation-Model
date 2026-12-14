@@ -1,0 +1,67 @@
+﻿scope,group_basis,group,group_label_vi,time_range_local,images,scope_images,images_pct_of_scope,valid_pixels
+all_labeled,clock,morning,Sáng,06:00–11:59,1225,8000,15.312500,888208108
+all_labeled,clock,afternoon,Chiều,12:00–17:59,1646,8000,20.575000,1197948352
+all_labeled,clock,evening_night,Tối và đêm,18:00–05:59,552,8000,6.900000,373402782
+all_labeled,clock,unknown_clock,Thiếu giờ,,4577,8000,57.212500,3579646073
+all_labeled,clock,all,Tất cả,,8000,8000,100.000000,6039205315
+all_labeled,lighting,daytime,Ban ngày,,2905,8000,36.312500,2102390682
+all_labeled,lighting,dawn/dusk,Bình minh/chạng vạng,,380,8000,4.750000,282066327
+all_labeled,lighting,night,Ban đêm,,137,8000,1.712500,77886652
+all_labeled,lighting,undefined,Nhãn không xác định,,8,8000,0.100000,2357538
+all_labeled,lighting,unmatched,Thiếu nhãn ánh sáng,,4570,8000,57.125000,3574504116
+all_labeled,lighting,all,Tất cả,,8000,8000,100.000000,6039205315
+bdd_train,clock,morning,Sáng,06:00–11:59,1225,7000,17.500000,888208108
+bdd_train,clock,afternoon,Chiều,12:00–17:59,1646,7000,23.514286,1197948352
+bdd_train,clock,evening_night,Tối và đêm,18:00–05:59,552,7000,7.885714,373402782
+bdd_train,clock,unknown_clock,Thiếu giờ,,3577,7000,51.100000,2783736504
+bdd_train,clock,all,Tất cả,,7000,7000,100.000000,5243295746
+bdd_train,lighting,daytime,Ban ngày,,2905,7000,41.500000,2102390682
+bdd_train,lighting,dawn/dusk,Bình minh/chạng vạng,,380,7000,5.428571,282066327
+bdd_train,lighting,night,Ban đêm,,137,7000,1.957143,77886652
+bdd_train,lighting,undefined,Nhãn không xác định,,8,7000,0.114286,2357538
+bdd_train,lighting,unmatched,Thiếu nhãn ánh sáng,,3570,7000,51.000000,2778594547
+bdd_train,lighting,all,Tất cả,,7000,7000,100.000000,5243295746
+bdd_val,clock,morning,Sáng,06:00–11:59,0,1000,0.000000,0
+bdd_val,clock,afternoon,Chiều,12:00–17:59,0,1000,0.000000,0
+bdd_val,clock,evening_night,Tối và đêm,18:00–05:59,0,1000,0.000000,0
+bdd_val,clock,unknown_clock,Thiếu giờ,,1000,1000,100.000000,795909569
+bdd_val,clock,all,Tất cả,,1000,1000,100.000000,795909569
+bdd_val,lighting,daytime,Ban ngày,,0,1000,0.000000,0
+bdd_val,lighting,dawn/dusk,Bình minh/chạng vạng,,0,1000,0.000000,0
+bdd_val,lighting,night,Ban đêm,,0,1000,0.000000,0
+bdd_val,lighting,undefined,Nhãn không xác định,,0,1000,0.000000,0
+bdd_val,lighting,unmatched,Thiếu nhãn ánh sáng,,1000,1000,100.000000,795909569
+bdd_val,lighting,all,Tất cả,,1000,1000,100.000000,795909569
+pilot,clock,morning,Sáng,06:00–11:59,109,500,21.800000,79712264
+pilot,clock,afternoon,Chiều,12:00–17:59,135,500,27.000000,98939279
+pilot,clock,evening_night,Tối và đêm,18:00–05:59,40,500,8.000000,27328687
+pilot,clock,unknown_clock,Thiếu giờ,,216,500,43.200000,169422100
+pilot,clock,all,Tất cả,,500,500,100.000000,375402330
+pilot,lighting,daytime,Ban ngày,,244,500,48.800000,177181957
+pilot,lighting,dawn/dusk,Bình minh/chạng vạng,,31,500,6.200000,23988480
+pilot,lighting,night,Ban đêm,,9,500,1.800000,4809793
+pilot,lighting,undefined,Nhãn không xác định,,0,500,0.000000,0
+pilot,lighting,unmatched,Thiếu nhãn ánh sáng,,216,500,43.200000,169422100
+pilot,lighting,all,Tất cả,,500,500,100.000000,375402330
+pilot_train,clock,morning,Sáng,06:00–11:59,90,400,22.500000,66212835
+pilot_train,clock,afternoon,Chiều,12:00–17:59,103,400,25.750000,75626772
+pilot_train,clock,evening_night,Tối và đêm,18:00–05:59,33,400,8.250000,23098311
+pilot_train,clock,unknown_clock,Thiếu giờ,,174,400,43.500000,137123052
+pilot_train,clock,all,Tất cả,,400,400,100.000000,302060970
+pilot_train,lighting,daytime,Ban ngày,,196,400,49.000000,142690222
+pilot_train,lighting,dawn/dusk,Bình minh/chạng vạng,,23,400,5.750000,18403377
+pilot_train,lighting,night,Ban đêm,,7,400,1.750000,3844319
+pilot_train,lighting,undefined,Nhãn không xác định,,0,400,0.000000,0
+pilot_train,lighting,unmatched,Thiếu nhãn ánh sáng,,174,400,43.500000,137123052
+pilot_train,lighting,all,Tất cả,,400,400,100.000000,302060970
+pilot_val,clock,morning,Sáng,06:00–11:59,19,100,19.000000,13499429
+pilot_val,clock,afternoon,Chiều,12:00–17:59,32,100,32.000000,23312507
+pilot_val,clock,evening_night,Tối và đêm,18:00–05:59,7,100,7.000000,4230376
+pilot_val,clock,unknown_clock,Thiếu giờ,,42,100,42.000000,32299048
+pilot_val,clock,all,Tất cả,,100,100,100.000000,73341360
+pilot_val,lighting,daytime,Ban ngày,,48,100,48.000000,34491735
+pilot_val,lighting,dawn/dusk,Bình minh/chạng vạng,,8,100,8.000000,5585103
+pilot_val,lighting,night,Ban đêm,,2,100,2.000000,965474
+pilot_val,lighting,undefined,Nhãn không xác định,,0,100,0.000000,0
+pilot_val,lighting,unmatched,Thiếu nhãn ánh sáng,,42,100,42.000000,32299048
+pilot_val,lighting,all,Tất cả,,100,100,100.000000,73341360

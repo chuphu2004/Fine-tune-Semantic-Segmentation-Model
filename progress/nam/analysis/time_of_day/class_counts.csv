@@ -1,0 +1,1255 @@
+﻿scope,group_basis,group,class_id,class_name,group_images,images_with_class,pct_images_in_group_with_class,class_pixels,group_valid_pixels,pct_valid_pixels_in_group_for_class
+all_labeled,clock,morning,0,road,1225,1210,98.775510,243002052,888208108,27.358684
+all_labeled,clock,morning,1,sidewalk,1225,904,73.795918,29146534,888208108,3.281498
+all_labeled,clock,morning,2,building,1225,1114,90.938776,158693323,888208108,17.866683
+all_labeled,clock,morning,3,wall,1225,226,18.448980,6584943,888208108,0.741374
+all_labeled,clock,morning,4,fence,1225,421,34.367347,12920586,888208108,1.454680
+all_labeled,clock,morning,5,pole,1225,1166,95.183673,12553960,888208108,1.413403
+all_labeled,clock,morning,6,traffic light,1225,599,48.897959,2970822,888208108,0.334474
+all_labeled,clock,morning,7,traffic sign,1225,905,73.877551,4651278,888208108,0.523670
+all_labeled,clock,morning,8,vegetation,1225,1130,92.244898,146139512,888208108,16.453296
+all_labeled,clock,morning,9,terrain,1225,437,35.673469,10962153,888208108,1.234187
+all_labeled,clock,morning,10,sky,1225,1161,94.775510,154982182,888208108,17.448859
+all_labeled,clock,morning,11,person,1225,456,37.224490,2833950,888208108,0.319064
+all_labeled,clock,morning,12,rider,1225,74,6.040816,287175,888208108,0.032332
+all_labeled,clock,morning,13,car,1225,1199,97.877551,82924295,888208108,9.336134
+all_labeled,clock,morning,14,truck,1225,372,30.367347,12094997,888208108,1.361730
+all_labeled,clock,morning,15,bus,1225,220,17.959184,5888214,888208108,0.662932
+all_labeled,clock,morning,16,train,1225,15,1.224490,328633,888208108,0.037000
+all_labeled,clock,morning,17,motorcycle,1225,59,4.816327,341539,888208108,0.038453
+all_labeled,clock,morning,18,bicycle,1225,99,8.081633,901960,888208108,0.101548
+all_labeled,clock,afternoon,0,road,1646,1631,99.088700,317477549,1197948352,26.501773
+all_labeled,clock,afternoon,1,sidewalk,1646,1167,70.899149,34116065,1197948352,2.847874
+all_labeled,clock,afternoon,2,building,1646,1507,91.555286,221592793,1197948352,18.497692
+all_labeled,clock,afternoon,3,wall,1646,311,18.894289,8375710,1197948352,0.699171
+all_labeled,clock,afternoon,4,fence,1646,548,33.292831,17507686,1197948352,1.461473
+all_labeled,clock,afternoon,5,pole,1646,1573,95.565006,15462894,1197948352,1.290781
+all_labeled,clock,afternoon,6,traffic light,1646,810,49.210207,3127110,1197948352,0.261039
+all_labeled,clock,afternoon,7,traffic sign,1646,1251,76.002430,6827320,1197948352,0.569918
+all_labeled,clock,afternoon,8,vegetation,1646,1531,93.013366,188101291,1197948352,15.701953
+all_labeled,clock,afternoon,9,terrain,1646,549,33.353584,15143964,1197948352,1.264158
+all_labeled,clock,afternoon,10,sky,1646,1562,94.896719,210508228,1197948352,17.572396
+all_labeled,clock,afternoon,11,person,1646,651,39.550425,5076172,1197948352,0.423739
+all_labeled,clock,afternoon,12,rider,1646,130,7.897934,444083,1197948352,0.037070
+all_labeled,clock,afternoon,13,car,1646,1623,98.602673,128089714,1197948352,10.692424
+all_labeled,clock,afternoon,14,truck,1646,456,27.703524,14763171,1197948352,1.232371
+all_labeled,clock,afternoon,15,bus,1646,295,17.922236,10182182,1197948352,0.849968
+all_labeled,clock,afternoon,16,train,1646,9,0.546780,98012,1197948352,0.008182
+all_labeled,clock,afternoon,17,motorcycle,1646,93,5.650061,417166,1197948352,0.034823
+all_labeled,clock,afternoon,18,bicycle,1646,146,8.869988,637242,1197948352,0.053194
+all_labeled,clock,evening_night,0,road,552,547,99.094203,117552462,373402782,31.481410
+all_labeled,clock,evening_night,1,sidewalk,552,354,64.130435,9569055,373402782,2.562663
+all_labeled,clock,evening_night,2,building,552,477,86.413043,72329926,373402782,19.370484
+all_labeled,clock,evening_night,3,wall,552,89,16.123188,3521971,373402782,0.943210
+all_labeled,clock,evening_night,4,fence,552,141,25.543478,4698253,373402782,1.258227
+all_labeled,clock,evening_night,5,pole,552,504,91.304348,4272537,373402782,1.144217
+all_labeled,clock,evening_night,6,traffic light,552,261,47.282609,1547476,373402782,0.414425
+all_labeled,clock,evening_night,7,traffic sign,552,395,71.557971,1756529,373402782,0.470411
+all_labeled,clock,evening_night,8,vegetation,552,441,79.891304,50211537,373402782,13.447017
+all_labeled,clock,evening_night,9,terrain,552,132,23.913043,3522820,373402782,0.943437
+all_labeled,clock,evening_night,10,sky,552,430,77.898551,54828270,373402782,14.683412
+all_labeled,clock,evening_night,11,person,552,174,31.521739,1029761,373402782,0.275778
+all_labeled,clock,evening_night,12,rider,552,38,6.884058,169534,373402782,0.045402
+all_labeled,clock,evening_night,13,car,552,535,96.920290,41666417,373402782,11.158572
+all_labeled,clock,evening_night,14,truck,552,79,14.311594,2766609,373402782,0.740918
+all_labeled,clock,evening_night,15,bus,552,63,11.413043,2992958,373402782,0.801536
+all_labeled,clock,evening_night,16,train,552,3,0.543478,11278,373402782,0.003020
+all_labeled,clock,evening_night,17,motorcycle,552,28,5.072464,122924,373402782,0.032920
+all_labeled,clock,evening_night,18,bicycle,552,43,7.789855,832465,373402782,0.222940
+all_labeled,clock,unknown_clock,0,road,4577,4481,97.902556,908785999,3579646073,25.387594
+all_labeled,clock,unknown_clock,1,sidewalk,4577,2974,64.977059,77191501,3579646073,2.156400
+all_labeled,clock,unknown_clock,2,building,4577,3984,87.043915,539688763,3579646073,15.076596
+all_labeled,clock,unknown_clock,3,wall,4577,570,12.453572,15684638,3579646073,0.438162
+all_labeled,clock,unknown_clock,4,fence,4577,1271,27.769281,38715896,3579646073,1.081557
+all_labeled,clock,unknown_clock,5,pole,4577,4367,95.411842,36202126,3579646073,1.011333
+all_labeled,clock,unknown_clock,6,traffic light,4577,2154,47.061394,5203836,3579646073,0.145373
+all_labeled,clock,unknown_clock,7,traffic sign,4577,3497,76.403758,10785119,3579646073,0.301290
+all_labeled,clock,unknown_clock,8,vegetation,4577,4278,93.467337,609076350,3579646073,17.014988
+all_labeled,clock,unknown_clock,9,terrain,4577,1828,39.938825,45243725,3579646073,1.263916
+all_labeled,clock,unknown_clock,10,sky,4577,4460,97.443740,861543432,3579646073,24.067838
+all_labeled,clock,unknown_clock,11,person,4577,1526,33.340616,9540981,3579646073,0.266534
+all_labeled,clock,unknown_clock,12,rider,4577,156,3.408346,511009,3579646073,0.014275
+all_labeled,clock,unknown_clock,13,car,4577,4424,96.657199,354081616,3579646073,9.891526
+all_labeled,clock,unknown_clock,14,truck,4577,1563,34.149006,42386762,3579646073,1.184105
+all_labeled,clock,unknown_clock,15,bus,4577,608,13.283810,22494817,3579646073,0.628409
+all_labeled,clock,unknown_clock,16,train,4577,27,0.589906,557033,3579646073,0.015561
+all_labeled,clock,unknown_clock,17,motorcycle,4577,128,2.796592,890783,3579646073,0.024885
+all_labeled,clock,unknown_clock,18,bicycle,4577,202,4.413371,1061687,3579646073,0.029659
+all_labeled,clock,all,0,road,8000,7869,98.362500,1586818062,6039205315,26.275279
+all_labeled,clock,all,1,sidewalk,8000,5399,67.487500,150023155,6039205315,2.484154
+all_labeled,clock,all,2,building,8000,7082,88.525000,992304805,6039205315,16.431049
+all_labeled,clock,all,3,wall,8000,1196,14.950000,34167262,6039205315,0.565758
+all_labeled,clock,all,4,fence,8000,2381,29.762500,73842421,6039205315,1.222718
+all_labeled,clock,all,5,pole,8000,7610,95.125000,68491517,6039205315,1.134115
+all_labeled,clock,all,6,traffic light,8000,3824,47.800000,12849244,6039205315,0.212764
+all_labeled,clock,all,7,traffic sign,8000,6048,75.600000,24020246,6039205315,0.397739
+all_labeled,clock,all,8,vegetation,8000,7380,92.250000,993528690,6039205315,16.451315
+all_labeled,clock,all,9,terrain,8000,2946,36.825000,74872662,6039205315,1.239777
+all_labeled,clock,all,10,sky,8000,7613,95.162500,1281862112,6039205315,21.225675
+all_labeled,clock,all,11,person,8000,2807,35.087500,18480864,6039205315,0.306015
+all_labeled,clock,all,12,rider,8000,398,4.975000,1411801,6039205315,0.023377
+all_labeled,clock,all,13,car,8000,7781,97.262500,606762042,6039205315,10.047051
+all_labeled,clock,all,14,truck,8000,2470,30.875000,72011539,6039205315,1.192401
+all_labeled,clock,all,15,bus,8000,1186,14.825000,41558171,6039205315,0.688140
+all_labeled,clock,all,16,train,8000,54,0.675000,994956,6039205315,0.016475
+all_labeled,clock,all,17,motorcycle,8000,308,3.850000,1772412,6039205315,0.029348
+all_labeled,clock,all,18,bicycle,8000,490,6.125000,3433354,6039205315,0.056851
+all_labeled,lighting,daytime,0,road,2905,2877,99.036145,569125213,2102390682,27.070383
+all_labeled,lighting,daytime,1,sidewalk,2905,2091,71.979346,62999707,2102390682,2.996575
+all_labeled,lighting,daytime,2,building,2905,2657,91.462995,389759126,2102390682,18.538853
+all_labeled,lighting,daytime,3,wall,2905,552,19.001721,15476085,2102390682,0.736118
+all_labeled,lighting,daytime,4,fence,2905,967,33.287435,29914283,2102390682,1.422870
+all_labeled,lighting,daytime,5,pole,2905,2771,95.387263,27409188,2102390682,1.303715
+all_labeled,lighting,daytime,6,traffic light,2905,1432,49.294320,5581671,2102390682,0.265492
+all_labeled,lighting,daytime,7,traffic sign,2905,2198,75.662651,11278064,2102390682,0.536440
+all_labeled,lighting,daytime,8,vegetation,2905,2694,92.736661,336266184,2102390682,15.994467
+all_labeled,lighting,daytime,9,terrain,2905,977,33.631670,25382181,2102390682,1.207301
+all_labeled,lighting,daytime,10,sky,2905,2761,95.043029,352693607,2102390682,16.775836
+all_labeled,lighting,daytime,11,person,2905,1149,39.552496,8256116,2102390682,0.392701
+all_labeled,lighting,daytime,12,rider,2905,216,7.435456,736131,2102390682,0.035014
+all_labeled,lighting,daytime,13,car,2905,2859,98.416523,219800500,2102390682,10.454789
+all_labeled,lighting,daytime,14,truck,2905,818,28.158348,27457784,2102390682,1.306027
+all_labeled,lighting,daytime,15,bus,2905,531,18.278830,17605979,2102390682,0.837427
+all_labeled,lighting,daytime,16,train,2905,25,0.860585,406891,2102390682,0.019354
+all_labeled,lighting,daytime,17,motorcycle,2905,160,5.507745,750028,2102390682,0.035675
+all_labeled,lighting,daytime,18,bicycle,2905,255,8.777969,1491944,2102390682,0.070964
+all_labeled,lighting,dawn/dusk,0,road,380,376,98.947368,75447852,282066327,26.748266
+all_labeled,lighting,dawn/dusk,1,sidewalk,380,254,66.842105,7330314,282066327,2.598791
+all_labeled,lighting,dawn/dusk,2,building,380,347,91.315789,45272937,282066327,16.050458
+all_labeled,lighting,dawn/dusk,3,wall,380,61,16.052632,1793217,282066327,0.635743
+all_labeled,lighting,dawn/dusk,4,fence,380,130,34.210526,4562306,282066327,1.617459
+all_labeled,lighting,dawn/dusk,5,pole,380,369,97.105263,3836203,282066327,1.360036
+all_labeled,lighting,dawn/dusk,6,traffic light,380,197,51.842105,1335185,282066327,0.473359
+all_labeled,lighting,dawn/dusk,7,traffic sign,380,274,72.105263,1243921,282066327,0.441003
+all_labeled,lighting,dawn/dusk,8,vegetation,380,343,90.263158,43810552,282066327,15.532004
+all_labeled,lighting,dawn/dusk,9,terrain,380,130,34.210526,3584702,282066327,1.270872
+all_labeled,lighting,dawn/dusk,10,sky,380,362,95.263158,64235035,282066327,22.773025
+all_labeled,lighting,dawn/dusk,11,person,380,115,30.263158,566492,282066327,0.200836
+all_labeled,lighting,dawn/dusk,12,rider,380,23,6.052632,140257,282066327,0.049725
+all_labeled,lighting,dawn/dusk,13,car,380,371,97.631579,25409907,282066327,9.008487
+all_labeled,lighting,dawn/dusk,14,truck,380,82,21.578947,1563998,282066327,0.554479
+all_labeled,lighting,dawn/dusk,15,bus,380,43,11.315789,1438433,282066327,0.509963
+all_labeled,lighting,dawn/dusk,16,train,380,1,0.263158,21427,282066327,0.007596
+all_labeled,lighting,dawn/dusk,17,motorcycle,380,19,5.000000,112011,282066327,0.039711
+all_labeled,lighting,dawn/dusk,18,bicycle,380,27,7.105263,361578,282066327,0.128189
+all_labeled,lighting,night,0,road,137,134,97.810219,33804645,77886652,43.402360
+all_labeled,lighting,night,1,sidewalk,137,80,58.394161,2474614,77886652,3.177199
+all_labeled,lighting,night,2,building,137,97,70.802920,18271113,77886652,23.458593
+all_labeled,lighting,night,3,wall,137,13,9.489051,1213322,77886652,1.557805
+all_labeled,lighting,night,4,fence,137,15,10.948905,664134,77886652,0.852693
+all_labeled,lighting,night,5,pole,137,108,78.832117,1053331,77886652,1.352390
+all_labeled,lighting,night,6,traffic light,137,41,29.927007,728841,77886652,0.935771
+all_labeled,lighting,night,7,traffic sign,137,79,57.664234,713274,77886652,0.915785
+all_labeled,lighting,night,8,vegetation,137,69,50.364964,5181160,77886652,6.652180
+all_labeled,lighting,night,9,terrain,137,12,8.759124,664166,77886652,0.852734
+all_labeled,lighting,night,10,sky,137,35,25.547445,3825069,77886652,4.911071
+all_labeled,lighting,night,11,person,137,18,13.138686,117818,77886652,0.151269
+all_labeled,lighting,night,12,rider,137,3,2.189781,24404,77886652,0.031333
+all_labeled,lighting,night,13,car,137,126,91.970803,7981206,77886652,10.247206
+all_labeled,lighting,night,14,truck,137,8,5.839416,603273,77886652,0.774552
+all_labeled,lighting,night,15,bus,137,4,2.919708,18942,77886652,0.024320
+all_labeled,lighting,night,16,train,137,1,0.729927,9605,77886652,0.012332
+all_labeled,lighting,night,17,motorcycle,137,1,0.729927,19590,77886652,0.025152
+all_labeled,lighting,night,18,bicycle,137,6,4.379562,518145,77886652,0.665255
+all_labeled,lighting,undefined,0,road,8,7,87.500000,949871,2357538,40.290803
+all_labeled,lighting,undefined,1,sidewalk,8,4,50.000000,74040,2357538,3.140564
+all_labeled,lighting,undefined,2,building,8,3,37.500000,449233,2357538,19.055175
+all_labeled,lighting,undefined,3,wall,8,0,0.000000,0,2357538,0.000000
+all_labeled,lighting,undefined,4,fence,8,1,12.500000,12381,2357538,0.525167
+all_labeled,lighting,undefined,5,pole,8,0,0.000000,0,2357538,0.000000
+all_labeled,lighting,undefined,6,traffic light,8,1,12.500000,198,2357538,0.008399
+all_labeled,lighting,undefined,7,traffic sign,8,1,12.500000,361,2357538,0.015313
+all_labeled,lighting,undefined,8,vegetation,8,1,12.500000,66829,2357538,2.834694
+all_labeled,lighting,undefined,9,terrain,8,1,12.500000,24439,2357538,1.036632
+all_labeled,lighting,undefined,10,sky,8,0,0.000000,0,2357538,0.000000
+all_labeled,lighting,undefined,11,person,8,1,12.500000,81328,2357538,3.449700
+all_labeled,lighting,undefined,12,rider,8,0,0.000000,0,2357538,0.000000
+all_labeled,lighting,undefined,13,car,8,8,100.000000,698858,2357538,29.643552
+all_labeled,lighting,undefined,14,truck,8,0,0.000000,0,2357538,0.000000
+all_labeled,lighting,undefined,15,bus,8,0,0.000000,0,2357538,0.000000
+all_labeled,lighting,undefined,16,train,8,0,0.000000,0,2357538,0.000000
+all_labeled,lighting,undefined,17,motorcycle,8,0,0.000000,0,2357538,0.000000
+all_labeled,lighting,undefined,18,bicycle,8,0,0.000000,0,2357538,0.000000
+all_labeled,lighting,unmatched,0,road,4570,4475,97.921225,907490481,3574504116,25.387871
+all_labeled,lighting,unmatched,1,sidewalk,4570,2970,64.989059,77144480,3574504116,2.158187
+all_labeled,lighting,unmatched,2,building,4570,3978,87.045952,538552396,3574504116,15.066493
+all_labeled,lighting,unmatched,3,wall,4570,570,12.472648,15684638,3574504116,0.438792
+all_labeled,lighting,unmatched,4,fence,4570,1268,27.746171,38689317,3574504116,1.082369
+all_labeled,lighting,unmatched,5,pole,4570,4362,95.448578,36192795,3574504116,1.012526
+all_labeled,lighting,unmatched,6,traffic light,4570,2153,47.111597,5203349,3574504116,0.145568
+all_labeled,lighting,unmatched,7,traffic sign,4570,3496,76.498906,10784626,3574504116,0.301710
+all_labeled,lighting,unmatched,8,vegetation,4570,4273,93.501094,608203965,3574504116,17.015058
+all_labeled,lighting,unmatched,9,terrain,4570,1826,39.956236,45217174,3574504116,1.264992
+all_labeled,lighting,unmatched,10,sky,4570,4455,97.483589,861108401,3574504116,24.090290
+all_labeled,lighting,unmatched,11,person,4570,1524,33.347921,9459110,3574504116,0.264627
+all_labeled,lighting,unmatched,12,rider,4570,156,3.413567,511009,3574504116,0.014296
+all_labeled,lighting,unmatched,13,car,4570,4417,96.652079,352871571,3574504116,9.871903
+all_labeled,lighting,unmatched,14,truck,4570,1562,34.179431,42386484,3574504116,1.185800
+all_labeled,lighting,unmatched,15,bus,4570,608,13.304158,22494817,3574504116,0.629313
+all_labeled,lighting,unmatched,16,train,4570,27,0.590810,557033,3574504116,0.015584
+all_labeled,lighting,unmatched,17,motorcycle,4570,128,2.800875,890783,3574504116,0.024920
+all_labeled,lighting,unmatched,18,bicycle,4570,202,4.420131,1061687,3574504116,0.029702
+all_labeled,lighting,all,0,road,8000,7869,98.362500,1586818062,6039205315,26.275279
+all_labeled,lighting,all,1,sidewalk,8000,5399,67.487500,150023155,6039205315,2.484154
+all_labeled,lighting,all,2,building,8000,7082,88.525000,992304805,6039205315,16.431049
+all_labeled,lighting,all,3,wall,8000,1196,14.950000,34167262,6039205315,0.565758
+all_labeled,lighting,all,4,fence,8000,2381,29.762500,73842421,6039205315,1.222718
+all_labeled,lighting,all,5,pole,8000,7610,95.125000,68491517,6039205315,1.134115
+all_labeled,lighting,all,6,traffic light,8000,3824,47.800000,12849244,6039205315,0.212764
+all_labeled,lighting,all,7,traffic sign,8000,6048,75.600000,24020246,6039205315,0.397739
+all_labeled,lighting,all,8,vegetation,8000,7380,92.250000,993528690,6039205315,16.451315
+all_labeled,lighting,all,9,terrain,8000,2946,36.825000,74872662,6039205315,1.239777
+all_labeled,lighting,all,10,sky,8000,7613,95.162500,1281862112,6039205315,21.225675
+all_labeled,lighting,all,11,person,8000,2807,35.087500,18480864,6039205315,0.306015
+all_labeled,lighting,all,12,rider,8000,398,4.975000,1411801,6039205315,0.023377
+all_labeled,lighting,all,13,car,8000,7781,97.262500,606762042,6039205315,10.047051
+all_labeled,lighting,all,14,truck,8000,2470,30.875000,72011539,6039205315,1.192401
+all_labeled,lighting,all,15,bus,8000,1186,14.825000,41558171,6039205315,0.688140
+all_labeled,lighting,all,16,train,8000,54,0.675000,994956,6039205315,0.016475
+all_labeled,lighting,all,17,motorcycle,8000,308,3.850000,1772412,6039205315,0.029348
+all_labeled,lighting,all,18,bicycle,8000,490,6.125000,3433354,6039205315,0.056851
+bdd_train,clock,morning,0,road,1225,1210,98.775510,243002052,888208108,27.358684
+bdd_train,clock,morning,1,sidewalk,1225,904,73.795918,29146534,888208108,3.281498
+bdd_train,clock,morning,2,building,1225,1114,90.938776,158693323,888208108,17.866683
+bdd_train,clock,morning,3,wall,1225,226,18.448980,6584943,888208108,0.741374
+bdd_train,clock,morning,4,fence,1225,421,34.367347,12920586,888208108,1.454680
+bdd_train,clock,morning,5,pole,1225,1166,95.183673,12553960,888208108,1.413403
+bdd_train,clock,morning,6,traffic light,1225,599,48.897959,2970822,888208108,0.334474
+bdd_train,clock,morning,7,traffic sign,1225,905,73.877551,4651278,888208108,0.523670
+bdd_train,clock,morning,8,vegetation,1225,1130,92.244898,146139512,888208108,16.453296
+bdd_train,clock,morning,9,terrain,1225,437,35.673469,10962153,888208108,1.234187
+bdd_train,clock,morning,10,sky,1225,1161,94.775510,154982182,888208108,17.448859
+bdd_train,clock,morning,11,person,1225,456,37.224490,2833950,888208108,0.319064
+bdd_train,clock,morning,12,rider,1225,74,6.040816,287175,888208108,0.032332
+bdd_train,clock,morning,13,car,1225,1199,97.877551,82924295,888208108,9.336134
+bdd_train,clock,morning,14,truck,1225,372,30.367347,12094997,888208108,1.361730
+bdd_train,clock,morning,15,bus,1225,220,17.959184,5888214,888208108,0.662932
+bdd_train,clock,morning,16,train,1225,15,1.224490,328633,888208108,0.037000
+bdd_train,clock,morning,17,motorcycle,1225,59,4.816327,341539,888208108,0.038453
+bdd_train,clock,morning,18,bicycle,1225,99,8.081633,901960,888208108,0.101548
+bdd_train,clock,afternoon,0,road,1646,1631,99.088700,317477549,1197948352,26.501773
+bdd_train,clock,afternoon,1,sidewalk,1646,1167,70.899149,34116065,1197948352,2.847874
+bdd_train,clock,afternoon,2,building,1646,1507,91.555286,221592793,1197948352,18.497692
+bdd_train,clock,afternoon,3,wall,1646,311,18.894289,8375710,1197948352,0.699171
+bdd_train,clock,afternoon,4,fence,1646,548,33.292831,17507686,1197948352,1.461473
+bdd_train,clock,afternoon,5,pole,1646,1573,95.565006,15462894,1197948352,1.290781
+bdd_train,clock,afternoon,6,traffic light,1646,810,49.210207,3127110,1197948352,0.261039
+bdd_train,clock,afternoon,7,traffic sign,1646,1251,76.002430,6827320,1197948352,0.569918
+bdd_train,clock,afternoon,8,vegetation,1646,1531,93.013366,188101291,1197948352,15.701953
+bdd_train,clock,afternoon,9,terrain,1646,549,33.353584,15143964,1197948352,1.264158
+bdd_train,clock,afternoon,10,sky,1646,1562,94.896719,210508228,1197948352,17.572396
+bdd_train,clock,afternoon,11,person,1646,651,39.550425,5076172,1197948352,0.423739
+bdd_train,clock,afternoon,12,rider,1646,130,7.897934,444083,1197948352,0.037070
+bdd_train,clock,afternoon,13,car,1646,1623,98.602673,128089714,1197948352,10.692424
+bdd_train,clock,afternoon,14,truck,1646,456,27.703524,14763171,1197948352,1.232371
+bdd_train,clock,afternoon,15,bus,1646,295,17.922236,10182182,1197948352,0.849968
+bdd_train,clock,afternoon,16,train,1646,9,0.546780,98012,1197948352,0.008182
+bdd_train,clock,afternoon,17,motorcycle,1646,93,5.650061,417166,1197948352,0.034823
+bdd_train,clock,afternoon,18,bicycle,1646,146,8.869988,637242,1197948352,0.053194
+bdd_train,clock,evening_night,0,road,552,547,99.094203,117552462,373402782,31.481410
+bdd_train,clock,evening_night,1,sidewalk,552,354,64.130435,9569055,373402782,2.562663
+bdd_train,clock,evening_night,2,building,552,477,86.413043,72329926,373402782,19.370484
+bdd_train,clock,evening_night,3,wall,552,89,16.123188,3521971,373402782,0.943210
+bdd_train,clock,evening_night,4,fence,552,141,25.543478,4698253,373402782,1.258227
+bdd_train,clock,evening_night,5,pole,552,504,91.304348,4272537,373402782,1.144217
+bdd_train,clock,evening_night,6,traffic light,552,261,47.282609,1547476,373402782,0.414425
+bdd_train,clock,evening_night,7,traffic sign,552,395,71.557971,1756529,373402782,0.470411
+bdd_train,clock,evening_night,8,vegetation,552,441,79.891304,50211537,373402782,13.447017
+bdd_train,clock,evening_night,9,terrain,552,132,23.913043,3522820,373402782,0.943437
+bdd_train,clock,evening_night,10,sky,552,430,77.898551,54828270,373402782,14.683412
+bdd_train,clock,evening_night,11,person,552,174,31.521739,1029761,373402782,0.275778
+bdd_train,clock,evening_night,12,rider,552,38,6.884058,169534,373402782,0.045402
+bdd_train,clock,evening_night,13,car,552,535,96.920290,41666417,373402782,11.158572
+bdd_train,clock,evening_night,14,truck,552,79,14.311594,2766609,373402782,0.740918
+bdd_train,clock,evening_night,15,bus,552,63,11.413043,2992958,373402782,0.801536
+bdd_train,clock,evening_night,16,train,552,3,0.543478,11278,373402782,0.003020
+bdd_train,clock,evening_night,17,motorcycle,552,28,5.072464,122924,373402782,0.032920
+bdd_train,clock,evening_night,18,bicycle,552,43,7.789855,832465,373402782,0.222940
+bdd_train,clock,unknown_clock,0,road,3577,3489,97.539838,709722236,2783736504,25.495309
+bdd_train,clock,unknown_clock,1,sidewalk,3577,2242,62.678222,58296065,2783736504,2.094166
+bdd_train,clock,unknown_clock,2,building,3577,3091,86.413195,402518554,2783736504,14.459650
+bdd_train,clock,unknown_clock,3,wall,3577,451,12.608331,12401908,2783736504,0.445513
+bdd_train,clock,unknown_clock,4,fence,3577,1030,28.795080,31296251,2783736504,1.124253
+bdd_train,clock,unknown_clock,5,pole,3577,3405,95.191501,27271286,2783736504,0.979665
+bdd_train,clock,unknown_clock,6,traffic light,3577,1624,45.401174,3955003,2783736504,0.142075
+bdd_train,clock,unknown_clock,7,traffic sign,3577,2720,76.041375,8659546,2783736504,0.311076
+bdd_train,clock,unknown_clock,8,vegetation,3577,3319,92.787252,466900125,2783736504,16.772425
+bdd_train,clock,unknown_clock,9,terrain,3577,1445,40.396981,36848919,2783736504,1.323722
+bdd_train,clock,unknown_clock,10,sky,3577,3482,97.344143,695785481,2783736504,24.994660
+bdd_train,clock,unknown_clock,11,person,3577,1148,32.093933,7261117,2783736504,0.260841
+bdd_train,clock,unknown_clock,12,rider,3577,117,3.270897,419987,2783736504,0.015087
+bdd_train,clock,unknown_clock,13,car,3577,3453,96.533408,270638407,2783736504,9.722127
+bdd_train,clock,unknown_clock,14,truck,3577,1231,34.414314,33025451,2783736504,1.186371
+bdd_train,clock,unknown_clock,15,bus,3577,472,13.195415,16699733,2783736504,0.599904
+bdd_train,clock,unknown_clock,16,train,3577,20,0.559128,448028,2783736504,0.016094
+bdd_train,clock,unknown_clock,17,motorcycle,3577,86,2.404249,672322,2783736504,0.024152
+bdd_train,clock,unknown_clock,18,bicycle,3577,157,4.389153,916085,2783736504,0.032908
+bdd_train,clock,all,0,road,7000,6877,98.242857,1387754299,5243295746,26.467214
+bdd_train,clock,all,1,sidewalk,7000,4667,66.671429,131127719,5243295746,2.500864
+bdd_train,clock,all,2,building,7000,6189,88.414286,855134596,5243295746,16.309105
+bdd_train,clock,all,3,wall,7000,1077,15.385714,30884532,5243295746,0.589029
+bdd_train,clock,all,4,fence,7000,2140,30.571429,66422776,5243295746,1.266813
+bdd_train,clock,all,5,pole,7000,6648,94.971429,59560677,5243295746,1.135940
+bdd_train,clock,all,6,traffic light,7000,3294,47.057143,11600411,5243295746,0.221243
+bdd_train,clock,all,7,traffic sign,7000,5271,75.300000,21894673,5243295746,0.417575
+bdd_train,clock,all,8,vegetation,7000,6421,91.728571,851352465,5243295746,16.236972
+bdd_train,clock,all,9,terrain,7000,2563,36.614286,66477856,5243295746,1.267864
+bdd_train,clock,all,10,sky,7000,6635,94.785714,1116104161,5243295746,21.286310
+bdd_train,clock,all,11,person,7000,2429,34.700000,16201000,5243295746,0.308985
+bdd_train,clock,all,12,rider,7000,359,5.128571,1320779,5243295746,0.025190
+bdd_train,clock,all,13,car,7000,6810,97.285714,523318833,5243295746,9.980723
+bdd_train,clock,all,14,truck,7000,2138,30.542857,62650228,5243295746,1.194864
+bdd_train,clock,all,15,bus,7000,1050,15.000000,35763087,5243295746,0.682073
+bdd_train,clock,all,16,train,7000,47,0.671429,885951,5243295746,0.016897
+bdd_train,clock,all,17,motorcycle,7000,266,3.800000,1553951,5243295746,0.029637
+bdd_train,clock,all,18,bicycle,7000,445,6.357143,3287752,5243295746,0.062704
+bdd_train,lighting,daytime,0,road,2905,2877,99.036145,569125213,2102390682,27.070383
+bdd_train,lighting,daytime,1,sidewalk,2905,2091,71.979346,62999707,2102390682,2.996575
+bdd_train,lighting,daytime,2,building,2905,2657,91.462995,389759126,2102390682,18.538853
+bdd_train,lighting,daytime,3,wall,2905,552,19.001721,15476085,2102390682,0.736118
+bdd_train,lighting,daytime,4,fence,2905,967,33.287435,29914283,2102390682,1.422870
+bdd_train,lighting,daytime,5,pole,2905,2771,95.387263,27409188,2102390682,1.303715
+bdd_train,lighting,daytime,6,traffic light,2905,1432,49.294320,5581671,2102390682,0.265492
+bdd_train,lighting,daytime,7,traffic sign,2905,2198,75.662651,11278064,2102390682,0.536440
+bdd_train,lighting,daytime,8,vegetation,2905,2694,92.736661,336266184,2102390682,15.994467
+bdd_train,lighting,daytime,9,terrain,2905,977,33.631670,25382181,2102390682,1.207301
+bdd_train,lighting,daytime,10,sky,2905,2761,95.043029,352693607,2102390682,16.775836
+bdd_train,lighting,daytime,11,person,2905,1149,39.552496,8256116,2102390682,0.392701
+bdd_train,lighting,daytime,12,rider,2905,216,7.435456,736131,2102390682,0.035014
+bdd_train,lighting,daytime,13,car,2905,2859,98.416523,219800500,2102390682,10.454789
+bdd_train,lighting,daytime,14,truck,2905,818,28.158348,27457784,2102390682,1.306027
+bdd_train,lighting,daytime,15,bus,2905,531,18.278830,17605979,2102390682,0.837427
+bdd_train,lighting,daytime,16,train,2905,25,0.860585,406891,2102390682,0.019354
+bdd_train,lighting,daytime,17,motorcycle,2905,160,5.507745,750028,2102390682,0.035675
+bdd_train,lighting,daytime,18,bicycle,2905,255,8.777969,1491944,2102390682,0.070964
+bdd_train,lighting,dawn/dusk,0,road,380,376,98.947368,75447852,282066327,26.748266
+bdd_train,lighting,dawn/dusk,1,sidewalk,380,254,66.842105,7330314,282066327,2.598791
+bdd_train,lighting,dawn/dusk,2,building,380,347,91.315789,45272937,282066327,16.050458
+bdd_train,lighting,dawn/dusk,3,wall,380,61,16.052632,1793217,282066327,0.635743
+bdd_train,lighting,dawn/dusk,4,fence,380,130,34.210526,4562306,282066327,1.617459
+bdd_train,lighting,dawn/dusk,5,pole,380,369,97.105263,3836203,282066327,1.360036
+bdd_train,lighting,dawn/dusk,6,traffic light,380,197,51.842105,1335185,282066327,0.473359
+bdd_train,lighting,dawn/dusk,7,traffic sign,380,274,72.105263,1243921,282066327,0.441003
+bdd_train,lighting,dawn/dusk,8,vegetation,380,343,90.263158,43810552,282066327,15.532004
+bdd_train,lighting,dawn/dusk,9,terrain,380,130,34.210526,3584702,282066327,1.270872
+bdd_train,lighting,dawn/dusk,10,sky,380,362,95.263158,64235035,282066327,22.773025
+bdd_train,lighting,dawn/dusk,11,person,380,115,30.263158,566492,282066327,0.200836
+bdd_train,lighting,dawn/dusk,12,rider,380,23,6.052632,140257,282066327,0.049725
+bdd_train,lighting,dawn/dusk,13,car,380,371,97.631579,25409907,282066327,9.008487
+bdd_train,lighting,dawn/dusk,14,truck,380,82,21.578947,1563998,282066327,0.554479
+bdd_train,lighting,dawn/dusk,15,bus,380,43,11.315789,1438433,282066327,0.509963
+bdd_train,lighting,dawn/dusk,16,train,380,1,0.263158,21427,282066327,0.007596
+bdd_train,lighting,dawn/dusk,17,motorcycle,380,19,5.000000,112011,282066327,0.039711
+bdd_train,lighting,dawn/dusk,18,bicycle,380,27,7.105263,361578,282066327,0.128189
+bdd_train,lighting,night,0,road,137,134,97.810219,33804645,77886652,43.402360
+bdd_train,lighting,night,1,sidewalk,137,80,58.394161,2474614,77886652,3.177199
+bdd_train,lighting,night,2,building,137,97,70.802920,18271113,77886652,23.458593
+bdd_train,lighting,night,3,wall,137,13,9.489051,1213322,77886652,1.557805
+bdd_train,lighting,night,4,fence,137,15,10.948905,664134,77886652,0.852693
+bdd_train,lighting,night,5,pole,137,108,78.832117,1053331,77886652,1.352390
+bdd_train,lighting,night,6,traffic light,137,41,29.927007,728841,77886652,0.935771
+bdd_train,lighting,night,7,traffic sign,137,79,57.664234,713274,77886652,0.915785
+bdd_train,lighting,night,8,vegetation,137,69,50.364964,5181160,77886652,6.652180
+bdd_train,lighting,night,9,terrain,137,12,8.759124,664166,77886652,0.852734
+bdd_train,lighting,night,10,sky,137,35,25.547445,3825069,77886652,4.911071
+bdd_train,lighting,night,11,person,137,18,13.138686,117818,77886652,0.151269
+bdd_train,lighting,night,12,rider,137,3,2.189781,24404,77886652,0.031333
+bdd_train,lighting,night,13,car,137,126,91.970803,7981206,77886652,10.247206
+bdd_train,lighting,night,14,truck,137,8,5.839416,603273,77886652,0.774552
+bdd_train,lighting,night,15,bus,137,4,2.919708,18942,77886652,0.024320
+bdd_train,lighting,night,16,train,137,1,0.729927,9605,77886652,0.012332
+bdd_train,lighting,night,17,motorcycle,137,1,0.729927,19590,77886652,0.025152
+bdd_train,lighting,night,18,bicycle,137,6,4.379562,518145,77886652,0.665255
+bdd_train,lighting,undefined,0,road,8,7,87.500000,949871,2357538,40.290803
+bdd_train,lighting,undefined,1,sidewalk,8,4,50.000000,74040,2357538,3.140564
+bdd_train,lighting,undefined,2,building,8,3,37.500000,449233,2357538,19.055175
+bdd_train,lighting,undefined,3,wall,8,0,0.000000,0,2357538,0.000000
+bdd_train,lighting,undefined,4,fence,8,1,12.500000,12381,2357538,0.525167
+bdd_train,lighting,undefined,5,pole,8,0,0.000000,0,2357538,0.000000
+bdd_train,lighting,undefined,6,traffic light,8,1,12.500000,198,2357538,0.008399
+bdd_train,lighting,undefined,7,traffic sign,8,1,12.500000,361,2357538,0.015313
+bdd_train,lighting,undefined,8,vegetation,8,1,12.500000,66829,2357538,2.834694
+bdd_train,lighting,undefined,9,terrain,8,1,12.500000,24439,2357538,1.036632
+bdd_train,lighting,undefined,10,sky,8,0,0.000000,0,2357538,0.000000
+bdd_train,lighting,undefined,11,person,8,1,12.500000,81328,2357538,3.449700
+bdd_train,lighting,undefined,12,rider,8,0,0.000000,0,2357538,0.000000
+bdd_train,lighting,undefined,13,car,8,8,100.000000,698858,2357538,29.643552
+bdd_train,lighting,undefined,14,truck,8,0,0.000000,0,2357538,0.000000
+bdd_train,lighting,undefined,15,bus,8,0,0.000000,0,2357538,0.000000
+bdd_train,lighting,undefined,16,train,8,0,0.000000,0,2357538,0.000000
+bdd_train,lighting,undefined,17,motorcycle,8,0,0.000000,0,2357538,0.000000
+bdd_train,lighting,undefined,18,bicycle,8,0,0.000000,0,2357538,0.000000
+bdd_train,lighting,unmatched,0,road,3570,3483,97.563025,708426718,2778594547,25.495865
+bdd_train,lighting,unmatched,1,sidewalk,3570,2238,62.689076,58249044,2778594547,2.096349
+bdd_train,lighting,unmatched,2,building,3570,3085,86.414566,401382187,2778594547,14.445511
+bdd_train,lighting,unmatched,3,wall,3570,451,12.633053,12401908,2778594547,0.446337
+bdd_train,lighting,unmatched,4,fence,3570,1027,28.767507,31269672,2778594547,1.125377
+bdd_train,lighting,unmatched,5,pole,3570,3400,95.238095,27261955,2778594547,0.981142
+bdd_train,lighting,unmatched,6,traffic light,3570,1623,45.462185,3954516,2778594547,0.142321
+bdd_train,lighting,unmatched,7,traffic sign,3570,2719,76.162465,8659053,2778594547,0.311634
+bdd_train,lighting,unmatched,8,vegetation,3570,3314,92.829132,466027740,2778594547,16.772067
+bdd_train,lighting,unmatched,9,terrain,3570,1443,40.420168,36822368,2778594547,1.325216
+bdd_train,lighting,unmatched,10,sky,3570,3477,97.394958,695350450,2778594547,25.025258
+bdd_train,lighting,unmatched,11,person,3570,1146,32.100840,7179246,2778594547,0.258377
+bdd_train,lighting,unmatched,12,rider,3570,117,3.277311,419987,2778594547,0.015115
+bdd_train,lighting,unmatched,13,car,3570,3446,96.526611,269428362,2778594547,9.696570
+bdd_train,lighting,unmatched,14,truck,3570,1230,34.453782,33025173,2778594547,1.188557
+bdd_train,lighting,unmatched,15,bus,3570,472,13.221289,16699733,2778594547,0.601014
+bdd_train,lighting,unmatched,16,train,3570,20,0.560224,448028,2778594547,0.016124
+bdd_train,lighting,unmatched,17,motorcycle,3570,86,2.408964,672322,2778594547,0.024196
+bdd_train,lighting,unmatched,18,bicycle,3570,157,4.397759,916085,2778594547,0.032969
+bdd_train,lighting,all,0,road,7000,6877,98.242857,1387754299,5243295746,26.467214
+bdd_train,lighting,all,1,sidewalk,7000,4667,66.671429,131127719,5243295746,2.500864
+bdd_train,lighting,all,2,building,7000,6189,88.414286,855134596,5243295746,16.309105
+bdd_train,lighting,all,3,wall,7000,1077,15.385714,30884532,5243295746,0.589029
+bdd_train,lighting,all,4,fence,7000,2140,30.571429,66422776,5243295746,1.266813
+bdd_train,lighting,all,5,pole,7000,6648,94.971429,59560677,5243295746,1.135940
+bdd_train,lighting,all,6,traffic light,7000,3294,47.057143,11600411,5243295746,0.221243
+bdd_train,lighting,all,7,traffic sign,7000,5271,75.300000,21894673,5243295746,0.417575
+bdd_train,lighting,all,8,vegetation,7000,6421,91.728571,851352465,5243295746,16.236972
+bdd_train,lighting,all,9,terrain,7000,2563,36.614286,66477856,5243295746,1.267864
+bdd_train,lighting,all,10,sky,7000,6635,94.785714,1116104161,5243295746,21.286310
+bdd_train,lighting,all,11,person,7000,2429,34.700000,16201000,5243295746,0.308985
+bdd_train,lighting,all,12,rider,7000,359,5.128571,1320779,5243295746,0.025190
+bdd_train,lighting,all,13,car,7000,6810,97.285714,523318833,5243295746,9.980723
+bdd_train,lighting,all,14,truck,7000,2138,30.542857,62650228,5243295746,1.194864
+bdd_train,lighting,all,15,bus,7000,1050,15.000000,35763087,5243295746,0.682073
+bdd_train,lighting,all,16,train,7000,47,0.671429,885951,5243295746,0.016897
+bdd_train,lighting,all,17,motorcycle,7000,266,3.800000,1553951,5243295746,0.029637
+bdd_train,lighting,all,18,bicycle,7000,445,6.357143,3287752,5243295746,0.062704
+bdd_val,clock,morning,0,road,0,0,,0,0,
+bdd_val,clock,morning,1,sidewalk,0,0,,0,0,
+bdd_val,clock,morning,2,building,0,0,,0,0,
+bdd_val,clock,morning,3,wall,0,0,,0,0,
+bdd_val,clock,morning,4,fence,0,0,,0,0,
+bdd_val,clock,morning,5,pole,0,0,,0,0,
+bdd_val,clock,morning,6,traffic light,0,0,,0,0,
+bdd_val,clock,morning,7,traffic sign,0,0,,0,0,
+bdd_val,clock,morning,8,vegetation,0,0,,0,0,
+bdd_val,clock,morning,9,terrain,0,0,,0,0,
+bdd_val,clock,morning,10,sky,0,0,,0,0,
+bdd_val,clock,morning,11,person,0,0,,0,0,
+bdd_val,clock,morning,12,rider,0,0,,0,0,
+bdd_val,clock,morning,13,car,0,0,,0,0,
+bdd_val,clock,morning,14,truck,0,0,,0,0,
+bdd_val,clock,morning,15,bus,0,0,,0,0,
+bdd_val,clock,morning,16,train,0,0,,0,0,
+bdd_val,clock,morning,17,motorcycle,0,0,,0,0,
+bdd_val,clock,morning,18,bicycle,0,0,,0,0,
+bdd_val,clock,afternoon,0,road,0,0,,0,0,
+bdd_val,clock,afternoon,1,sidewalk,0,0,,0,0,
+bdd_val,clock,afternoon,2,building,0,0,,0,0,
+bdd_val,clock,afternoon,3,wall,0,0,,0,0,
+bdd_val,clock,afternoon,4,fence,0,0,,0,0,
+bdd_val,clock,afternoon,5,pole,0,0,,0,0,
+bdd_val,clock,afternoon,6,traffic light,0,0,,0,0,
+bdd_val,clock,afternoon,7,traffic sign,0,0,,0,0,
+bdd_val,clock,afternoon,8,vegetation,0,0,,0,0,
+bdd_val,clock,afternoon,9,terrain,0,0,,0,0,
+bdd_val,clock,afternoon,10,sky,0,0,,0,0,
+bdd_val,clock,afternoon,11,person,0,0,,0,0,
+bdd_val,clock,afternoon,12,rider,0,0,,0,0,
+bdd_val,clock,afternoon,13,car,0,0,,0,0,
+bdd_val,clock,afternoon,14,truck,0,0,,0,0,
+bdd_val,clock,afternoon,15,bus,0,0,,0,0,
+bdd_val,clock,afternoon,16,train,0,0,,0,0,
+bdd_val,clock,afternoon,17,motorcycle,0,0,,0,0,
+bdd_val,clock,afternoon,18,bicycle,0,0,,0,0,
+bdd_val,clock,evening_night,0,road,0,0,,0,0,
+bdd_val,clock,evening_night,1,sidewalk,0,0,,0,0,
+bdd_val,clock,evening_night,2,building,0,0,,0,0,
+bdd_val,clock,evening_night,3,wall,0,0,,0,0,
+bdd_val,clock,evening_night,4,fence,0,0,,0,0,
+bdd_val,clock,evening_night,5,pole,0,0,,0,0,
+bdd_val,clock,evening_night,6,traffic light,0,0,,0,0,
+bdd_val,clock,evening_night,7,traffic sign,0,0,,0,0,
+bdd_val,clock,evening_night,8,vegetation,0,0,,0,0,
+bdd_val,clock,evening_night,9,terrain,0,0,,0,0,
+bdd_val,clock,evening_night,10,sky,0,0,,0,0,
+bdd_val,clock,evening_night,11,person,0,0,,0,0,
+bdd_val,clock,evening_night,12,rider,0,0,,0,0,
+bdd_val,clock,evening_night,13,car,0,0,,0,0,
+bdd_val,clock,evening_night,14,truck,0,0,,0,0,
+bdd_val,clock,evening_night,15,bus,0,0,,0,0,
+bdd_val,clock,evening_night,16,train,0,0,,0,0,
+bdd_val,clock,evening_night,17,motorcycle,0,0,,0,0,
+bdd_val,clock,evening_night,18,bicycle,0,0,,0,0,
+bdd_val,clock,unknown_clock,0,road,1000,992,99.200000,199063763,795909569,25.010852
+bdd_val,clock,unknown_clock,1,sidewalk,1000,732,73.200000,18895436,795909569,2.374068
+bdd_val,clock,unknown_clock,2,building,1000,893,89.300000,137170209,795909569,17.234396
+bdd_val,clock,unknown_clock,3,wall,1000,119,11.900000,3282730,795909569,0.412450
+bdd_val,clock,unknown_clock,4,fence,1000,241,24.100000,7419645,795909569,0.932222
+bdd_val,clock,unknown_clock,5,pole,1000,962,96.200000,8930840,795909569,1.122092
+bdd_val,clock,unknown_clock,6,traffic light,1000,530,53.000000,1248833,795909569,0.156906
+bdd_val,clock,unknown_clock,7,traffic sign,1000,777,77.700000,2125573,795909569,0.267062
+bdd_val,clock,unknown_clock,8,vegetation,1000,959,95.900000,142176225,795909569,17.863364
+bdd_val,clock,unknown_clock,9,terrain,1000,383,38.300000,8394806,795909569,1.054744
+bdd_val,clock,unknown_clock,10,sky,1000,978,97.800000,165757951,795909569,20.826229
+bdd_val,clock,unknown_clock,11,person,1000,378,37.800000,2279864,795909569,0.286448
+bdd_val,clock,unknown_clock,12,rider,1000,39,3.900000,91022,795909569,0.011436
+bdd_val,clock,unknown_clock,13,car,1000,971,97.100000,83443209,795909569,10.484006
+bdd_val,clock,unknown_clock,14,truck,1000,332,33.200000,9361311,795909569,1.176178
+bdd_val,clock,unknown_clock,15,bus,1000,136,13.600000,5795084,795909569,0.728108
+bdd_val,clock,unknown_clock,16,train,1000,7,0.700000,109005,795909569,0.013696
+bdd_val,clock,unknown_clock,17,motorcycle,1000,42,4.200000,218461,795909569,0.027448
+bdd_val,clock,unknown_clock,18,bicycle,1000,45,4.500000,145602,795909569,0.018294
+bdd_val,clock,all,0,road,1000,992,99.200000,199063763,795909569,25.010852
+bdd_val,clock,all,1,sidewalk,1000,732,73.200000,18895436,795909569,2.374068
+bdd_val,clock,all,2,building,1000,893,89.300000,137170209,795909569,17.234396
+bdd_val,clock,all,3,wall,1000,119,11.900000,3282730,795909569,0.412450
+bdd_val,clock,all,4,fence,1000,241,24.100000,7419645,795909569,0.932222
+bdd_val,clock,all,5,pole,1000,962,96.200000,8930840,795909569,1.122092
+bdd_val,clock,all,6,traffic light,1000,530,53.000000,1248833,795909569,0.156906
+bdd_val,clock,all,7,traffic sign,1000,777,77.700000,2125573,795909569,0.267062
+bdd_val,clock,all,8,vegetation,1000,959,95.900000,142176225,795909569,17.863364
+bdd_val,clock,all,9,terrain,1000,383,38.300000,8394806,795909569,1.054744
+bdd_val,clock,all,10,sky,1000,978,97.800000,165757951,795909569,20.826229
+bdd_val,clock,all,11,person,1000,378,37.800000,2279864,795909569,0.286448
+bdd_val,clock,all,12,rider,1000,39,3.900000,91022,795909569,0.011436
+bdd_val,clock,all,13,car,1000,971,97.100000,83443209,795909569,10.484006
+bdd_val,clock,all,14,truck,1000,332,33.200000,9361311,795909569,1.176178
+bdd_val,clock,all,15,bus,1000,136,13.600000,5795084,795909569,0.728108
+bdd_val,clock,all,16,train,1000,7,0.700000,109005,795909569,0.013696
+bdd_val,clock,all,17,motorcycle,1000,42,4.200000,218461,795909569,0.027448
+bdd_val,clock,all,18,bicycle,1000,45,4.500000,145602,795909569,0.018294
+bdd_val,lighting,daytime,0,road,0,0,,0,0,
+bdd_val,lighting,daytime,1,sidewalk,0,0,,0,0,
+bdd_val,lighting,daytime,2,building,0,0,,0,0,
+bdd_val,lighting,daytime,3,wall,0,0,,0,0,
+bdd_val,lighting,daytime,4,fence,0,0,,0,0,
+bdd_val,lighting,daytime,5,pole,0,0,,0,0,
+bdd_val,lighting,daytime,6,traffic light,0,0,,0,0,
+bdd_val,lighting,daytime,7,traffic sign,0,0,,0,0,
+bdd_val,lighting,daytime,8,vegetation,0,0,,0,0,
+bdd_val,lighting,daytime,9,terrain,0,0,,0,0,
+bdd_val,lighting,daytime,10,sky,0,0,,0,0,
+bdd_val,lighting,daytime,11,person,0,0,,0,0,
+bdd_val,lighting,daytime,12,rider,0,0,,0,0,
+bdd_val,lighting,daytime,13,car,0,0,,0,0,
+bdd_val,lighting,daytime,14,truck,0,0,,0,0,
+bdd_val,lighting,daytime,15,bus,0,0,,0,0,
+bdd_val,lighting,daytime,16,train,0,0,,0,0,
+bdd_val,lighting,daytime,17,motorcycle,0,0,,0,0,
+bdd_val,lighting,daytime,18,bicycle,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,0,road,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,1,sidewalk,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,2,building,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,3,wall,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,4,fence,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,5,pole,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,6,traffic light,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,7,traffic sign,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,8,vegetation,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,9,terrain,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,10,sky,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,11,person,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,12,rider,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,13,car,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,14,truck,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,15,bus,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,16,train,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,17,motorcycle,0,0,,0,0,
+bdd_val,lighting,dawn/dusk,18,bicycle,0,0,,0,0,
+bdd_val,lighting,night,0,road,0,0,,0,0,
+bdd_val,lighting,night,1,sidewalk,0,0,,0,0,
+bdd_val,lighting,night,2,building,0,0,,0,0,
+bdd_val,lighting,night,3,wall,0,0,,0,0,
+bdd_val,lighting,night,4,fence,0,0,,0,0,
+bdd_val,lighting,night,5,pole,0,0,,0,0,
+bdd_val,lighting,night,6,traffic light,0,0,,0,0,
+bdd_val,lighting,night,7,traffic sign,0,0,,0,0,
+bdd_val,lighting,night,8,vegetation,0,0,,0,0,
+bdd_val,lighting,night,9,terrain,0,0,,0,0,
+bdd_val,lighting,night,10,sky,0,0,,0,0,
+bdd_val,lighting,night,11,person,0,0,,0,0,
+bdd_val,lighting,night,12,rider,0,0,,0,0,
+bdd_val,lighting,night,13,car,0,0,,0,0,
+bdd_val,lighting,night,14,truck,0,0,,0,0,
+bdd_val,lighting,night,15,bus,0,0,,0,0,
+bdd_val,lighting,night,16,train,0,0,,0,0,
+bdd_val,lighting,night,17,motorcycle,0,0,,0,0,
+bdd_val,lighting,night,18,bicycle,0,0,,0,0,
+bdd_val,lighting,undefined,0,road,0,0,,0,0,
+bdd_val,lighting,undefined,1,sidewalk,0,0,,0,0,
+bdd_val,lighting,undefined,2,building,0,0,,0,0,
+bdd_val,lighting,undefined,3,wall,0,0,,0,0,
+bdd_val,lighting,undefined,4,fence,0,0,,0,0,
+bdd_val,lighting,undefined,5,pole,0,0,,0,0,
+bdd_val,lighting,undefined,6,traffic light,0,0,,0,0,
+bdd_val,lighting,undefined,7,traffic sign,0,0,,0,0,
+bdd_val,lighting,undefined,8,vegetation,0,0,,0,0,
+bdd_val,lighting,undefined,9,terrain,0,0,,0,0,
+bdd_val,lighting,undefined,10,sky,0,0,,0,0,
+bdd_val,lighting,undefined,11,person,0,0,,0,0,
+bdd_val,lighting,undefined,12,rider,0,0,,0,0,
+bdd_val,lighting,undefined,13,car,0,0,,0,0,
+bdd_val,lighting,undefined,14,truck,0,0,,0,0,
+bdd_val,lighting,undefined,15,bus,0,0,,0,0,
+bdd_val,lighting,undefined,16,train,0,0,,0,0,
+bdd_val,lighting,undefined,17,motorcycle,0,0,,0,0,
+bdd_val,lighting,undefined,18,bicycle,0,0,,0,0,
+bdd_val,lighting,unmatched,0,road,1000,992,99.200000,199063763,795909569,25.010852
+bdd_val,lighting,unmatched,1,sidewalk,1000,732,73.200000,18895436,795909569,2.374068
+bdd_val,lighting,unmatched,2,building,1000,893,89.300000,137170209,795909569,17.234396
+bdd_val,lighting,unmatched,3,wall,1000,119,11.900000,3282730,795909569,0.412450
+bdd_val,lighting,unmatched,4,fence,1000,241,24.100000,7419645,795909569,0.932222
+bdd_val,lighting,unmatched,5,pole,1000,962,96.200000,8930840,795909569,1.122092
+bdd_val,lighting,unmatched,6,traffic light,1000,530,53.000000,1248833,795909569,0.156906
+bdd_val,lighting,unmatched,7,traffic sign,1000,777,77.700000,2125573,795909569,0.267062
+bdd_val,lighting,unmatched,8,vegetation,1000,959,95.900000,142176225,795909569,17.863364
+bdd_val,lighting,unmatched,9,terrain,1000,383,38.300000,8394806,795909569,1.054744
+bdd_val,lighting,unmatched,10,sky,1000,978,97.800000,165757951,795909569,20.826229
+bdd_val,lighting,unmatched,11,person,1000,378,37.800000,2279864,795909569,0.286448
+bdd_val,lighting,unmatched,12,rider,1000,39,3.900000,91022,795909569,0.011436
+bdd_val,lighting,unmatched,13,car,1000,971,97.100000,83443209,795909569,10.484006
+bdd_val,lighting,unmatched,14,truck,1000,332,33.200000,9361311,795909569,1.176178
+bdd_val,lighting,unmatched,15,bus,1000,136,13.600000,5795084,795909569,0.728108
+bdd_val,lighting,unmatched,16,train,1000,7,0.700000,109005,795909569,0.013696
+bdd_val,lighting,unmatched,17,motorcycle,1000,42,4.200000,218461,795909569,0.027448
+bdd_val,lighting,unmatched,18,bicycle,1000,45,4.500000,145602,795909569,0.018294
+bdd_val,lighting,all,0,road,1000,992,99.200000,199063763,795909569,25.010852
+bdd_val,lighting,all,1,sidewalk,1000,732,73.200000,18895436,795909569,2.374068
+bdd_val,lighting,all,2,building,1000,893,89.300000,137170209,795909569,17.234396
+bdd_val,lighting,all,3,wall,1000,119,11.900000,3282730,795909569,0.412450
+bdd_val,lighting,all,4,fence,1000,241,24.100000,7419645,795909569,0.932222
+bdd_val,lighting,all,5,pole,1000,962,96.200000,8930840,795909569,1.122092
+bdd_val,lighting,all,6,traffic light,1000,530,53.000000,1248833,795909569,0.156906
+bdd_val,lighting,all,7,traffic sign,1000,777,77.700000,2125573,795909569,0.267062
+bdd_val,lighting,all,8,vegetation,1000,959,95.900000,142176225,795909569,17.863364
+bdd_val,lighting,all,9,terrain,1000,383,38.300000,8394806,795909569,1.054744
+bdd_val,lighting,all,10,sky,1000,978,97.800000,165757951,795909569,20.826229
+bdd_val,lighting,all,11,person,1000,378,37.800000,2279864,795909569,0.286448
+bdd_val,lighting,all,12,rider,1000,39,3.900000,91022,795909569,0.011436
+bdd_val,lighting,all,13,car,1000,971,97.100000,83443209,795909569,10.484006
+bdd_val,lighting,all,14,truck,1000,332,33.200000,9361311,795909569,1.176178
+bdd_val,lighting,all,15,bus,1000,136,13.600000,5795084,795909569,0.728108
+bdd_val,lighting,all,16,train,1000,7,0.700000,109005,795909569,0.013696
+bdd_val,lighting,all,17,motorcycle,1000,42,4.200000,218461,795909569,0.027448
+bdd_val,lighting,all,18,bicycle,1000,45,4.500000,145602,795909569,0.018294
+pilot,clock,morning,0,road,109,108,99.082569,22239458,79712264,27.899669
+pilot,clock,morning,1,sidewalk,109,89,81.651376,3046522,79712264,3.821899
+pilot,clock,morning,2,building,109,105,96.330275,14597720,79712264,18.313016
+pilot,clock,morning,3,wall,109,21,19.266055,536017,79712264,0.672440
+pilot,clock,morning,4,fence,109,47,43.119266,858520,79712264,1.077024
+pilot,clock,morning,5,pole,109,108,99.082569,1617191,79712264,2.028786
+pilot,clock,morning,6,traffic light,109,61,55.963303,106390,79712264,0.133468
+pilot,clock,morning,7,traffic sign,109,82,75.229358,294592,79712264,0.369569
+pilot,clock,morning,8,vegetation,109,105,96.330275,12465872,79712264,15.638587
+pilot,clock,morning,9,terrain,109,40,36.697248,918083,79712264,1.151746
+pilot,clock,morning,10,sky,109,104,95.412844,14666806,79712264,18.399686
+pilot,clock,morning,11,person,109,45,41.284404,241025,79712264,0.302369
+pilot,clock,morning,12,rider,109,22,20.183486,25967,79712264,0.032576
+pilot,clock,morning,13,car,109,107,98.165138,5529754,79712264,6.937143
+pilot,clock,morning,14,truck,109,35,32.110092,1225033,79712264,1.536819
+pilot,clock,morning,15,bus,109,25,22.935780,855479,79712264,1.073209
+pilot,clock,morning,16,train,109,14,12.844037,328167,79712264,0.411689
+pilot,clock,morning,17,motorcycle,109,18,16.513761,55885,79712264,0.070108
+pilot,clock,morning,18,bicycle,109,20,18.348624,103783,79712264,0.130197
+pilot,clock,afternoon,0,road,135,134,99.259259,26090605,98939279,26.370321
+pilot,clock,afternoon,1,sidewalk,135,100,74.074074,2417041,98939279,2.442954
+pilot,clock,afternoon,2,building,135,128,94.814815,19270358,98939279,19.476954
+pilot,clock,afternoon,3,wall,135,36,26.666667,453664,98939279,0.458528
+pilot,clock,afternoon,4,fence,135,51,37.777778,2251240,98939279,2.275375
+pilot,clock,afternoon,5,pole,135,131,97.037037,1480818,98939279,1.496694
+pilot,clock,afternoon,6,traffic light,135,77,57.037037,584555,98939279,0.590822
+pilot,clock,afternoon,7,traffic sign,135,104,77.037037,1042116,98939279,1.053288
+pilot,clock,afternoon,8,vegetation,135,128,94.814815,13825118,98939279,13.973336
+pilot,clock,afternoon,9,terrain,135,46,34.074074,1353655,98939279,1.368167
+pilot,clock,afternoon,10,sky,135,127,94.074074,16548539,98939279,16.725955
+pilot,clock,afternoon,11,person,135,67,49.629630,649671,98939279,0.656636
+pilot,clock,afternoon,12,rider,135,41,30.370370,146960,98939279,0.148536
+pilot,clock,afternoon,13,car,135,132,97.777778,8871974,98939279,8.967090
+pilot,clock,afternoon,14,truck,135,50,37.037037,2378959,98939279,2.404464
+pilot,clock,afternoon,15,bus,135,31,22.962963,1304131,98939279,1.318112
+pilot,clock,afternoon,16,train,135,7,5.185185,94090,98939279,0.095099
+pilot,clock,afternoon,17,motorcycle,135,23,17.037037,65605,98939279,0.066308
+pilot,clock,afternoon,18,bicycle,135,31,22.962963,110180,98939279,0.111361
+pilot,clock,evening_night,0,road,40,40,100.000000,7751616,27328687,28.364392
+pilot,clock,evening_night,1,sidewalk,40,31,77.500000,725121,27328687,2.653333
+pilot,clock,evening_night,2,building,40,37,92.500000,5775957,27328687,21.135143
+pilot,clock,evening_night,3,wall,40,11,27.500000,362564,27328687,1.326679
+pilot,clock,evening_night,4,fence,40,12,30.000000,626248,27328687,2.291541
+pilot,clock,evening_night,5,pole,40,39,97.500000,355767,27328687,1.301808
+pilot,clock,evening_night,6,traffic light,40,22,55.000000,36907,27328687,0.135049
+pilot,clock,evening_night,7,traffic sign,40,32,80.000000,111875,27328687,0.409368
+pilot,clock,evening_night,8,vegetation,40,30,75.000000,2530107,27328687,9.258063
+pilot,clock,evening_night,9,terrain,40,13,32.500000,244422,27328687,0.894379
+pilot,clock,evening_night,10,sky,40,32,80.000000,4615146,27328687,16.887551
+pilot,clock,evening_night,11,person,40,17,42.500000,80795,27328687,0.295642
+pilot,clock,evening_night,12,rider,40,9,22.500000,10809,27328687,0.039552
+pilot,clock,evening_night,13,car,40,38,95.000000,2919285,27328687,10.682127
+pilot,clock,evening_night,14,truck,40,7,17.500000,518529,27328687,1.897380
+pilot,clock,evening_night,15,bus,40,9,22.500000,629337,27328687,2.302844
+pilot,clock,evening_night,16,train,40,3,7.500000,11278,27328687,0.041268
+pilot,clock,evening_night,17,motorcycle,40,4,10.000000,1921,27328687,0.007029
+pilot,clock,evening_night,18,bicycle,40,8,20.000000,21003,27328687,0.076853
+pilot,clock,unknown_clock,0,road,216,213,98.611111,44557881,169422100,26.299923
+pilot,clock,unknown_clock,1,sidewalk,216,147,68.055556,3587500,169422100,2.117492
+pilot,clock,unknown_clock,2,building,216,196,90.740741,25650869,169422100,15.140214
+pilot,clock,unknown_clock,3,wall,216,37,17.129630,470425,169422100,0.277664
+pilot,clock,unknown_clock,4,fence,216,65,30.092593,2237777,169422100,1.320829
+pilot,clock,unknown_clock,5,pole,216,210,97.222222,1581263,169422100,0.933327
+pilot,clock,unknown_clock,6,traffic light,216,107,49.537037,268264,169422100,0.158341
+pilot,clock,unknown_clock,7,traffic sign,216,173,80.092593,623712,169422100,0.368141
+pilot,clock,unknown_clock,8,vegetation,216,202,93.518519,24686635,169422100,14.571083
+pilot,clock,unknown_clock,9,terrain,216,96,44.444444,2296041,169422100,1.355219
+pilot,clock,unknown_clock,10,sky,216,214,99.074074,44610776,169422100,26.331143
+pilot,clock,unknown_clock,11,person,216,79,36.574074,729227,169422100,0.430420
+pilot,clock,unknown_clock,12,rider,216,35,16.203704,90198,169422100,0.053239
+pilot,clock,unknown_clock,13,car,216,211,97.685185,14029051,169422100,8.280532
+pilot,clock,unknown_clock,14,truck,216,91,42.129630,2379787,169422100,1.404650
+pilot,clock,unknown_clock,15,bus,216,40,18.518519,979929,169422100,0.578395
+pilot,clock,unknown_clock,16,train,216,17,7.870370,438156,169422100,0.258618
+pilot,clock,unknown_clock,17,motorcycle,216,25,11.574074,109630,169422100,0.064708
+pilot,clock,unknown_clock,18,bicycle,216,28,12.962963,94979,169422100,0.056061
+pilot,clock,all,0,road,500,495,99.000000,100639560,375402330,26.808454
+pilot,clock,all,1,sidewalk,500,367,73.400000,9776184,375402330,2.604188
+pilot,clock,all,2,building,500,466,93.200000,65294904,375402330,17.393313
+pilot,clock,all,3,wall,500,105,21.000000,1822670,375402330,0.485524
+pilot,clock,all,4,fence,500,175,35.000000,5973785,375402330,1.591302
+pilot,clock,all,5,pole,500,488,97.600000,5035039,375402330,1.341238
+pilot,clock,all,6,traffic light,500,267,53.400000,996116,375402330,0.265346
+pilot,clock,all,7,traffic sign,500,391,78.200000,2072295,375402330,0.552020
+pilot,clock,all,8,vegetation,500,465,93.000000,53507732,375402330,14.253436
+pilot,clock,all,9,terrain,500,195,39.000000,4812201,375402330,1.281878
+pilot,clock,all,10,sky,500,477,95.400000,80441267,375402330,21.428015
+pilot,clock,all,11,person,500,208,41.600000,1700718,375402330,0.453039
+pilot,clock,all,12,rider,500,107,21.400000,273934,375402330,0.072971
+pilot,clock,all,13,car,500,488,97.600000,31350064,375402330,8.351057
+pilot,clock,all,14,truck,500,183,36.600000,6502308,375402330,1.732090
+pilot,clock,all,15,bus,500,105,21.000000,3768876,375402330,1.003956
+pilot,clock,all,16,train,500,41,8.200000,871691,375402330,0.232202
+pilot,clock,all,17,motorcycle,500,70,14.000000,233041,375402330,0.062078
+pilot,clock,all,18,bicycle,500,87,17.400000,329945,375402330,0.087891
+pilot,lighting,daytime,0,road,244,242,99.180328,48750312,177181957,27.514264
+pilot,lighting,daytime,1,sidewalk,244,191,78.278689,5346687,177181957,3.017625
+pilot,lighting,daytime,2,building,244,233,95.491803,34491236,177181957,19.466562
+pilot,lighting,daytime,3,wall,244,60,24.590164,1019747,177181957,0.575537
+pilot,lighting,daytime,4,fence,244,93,38.114754,2874506,177181957,1.622347
+pilot,lighting,daytime,5,pole,244,239,97.950820,2580070,177181957,1.456170
+pilot,lighting,daytime,6,traffic light,244,133,54.508197,694865,177181957,0.392176
+pilot,lighting,daytime,7,traffic sign,244,191,78.278689,1353039,177181957,0.763644
+pilot,lighting,daytime,8,vegetation,244,231,94.672131,25571593,177181957,14.432391
+pilot,lighting,daytime,9,terrain,244,84,34.426230,2102010,177181957,1.186357
+pilot,lighting,daytime,10,sky,244,231,94.672131,29493786,177181957,16.646044
+pilot,lighting,daytime,11,person,244,114,46.721311,901065,177181957,0.508553
+pilot,lighting,daytime,12,rider,244,63,25.819672,155045,177181957,0.087506
+pilot,lighting,daytime,13,car,244,238,97.540984,14739111,177181957,8.318630
+pilot,lighting,daytime,14,truck,244,83,34.016393,3861735,177181957,2.179531
+pilot,lighting,daytime,15,bus,244,58,23.770492,2501345,177181957,1.411738
+pilot,lighting,daytime,16,train,244,22,9.016393,402503,177181957,0.227169
+pilot,lighting,daytime,17,motorcycle,244,40,16.393443,112540,177181957,0.063517
+pilot,lighting,daytime,18,bicycle,244,55,22.540984,230762,177181957,0.130240
+pilot,lighting,dawn/dusk,0,road,31,31,100.000000,5488635,23988480,22.880295
+pilot,lighting,dawn/dusk,1,sidewalk,31,24,77.419355,746153,23988480,3.110464
+pilot,lighting,dawn/dusk,2,building,31,29,93.548387,3711621,23988480,15.472514
+pilot,lighting,dawn/dusk,3,wall,31,7,22.580645,217785,23988480,0.907873
+pilot,lighting,dawn/dusk,4,fence,31,16,51.612903,834396,23988480,3.478320
+pilot,lighting,dawn/dusk,5,pole,31,31,100.000000,798057,23988480,3.326834
+pilot,lighting,dawn/dusk,6,traffic light,31,23,74.193548,31048,23988480,0.129429
+pilot,lighting,dawn/dusk,7,traffic sign,31,22,70.967742,70777,23988480,0.295046
+pilot,lighting,dawn/dusk,8,vegetation,31,30,96.774194,3215070,23988480,13.402558
+pilot,lighting,dawn/dusk,9,terrain,31,14,45.161290,401200,23988480,1.672469
+pilot,lighting,dawn/dusk,10,sky,31,30,96.774194,6041311,23988480,25.184218
+pilot,lighting,dawn/dusk,11,person,31,12,38.709677,58717,23988480,0.244772
+pilot,lighting,dawn/dusk,12,rider,31,7,22.580645,21338,23988480,0.088951
+pilot,lighting,dawn/dusk,13,car,31,31,100.000000,1935003,23988480,8.066384
+pilot,lighting,dawn/dusk,14,truck,31,8,25.806452,94417,23988480,0.393593
+pilot,lighting,dawn/dusk,15,bus,31,7,22.580645,287602,23988480,1.198917
+pilot,lighting,dawn/dusk,16,train,31,1,3.225806,21427,23988480,0.089322
+pilot,lighting,dawn/dusk,17,motorcycle,31,5,16.129032,10871,23988480,0.045318
+pilot,lighting,dawn/dusk,18,bicycle,31,2,6.451613,3052,23988480,0.012723
+pilot,lighting,night,0,road,9,9,100.000000,1842732,4809793,38.312085
+pilot,lighting,night,1,sidewalk,9,5,55.555556,95844,4809793,1.992685
+pilot,lighting,night,2,building,9,8,88.888889,1441178,4809793,29.963410
+pilot,lighting,night,3,wall,9,1,11.111111,114713,4809793,2.384988
+pilot,lighting,night,4,fence,9,1,11.111111,27106,4809793,0.563559
+pilot,lighting,night,5,pole,9,8,88.888889,75649,4809793,1.572812
+pilot,lighting,night,6,traffic light,9,4,44.444444,1939,4809793,0.040314
+pilot,lighting,night,7,traffic sign,9,5,55.555556,24767,4809793,0.514929
+pilot,lighting,night,8,vegetation,9,2,22.222222,34434,4809793,0.715914
+pilot,lighting,night,9,terrain,9,1,11.111111,12950,4809793,0.269242
+pilot,lighting,night,10,sky,9,2,22.222222,295394,4809793,6.141512
+pilot,lighting,night,11,person,9,3,33.333333,11709,4809793,0.243441
+pilot,lighting,night,12,rider,9,2,22.222222,7353,4809793,0.152876
+pilot,lighting,night,13,car,9,8,88.888889,646899,4809793,13.449622
+pilot,lighting,night,14,truck,9,1,11.111111,166369,4809793,3.458964
+pilot,lighting,night,15,bus,9,0,0.000000,0,4809793,0.000000
+pilot,lighting,night,16,train,9,1,11.111111,9605,4809793,0.199697
+pilot,lighting,night,17,motorcycle,9,0,0.000000,0,4809793,0.000000
+pilot,lighting,night,18,bicycle,9,2,22.222222,1152,4809793,0.023951
+pilot,lighting,undefined,0,road,0,0,,0,0,
+pilot,lighting,undefined,1,sidewalk,0,0,,0,0,
+pilot,lighting,undefined,2,building,0,0,,0,0,
+pilot,lighting,undefined,3,wall,0,0,,0,0,
+pilot,lighting,undefined,4,fence,0,0,,0,0,
+pilot,lighting,undefined,5,pole,0,0,,0,0,
+pilot,lighting,undefined,6,traffic light,0,0,,0,0,
+pilot,lighting,undefined,7,traffic sign,0,0,,0,0,
+pilot,lighting,undefined,8,vegetation,0,0,,0,0,
+pilot,lighting,undefined,9,terrain,0,0,,0,0,
+pilot,lighting,undefined,10,sky,0,0,,0,0,
+pilot,lighting,undefined,11,person,0,0,,0,0,
+pilot,lighting,undefined,12,rider,0,0,,0,0,
+pilot,lighting,undefined,13,car,0,0,,0,0,
+pilot,lighting,undefined,14,truck,0,0,,0,0,
+pilot,lighting,undefined,15,bus,0,0,,0,0,
+pilot,lighting,undefined,16,train,0,0,,0,0,
+pilot,lighting,undefined,17,motorcycle,0,0,,0,0,
+pilot,lighting,undefined,18,bicycle,0,0,,0,0,
+pilot,lighting,unmatched,0,road,216,213,98.611111,44557881,169422100,26.299923
+pilot,lighting,unmatched,1,sidewalk,216,147,68.055556,3587500,169422100,2.117492
+pilot,lighting,unmatched,2,building,216,196,90.740741,25650869,169422100,15.140214
+pilot,lighting,unmatched,3,wall,216,37,17.129630,470425,169422100,0.277664
+pilot,lighting,unmatched,4,fence,216,65,30.092593,2237777,169422100,1.320829
+pilot,lighting,unmatched,5,pole,216,210,97.222222,1581263,169422100,0.933327
+pilot,lighting,unmatched,6,traffic light,216,107,49.537037,268264,169422100,0.158341
+pilot,lighting,unmatched,7,traffic sign,216,173,80.092593,623712,169422100,0.368141
+pilot,lighting,unmatched,8,vegetation,216,202,93.518519,24686635,169422100,14.571083
+pilot,lighting,unmatched,9,terrain,216,96,44.444444,2296041,169422100,1.355219
+pilot,lighting,unmatched,10,sky,216,214,99.074074,44610776,169422100,26.331143
+pilot,lighting,unmatched,11,person,216,79,36.574074,729227,169422100,0.430420
+pilot,lighting,unmatched,12,rider,216,35,16.203704,90198,169422100,0.053239
+pilot,lighting,unmatched,13,car,216,211,97.685185,14029051,169422100,8.280532
+pilot,lighting,unmatched,14,truck,216,91,42.129630,2379787,169422100,1.404650
+pilot,lighting,unmatched,15,bus,216,40,18.518519,979929,169422100,0.578395
+pilot,lighting,unmatched,16,train,216,17,7.870370,438156,169422100,0.258618
+pilot,lighting,unmatched,17,motorcycle,216,25,11.574074,109630,169422100,0.064708
+pilot,lighting,unmatched,18,bicycle,216,28,12.962963,94979,169422100,0.056061
+pilot,lighting,all,0,road,500,495,99.000000,100639560,375402330,26.808454
+pilot,lighting,all,1,sidewalk,500,367,73.400000,9776184,375402330,2.604188
+pilot,lighting,all,2,building,500,466,93.200000,65294904,375402330,17.393313
+pilot,lighting,all,3,wall,500,105,21.000000,1822670,375402330,0.485524
+pilot,lighting,all,4,fence,500,175,35.000000,5973785,375402330,1.591302
+pilot,lighting,all,5,pole,500,488,97.600000,5035039,375402330,1.341238
+pilot,lighting,all,6,traffic light,500,267,53.400000,996116,375402330,0.265346
+pilot,lighting,all,7,traffic sign,500,391,78.200000,2072295,375402330,0.552020
+pilot,lighting,all,8,vegetation,500,465,93.000000,53507732,375402330,14.253436
+pilot,lighting,all,9,terrain,500,195,39.000000,4812201,375402330,1.281878
+pilot,lighting,all,10,sky,500,477,95.400000,80441267,375402330,21.428015
+pilot,lighting,all,11,person,500,208,41.600000,1700718,375402330,0.453039
+pilot,lighting,all,12,rider,500,107,21.400000,273934,375402330,0.072971
+pilot,lighting,all,13,car,500,488,97.600000,31350064,375402330,8.351057
+pilot,lighting,all,14,truck,500,183,36.600000,6502308,375402330,1.732090
+pilot,lighting,all,15,bus,500,105,21.000000,3768876,375402330,1.003956
+pilot,lighting,all,16,train,500,41,8.200000,871691,375402330,0.232202
+pilot,lighting,all,17,motorcycle,500,70,14.000000,233041,375402330,0.062078
+pilot,lighting,all,18,bicycle,500,87,17.400000,329945,375402330,0.087891
+pilot_train,clock,morning,0,road,90,89,98.888889,18830181,66212835,28.438868
+pilot_train,clock,morning,1,sidewalk,90,73,81.111111,2468432,66212835,3.728026
+pilot_train,clock,morning,2,building,90,87,96.666667,12174990,66212835,18.387659
+pilot_train,clock,morning,3,wall,90,16,17.777778,473639,66212835,0.715328
+pilot_train,clock,morning,4,fence,90,41,45.555556,782667,66212835,1.182047
+pilot_train,clock,morning,5,pole,90,89,98.888889,1270139,66212835,1.918267
+pilot_train,clock,morning,6,traffic light,90,50,55.555556,93698,66212835,0.141510
+pilot_train,clock,morning,7,traffic sign,90,71,78.888889,247363,66212835,0.373588
+pilot_train,clock,morning,8,vegetation,90,86,95.555556,10020838,66212835,15.134283
+pilot_train,clock,morning,9,terrain,90,35,38.888889,801296,66212835,1.210182
+pilot_train,clock,morning,10,sky,90,88,97.777778,12076349,66212835,18.238683
+pilot_train,clock,morning,11,person,90,42,46.666667,236098,66212835,0.356574
+pilot_train,clock,morning,12,rider,90,19,21.111111,16462,66212835,0.024862
+pilot_train,clock,morning,13,car,90,90,100.000000,4317924,66212835,6.521279
+pilot_train,clock,morning,14,truck,90,26,28.888889,1107658,66212835,1.672875
+pilot_train,clock,morning,15,bus,90,23,25.555556,841433,66212835,1.270800
+pilot_train,clock,morning,16,train,90,13,14.444444,312948,66212835,0.472639
+pilot_train,clock,morning,17,motorcycle,90,14,15.555556,39754,66212835,0.060040
+pilot_train,clock,morning,18,bicycle,90,19,21.111111,100966,66212835,0.152487
+pilot_train,clock,afternoon,0,road,103,103,100.000000,20522225,75626772,27.136191
+pilot_train,clock,afternoon,1,sidewalk,103,76,73.786408,1909267,75626772,2.524591
+pilot_train,clock,afternoon,2,building,103,97,94.174757,15272577,75626772,20.194670
+pilot_train,clock,afternoon,3,wall,103,29,28.155340,370962,75626772,0.490517
+pilot_train,clock,afternoon,4,fence,103,37,35.922330,1542801,75626772,2.040020
+pilot_train,clock,afternoon,5,pole,103,99,96.116505,1160947,75626772,1.535101
+pilot_train,clock,afternoon,6,traffic light,103,60,58.252427,550616,75626772,0.728070
+pilot_train,clock,afternoon,7,traffic sign,103,78,75.728155,578816,75626772,0.765359
+pilot_train,clock,afternoon,8,vegetation,103,97,94.174757,10247717,75626772,13.550383
+pilot_train,clock,afternoon,9,terrain,103,30,29.126214,867543,75626772,1.147137
+pilot_train,clock,afternoon,10,sky,103,98,95.145631,12352166,75626772,16.333060
+pilot_train,clock,afternoon,11,person,103,51,49.514563,507129,75626772,0.670568
+pilot_train,clock,afternoon,12,rider,103,31,30.097087,130681,75626772,0.172797
+pilot_train,clock,afternoon,13,car,103,101,98.058252,7026806,75626772,9.291427
+pilot_train,clock,afternoon,14,truck,103,35,33.980583,1556391,75626772,2.057989
+pilot_train,clock,afternoon,15,bus,103,24,23.300971,788135,75626772,1.042138
+pilot_train,clock,afternoon,16,train,103,6,5.825243,92386,75626772,0.122160
+pilot_train,clock,afternoon,17,motorcycle,103,17,16.504854,56768,75626772,0.075063
+pilot_train,clock,afternoon,18,bicycle,103,27,26.213592,92839,75626772,0.122759
+pilot_train,clock,evening_night,0,road,33,33,100.000000,6185657,23098311,26.779694
+pilot_train,clock,evening_night,1,sidewalk,33,27,81.818182,674015,23098311,2.918027
+pilot_train,clock,evening_night,2,building,33,31,93.939394,4945066,23098311,21.408777
+pilot_train,clock,evening_night,3,wall,33,10,30.303030,346398,23098311,1.499668
+pilot_train,clock,evening_night,4,fence,33,10,30.303030,462676,23098311,2.003073
+pilot_train,clock,evening_night,5,pole,33,32,96.969697,324059,23098311,1.402955
+pilot_train,clock,evening_night,6,traffic light,33,19,57.575758,29956,23098311,0.129689
+pilot_train,clock,evening_night,7,traffic sign,33,26,78.787879,104857,23098311,0.453960
+pilot_train,clock,evening_night,8,vegetation,33,26,78.787879,1940362,23098311,8.400450
+pilot_train,clock,evening_night,9,terrain,33,12,36.363636,242504,23098311,1.049878
+pilot_train,clock,evening_night,10,sky,33,28,84.848485,4276447,23098311,18.514111
+pilot_train,clock,evening_night,11,person,33,13,39.393939,64618,23098311,0.279752
+pilot_train,clock,evening_night,12,rider,33,8,24.242424,10777,23098311,0.046657
+pilot_train,clock,evening_night,13,car,33,31,93.939394,2349313,23098311,10.170930
+pilot_train,clock,evening_night,14,truck,33,6,18.181818,480226,23098311,2.079052
+pilot_train,clock,evening_night,15,bus,33,9,27.272727,629337,23098311,2.724602
+pilot_train,clock,evening_night,16,train,33,3,9.090909,11278,23098311,0.048826
+pilot_train,clock,evening_night,17,motorcycle,33,4,12.121212,1921,23098311,0.008317
+pilot_train,clock,evening_night,18,bicycle,33,5,15.151515,18844,23098311,0.081582
+pilot_train,clock,unknown_clock,0,road,174,172,98.850575,35367356,137123052,25.792422
+pilot_train,clock,unknown_clock,1,sidewalk,174,120,68.965517,2807942,137123052,2.047753
+pilot_train,clock,unknown_clock,2,building,174,159,91.379310,21038367,137123052,15.342692
+pilot_train,clock,unknown_clock,3,wall,174,30,17.241379,411335,137123052,0.299975
+pilot_train,clock,unknown_clock,4,fence,174,54,31.034483,1789180,137123052,1.304799
+pilot_train,clock,unknown_clock,5,pole,174,170,97.701149,1161773,137123052,0.847248
+pilot_train,clock,unknown_clock,6,traffic light,174,88,50.574713,221253,137123052,0.161354
+pilot_train,clock,unknown_clock,7,traffic sign,174,143,82.183908,536997,137123052,0.391617
+pilot_train,clock,unknown_clock,8,vegetation,174,163,93.678161,20015692,137123052,14.596883
+pilot_train,clock,unknown_clock,9,terrain,174,71,40.804598,1733711,137123052,1.264347
+pilot_train,clock,unknown_clock,10,sky,174,173,99.425287,36023677,137123052,26.271058
+pilot_train,clock,unknown_clock,11,person,174,68,39.080460,610881,137123052,0.445498
+pilot_train,clock,unknown_clock,12,rider,174,28,16.091954,73382,137123052,0.053515
+pilot_train,clock,unknown_clock,13,car,174,171,98.275862,11782415,137123052,8.592585
+pilot_train,clock,unknown_clock,14,truck,174,75,43.103448,2117652,137123052,1.544344
+pilot_train,clock,unknown_clock,15,bus,174,34,19.540230,810074,137123052,0.590764
+pilot_train,clock,unknown_clock,16,train,174,17,9.770115,438156,137123052,0.319535
+pilot_train,clock,unknown_clock,17,motorcycle,174,20,11.494253,107220,137123052,0.078193
+pilot_train,clock,unknown_clock,18,bicycle,174,22,12.643678,75989,137123052,0.055417
+pilot_train,clock,all,0,road,400,397,99.250000,80905419,302060970,26.784466
+pilot_train,clock,all,1,sidewalk,400,296,74.000000,7859656,302060970,2.602010
+pilot_train,clock,all,2,building,400,374,93.500000,53431000,302060970,17.688813
+pilot_train,clock,all,3,wall,400,85,21.250000,1602334,302060970,0.530467
+pilot_train,clock,all,4,fence,400,142,35.500000,4577324,302060970,1.515364
+pilot_train,clock,all,5,pole,400,390,97.500000,3916918,302060970,1.296731
+pilot_train,clock,all,6,traffic light,400,217,54.250000,895523,302060970,0.296471
+pilot_train,clock,all,7,traffic sign,400,318,79.500000,1468033,302060970,0.486006
+pilot_train,clock,all,8,vegetation,400,372,93.000000,42224609,302060970,13.978836
+pilot_train,clock,all,9,terrain,400,148,37.000000,3645054,302060970,1.206728
+pilot_train,clock,all,10,sky,400,387,96.750000,64728639,302060970,21.428998
+pilot_train,clock,all,11,person,400,174,43.500000,1418726,302060970,0.469682
+pilot_train,clock,all,12,rider,400,86,21.500000,231302,302060970,0.076575
+pilot_train,clock,all,13,car,400,393,98.250000,25476458,302060970,8.434210
+pilot_train,clock,all,14,truck,400,142,35.500000,5261927,302060970,1.742008
+pilot_train,clock,all,15,bus,400,90,22.500000,3068979,302060970,1.016013
+pilot_train,clock,all,16,train,400,39,9.750000,854768,302060970,0.282979
+pilot_train,clock,all,17,motorcycle,400,55,13.750000,205663,302060970,0.068087
+pilot_train,clock,all,18,bicycle,400,73,18.250000,288638,302060970,0.095556
+pilot_train,lighting,daytime,0,road,196,195,99.489796,40107298,142690222,28.107951
+pilot_train,lighting,daytime,1,sidewalk,196,154,78.571429,4326700,142690222,3.032233
+pilot_train,lighting,daytime,2,building,196,188,95.918367,28601637,142690222,20.044567
+pilot_train,lighting,daytime,3,wall,196,49,25.000000,886586,142690222,0.621336
+pilot_train,lighting,daytime,4,fence,196,75,38.265306,2207435,142690222,1.547012
+pilot_train,lighting,daytime,5,pole,196,191,97.448980,1922182,142690222,1.347101
+pilot_train,lighting,daytime,6,traffic light,196,109,55.612245,648190,142690222,0.454264
+pilot_train,lighting,daytime,7,traffic sign,196,153,78.061224,842420,142690222,0.590384
+pilot_train,lighting,daytime,8,vegetation,196,184,93.877551,20057289,142690222,14.056527
+pilot_train,lighting,daytime,9,terrain,196,64,32.653061,1597071,142690222,1.119257
+pilot_train,lighting,daytime,10,sky,196,190,96.938776,23276312,142690222,16.312479
+pilot_train,lighting,daytime,11,person,196,94,47.959184,752652,142690222,0.527473
+pilot_train,lighting,daytime,12,rider,196,51,26.020408,132558,142690222,0.092899
+pilot_train,lighting,daytime,13,car,196,193,98.469388,11784777,142690222,8.258994
+pilot_train,lighting,daytime,14,truck,196,60,30.612245,2891853,142690222,2.026665
+pilot_train,lighting,daytime,15,bus,196,49,25.000000,1971303,142690222,1.381526
+pilot_train,lighting,daytime,16,train,196,20,10.204082,385580,142690222,0.270222
+pilot_train,lighting,daytime,17,motorcycle,196,32,16.326531,89715,142690222,0.062874
+pilot_train,lighting,daytime,18,bicycle,196,48,24.489796,208664,142690222,0.146236
+pilot_train,lighting,dawn/dusk,0,road,23,23,100.000000,4079968,18403377,22.169670
+pilot_train,lighting,dawn/dusk,1,sidewalk,23,18,78.260870,634572,18403377,3.448128
+pilot_train,lighting,dawn/dusk,2,building,23,21,91.304348,2633218,18403377,14.308341
+pilot_train,lighting,dawn/dusk,3,wall,23,5,21.739130,189700,18403377,1.030789
+pilot_train,lighting,dawn/dusk,4,fence,23,12,52.173913,553603,18403377,3.008160
+pilot_train,lighting,dawn/dusk,5,pole,23,23,100.000000,766410,18403377,4.164507
+pilot_train,lighting,dawn/dusk,6,traffic light,23,17,73.913043,25442,18403377,0.138246
+pilot_train,lighting,dawn/dusk,7,traffic sign,23,18,78.260870,67641,18403377,0.367547
+pilot_train,lighting,dawn/dusk,8,vegetation,23,23,100.000000,2117194,18403377,11.504378
+pilot_train,lighting,dawn/dusk,9,terrain,23,12,52.173913,301322,18403377,1.637319
+pilot_train,lighting,dawn/dusk,10,sky,23,22,95.652174,5133256,18403377,27.893011
+pilot_train,lighting,dawn/dusk,11,person,23,10,43.478261,43726,18403377,0.237598
+pilot_train,lighting,dawn/dusk,12,rider,23,5,21.739130,18009,18403377,0.097857
+pilot_train,lighting,dawn/dusk,13,car,23,23,100.000000,1432454,18403377,7.783648
+pilot_train,lighting,dawn/dusk,14,truck,23,6,26.086957,86053,18403377,0.467594
+pilot_train,lighting,dawn/dusk,15,bus,23,7,30.434783,287602,18403377,1.562768
+pilot_train,lighting,dawn/dusk,16,train,23,1,4.347826,21427,18403377,0.116430
+pilot_train,lighting,dawn/dusk,17,motorcycle,23,3,13.043478,8728,18403377,0.047426
+pilot_train,lighting,dawn/dusk,18,bicycle,23,2,8.695652,3052,18403377,0.016584
+pilot_train,lighting,night,0,road,7,7,100.000000,1350797,3844319,35.137485
+pilot_train,lighting,night,1,sidewalk,7,4,57.142857,90442,3844319,2.352614
+pilot_train,lighting,night,2,building,7,6,85.714286,1157778,3844319,30.116595
+pilot_train,lighting,night,3,wall,7,1,14.285714,114713,3844319,2.983962
+pilot_train,lighting,night,4,fence,7,1,14.285714,27106,3844319,0.705092
+pilot_train,lighting,night,5,pole,7,6,85.714286,66553,3844319,1.731204
+pilot_train,lighting,night,6,traffic light,7,3,42.857143,638,3844319,0.016596
+pilot_train,lighting,night,7,traffic sign,7,4,57.142857,20975,3844319,0.545610
+pilot_train,lighting,night,8,vegetation,7,2,28.571429,34434,3844319,0.895711
+pilot_train,lighting,night,9,terrain,7,1,14.285714,12950,3844319,0.336861
+pilot_train,lighting,night,10,sky,7,2,28.571429,295394,3844319,7.683910
+pilot_train,lighting,night,11,person,7,2,28.571429,11467,3844319,0.298284
+pilot_train,lighting,night,12,rider,7,2,28.571429,7353,3844319,0.191269
+pilot_train,lighting,night,13,car,7,6,85.714286,476812,3844319,12.403029
+pilot_train,lighting,night,14,truck,7,1,14.285714,166369,3844319,4.327659
+pilot_train,lighting,night,15,bus,7,0,0.000000,0,3844319,0.000000
+pilot_train,lighting,night,16,train,7,1,14.285714,9605,3844319,0.249849
+pilot_train,lighting,night,17,motorcycle,7,0,0.000000,0,3844319,0.000000
+pilot_train,lighting,night,18,bicycle,7,1,14.285714,933,3844319,0.024270
+pilot_train,lighting,undefined,0,road,0,0,,0,0,
+pilot_train,lighting,undefined,1,sidewalk,0,0,,0,0,
+pilot_train,lighting,undefined,2,building,0,0,,0,0,
+pilot_train,lighting,undefined,3,wall,0,0,,0,0,
+pilot_train,lighting,undefined,4,fence,0,0,,0,0,
+pilot_train,lighting,undefined,5,pole,0,0,,0,0,
+pilot_train,lighting,undefined,6,traffic light,0,0,,0,0,
+pilot_train,lighting,undefined,7,traffic sign,0,0,,0,0,
+pilot_train,lighting,undefined,8,vegetation,0,0,,0,0,
+pilot_train,lighting,undefined,9,terrain,0,0,,0,0,
+pilot_train,lighting,undefined,10,sky,0,0,,0,0,
+pilot_train,lighting,undefined,11,person,0,0,,0,0,
+pilot_train,lighting,undefined,12,rider,0,0,,0,0,
+pilot_train,lighting,undefined,13,car,0,0,,0,0,
+pilot_train,lighting,undefined,14,truck,0,0,,0,0,
+pilot_train,lighting,undefined,15,bus,0,0,,0,0,
+pilot_train,lighting,undefined,16,train,0,0,,0,0,
+pilot_train,lighting,undefined,17,motorcycle,0,0,,0,0,
+pilot_train,lighting,undefined,18,bicycle,0,0,,0,0,
+pilot_train,lighting,unmatched,0,road,174,172,98.850575,35367356,137123052,25.792422
+pilot_train,lighting,unmatched,1,sidewalk,174,120,68.965517,2807942,137123052,2.047753
+pilot_train,lighting,unmatched,2,building,174,159,91.379310,21038367,137123052,15.342692
+pilot_train,lighting,unmatched,3,wall,174,30,17.241379,411335,137123052,0.299975
+pilot_train,lighting,unmatched,4,fence,174,54,31.034483,1789180,137123052,1.304799
+pilot_train,lighting,unmatched,5,pole,174,170,97.701149,1161773,137123052,0.847248
+pilot_train,lighting,unmatched,6,traffic light,174,88,50.574713,221253,137123052,0.161354
+pilot_train,lighting,unmatched,7,traffic sign,174,143,82.183908,536997,137123052,0.391617
+pilot_train,lighting,unmatched,8,vegetation,174,163,93.678161,20015692,137123052,14.596883
+pilot_train,lighting,unmatched,9,terrain,174,71,40.804598,1733711,137123052,1.264347
+pilot_train,lighting,unmatched,10,sky,174,173,99.425287,36023677,137123052,26.271058
+pilot_train,lighting,unmatched,11,person,174,68,39.080460,610881,137123052,0.445498
+pilot_train,lighting,unmatched,12,rider,174,28,16.091954,73382,137123052,0.053515
+pilot_train,lighting,unmatched,13,car,174,171,98.275862,11782415,137123052,8.592585
+pilot_train,lighting,unmatched,14,truck,174,75,43.103448,2117652,137123052,1.544344
+pilot_train,lighting,unmatched,15,bus,174,34,19.540230,810074,137123052,0.590764
+pilot_train,lighting,unmatched,16,train,174,17,9.770115,438156,137123052,0.319535
+pilot_train,lighting,unmatched,17,motorcycle,174,20,11.494253,107220,137123052,0.078193
+pilot_train,lighting,unmatched,18,bicycle,174,22,12.643678,75989,137123052,0.055417
+pilot_train,lighting,all,0,road,400,397,99.250000,80905419,302060970,26.784466
+pilot_train,lighting,all,1,sidewalk,400,296,74.000000,7859656,302060970,2.602010
+pilot_train,lighting,all,2,building,400,374,93.500000,53431000,302060970,17.688813
+pilot_train,lighting,all,3,wall,400,85,21.250000,1602334,302060970,0.530467
+pilot_train,lighting,all,4,fence,400,142,35.500000,4577324,302060970,1.515364
+pilot_train,lighting,all,5,pole,400,390,97.500000,3916918,302060970,1.296731
+pilot_train,lighting,all,6,traffic light,400,217,54.250000,895523,302060970,0.296471
+pilot_train,lighting,all,7,traffic sign,400,318,79.500000,1468033,302060970,0.486006
+pilot_train,lighting,all,8,vegetation,400,372,93.000000,42224609,302060970,13.978836
+pilot_train,lighting,all,9,terrain,400,148,37.000000,3645054,302060970,1.206728
+pilot_train,lighting,all,10,sky,400,387,96.750000,64728639,302060970,21.428998
+pilot_train,lighting,all,11,person,400,174,43.500000,1418726,302060970,0.469682
+pilot_train,lighting,all,12,rider,400,86,21.500000,231302,302060970,0.076575
+pilot_train,lighting,all,13,car,400,393,98.250000,25476458,302060970,8.434210
+pilot_train,lighting,all,14,truck,400,142,35.500000,5261927,302060970,1.742008
+pilot_train,lighting,all,15,bus,400,90,22.500000,3068979,302060970,1.016013
+pilot_train,lighting,all,16,train,400,39,9.750000,854768,302060970,0.282979
+pilot_train,lighting,all,17,motorcycle,400,55,13.750000,205663,302060970,0.068087
+pilot_train,lighting,all,18,bicycle,400,73,18.250000,288638,302060970,0.095556
+pilot_val,clock,morning,0,road,19,19,100.000000,3409277,13499429,25.254972
+pilot_val,clock,morning,1,sidewalk,19,16,84.210526,578090,13499429,4.282329
+pilot_val,clock,morning,2,building,19,18,94.736842,2422730,13499429,17.946907
+pilot_val,clock,morning,3,wall,19,5,26.315789,62378,13499429,0.462079
+pilot_val,clock,morning,4,fence,19,6,31.578947,75853,13499429,0.561898
+pilot_val,clock,morning,5,pole,19,19,100.000000,347052,13499429,2.570864
+pilot_val,clock,morning,6,traffic light,19,11,57.894737,12692,13499429,0.094019
+pilot_val,clock,morning,7,traffic sign,19,11,57.894737,47229,13499429,0.349859
+pilot_val,clock,morning,8,vegetation,19,19,100.000000,2445034,13499429,18.112129
+pilot_val,clock,morning,9,terrain,19,5,26.315789,116787,13499429,0.865125
+pilot_val,clock,morning,10,sky,19,16,84.210526,2590457,13499429,19.189382
+pilot_val,clock,morning,11,person,19,3,15.789474,4927,13499429,0.036498
+pilot_val,clock,morning,12,rider,19,3,15.789474,9505,13499429,0.070410
+pilot_val,clock,morning,13,car,19,17,89.473684,1211830,13499429,8.976898
+pilot_val,clock,morning,14,truck,19,9,47.368421,117375,13499429,0.869481
+pilot_val,clock,morning,15,bus,19,2,10.526316,14046,13499429,0.104049
+pilot_val,clock,morning,16,train,19,1,5.263158,15219,13499429,0.112738
+pilot_val,clock,morning,17,motorcycle,19,4,21.052632,16131,13499429,0.119494
+pilot_val,clock,morning,18,bicycle,19,1,5.263158,2817,13499429,0.020868
+pilot_val,clock,afternoon,0,road,32,31,96.875000,5568380,23312507,23.885805
+pilot_val,clock,afternoon,1,sidewalk,32,24,75.000000,507774,23312507,2.178118
+pilot_val,clock,afternoon,2,building,32,31,96.875000,3997781,23312507,17.148653
+pilot_val,clock,afternoon,3,wall,32,7,21.875000,82702,23312507,0.354754
+pilot_val,clock,afternoon,4,fence,32,14,43.750000,708439,23312507,3.038880
+pilot_val,clock,afternoon,5,pole,32,32,100.000000,319871,23312507,1.372100
+pilot_val,clock,afternoon,6,traffic light,32,17,53.125000,33939,23312507,0.145583
+pilot_val,clock,afternoon,7,traffic sign,32,26,81.250000,463300,23312507,1.987345
+pilot_val,clock,afternoon,8,vegetation,32,31,96.875000,3577401,23312507,15.345415
+pilot_val,clock,afternoon,9,terrain,32,16,50.000000,486112,23312507,2.085198
+pilot_val,clock,afternoon,10,sky,32,29,90.625000,4196373,23312507,18.000522
+pilot_val,clock,afternoon,11,person,32,16,50.000000,142542,23312507,0.611440
+pilot_val,clock,afternoon,12,rider,32,10,31.250000,16279,23312507,0.069829
+pilot_val,clock,afternoon,13,car,32,31,96.875000,1845168,23312507,7.914927
+pilot_val,clock,afternoon,14,truck,32,15,46.875000,822568,23312507,3.528441
+pilot_val,clock,afternoon,15,bus,32,7,21.875000,515996,23312507,2.213387
+pilot_val,clock,afternoon,16,train,32,1,3.125000,1704,23312507,0.007309
+pilot_val,clock,afternoon,17,motorcycle,32,6,18.750000,8837,23312507,0.037907
+pilot_val,clock,afternoon,18,bicycle,32,4,12.500000,17341,23312507,0.074385
+pilot_val,clock,evening_night,0,road,7,7,100.000000,1565959,4230376,37.017017
+pilot_val,clock,evening_night,1,sidewalk,7,4,57.142857,51106,4230376,1.208072
+pilot_val,clock,evening_night,2,building,7,6,85.714286,830891,4230376,19.641067
+pilot_val,clock,evening_night,3,wall,7,1,14.285714,16166,4230376,0.382141
+pilot_val,clock,evening_night,4,fence,7,2,28.571429,163572,4230376,3.866607
+pilot_val,clock,evening_night,5,pole,7,7,100.000000,31708,4230376,0.749531
+pilot_val,clock,evening_night,6,traffic light,7,3,42.857143,6951,4230376,0.164312
+pilot_val,clock,evening_night,7,traffic sign,7,6,85.714286,7018,4230376,0.165895
+pilot_val,clock,evening_night,8,vegetation,7,4,57.142857,589745,4230376,13.940723
+pilot_val,clock,evening_night,9,terrain,7,1,14.285714,1918,4230376,0.045339
+pilot_val,clock,evening_night,10,sky,7,4,57.142857,338699,4230376,8.006357
+pilot_val,clock,evening_night,11,person,7,4,57.142857,16177,4230376,0.382401
+pilot_val,clock,evening_night,12,rider,7,1,14.285714,32,4230376,0.000756
+pilot_val,clock,evening_night,13,car,7,7,100.000000,569972,4230376,13.473318
+pilot_val,clock,evening_night,14,truck,7,1,14.285714,38303,4230376,0.905428
+pilot_val,clock,evening_night,15,bus,7,0,0.000000,0,4230376,0.000000
+pilot_val,clock,evening_night,16,train,7,0,0.000000,0,4230376,0.000000
+pilot_val,clock,evening_night,17,motorcycle,7,0,0.000000,0,4230376,0.000000
+pilot_val,clock,evening_night,18,bicycle,7,3,42.857143,2159,4230376,0.051036
+pilot_val,clock,unknown_clock,0,road,42,41,97.619048,9190525,32299048,28.454476
+pilot_val,clock,unknown_clock,1,sidewalk,42,27,64.285714,779558,32299048,2.413563
+pilot_val,clock,unknown_clock,2,building,42,37,88.095238,4612502,32299048,14.280613
+pilot_val,clock,unknown_clock,3,wall,42,7,16.666667,59090,32299048,0.182947
+pilot_val,clock,unknown_clock,4,fence,42,11,26.190476,448597,32299048,1.388886
+pilot_val,clock,unknown_clock,5,pole,42,40,95.238095,419490,32299048,1.298769
+pilot_val,clock,unknown_clock,6,traffic light,42,19,45.238095,47011,32299048,0.145549
+pilot_val,clock,unknown_clock,7,traffic sign,42,30,71.428571,86715,32299048,0.268475
+pilot_val,clock,unknown_clock,8,vegetation,42,39,92.857143,4670943,32299048,14.461550
+pilot_val,clock,unknown_clock,9,terrain,42,25,59.523810,562330,32299048,1.741011
+pilot_val,clock,unknown_clock,10,sky,42,41,97.619048,8587099,32299048,26.586229
+pilot_val,clock,unknown_clock,11,person,42,11,26.190476,118346,32299048,0.366407
+pilot_val,clock,unknown_clock,12,rider,42,7,16.666667,16816,32299048,0.052063
+pilot_val,clock,unknown_clock,13,car,42,40,95.238095,2246636,32299048,6.955734
+pilot_val,clock,unknown_clock,14,truck,42,16,38.095238,262135,32299048,0.811587
+pilot_val,clock,unknown_clock,15,bus,42,6,14.285714,169855,32299048,0.525882
+pilot_val,clock,unknown_clock,16,train,42,0,0.000000,0,32299048,0.000000
+pilot_val,clock,unknown_clock,17,motorcycle,42,5,11.904762,2410,32299048,0.007462
+pilot_val,clock,unknown_clock,18,bicycle,42,6,14.285714,18990,32299048,0.058794
+pilot_val,clock,all,0,road,100,98,98.000000,19734141,73341360,26.907247
+pilot_val,clock,all,1,sidewalk,100,71,71.000000,1916528,73341360,2.613161
+pilot_val,clock,all,2,building,100,92,92.000000,11863904,73341360,16.176280
+pilot_val,clock,all,3,wall,100,20,20.000000,220336,73341360,0.300425
+pilot_val,clock,all,4,fence,100,33,33.000000,1396461,73341360,1.904057
+pilot_val,clock,all,5,pole,100,98,98.000000,1118121,73341360,1.524544
+pilot_val,clock,all,6,traffic light,100,50,50.000000,100593,73341360,0.137157
+pilot_val,clock,all,7,traffic sign,100,73,73.000000,604262,73341360,0.823903
+pilot_val,clock,all,8,vegetation,100,93,93.000000,11283123,73341360,15.384393
+pilot_val,clock,all,9,terrain,100,47,47.000000,1167147,73341360,1.591390
+pilot_val,clock,all,10,sky,100,90,90.000000,15712628,73341360,21.423966
+pilot_val,clock,all,11,person,100,34,34.000000,281992,73341360,0.384492
+pilot_val,clock,all,12,rider,100,21,21.000000,42632,73341360,0.058128
+pilot_val,clock,all,13,car,100,95,95.000000,5873606,73341360,8.008586
+pilot_val,clock,all,14,truck,100,41,41.000000,1240381,73341360,1.691244
+pilot_val,clock,all,15,bus,100,15,15.000000,699897,73341360,0.954301
+pilot_val,clock,all,16,train,100,2,2.000000,16923,73341360,0.023074
+pilot_val,clock,all,17,motorcycle,100,15,15.000000,27378,73341360,0.037330
+pilot_val,clock,all,18,bicycle,100,14,14.000000,41307,73341360,0.056322
+pilot_val,lighting,daytime,0,road,48,47,97.916667,8643014,34491735,25.058218
+pilot_val,lighting,daytime,1,sidewalk,48,37,77.083333,1019987,34491735,2.957192
+pilot_val,lighting,daytime,2,building,48,45,93.750000,5889599,34491735,17.075392
+pilot_val,lighting,daytime,3,wall,48,11,22.916667,133161,34491735,0.386066
+pilot_val,lighting,daytime,4,fence,48,18,37.500000,667071,34491735,1.934002
+pilot_val,lighting,daytime,5,pole,48,48,100.000000,657888,34491735,1.907379
+pilot_val,lighting,daytime,6,traffic light,48,24,50.000000,46675,34491735,0.135322
+pilot_val,lighting,daytime,7,traffic sign,48,38,79.166667,510619,34491735,1.480410
+pilot_val,lighting,daytime,8,vegetation,48,47,97.916667,5514304,34491735,15.987320
+pilot_val,lighting,daytime,9,terrain,48,20,41.666667,504939,34491735,1.463942
+pilot_val,lighting,daytime,10,sky,48,41,85.416667,6217474,34491735,18.025982
+pilot_val,lighting,daytime,11,person,48,20,41.666667,148413,34491735,0.430286
+pilot_val,lighting,daytime,12,rider,48,12,25.000000,22487,34491735,0.065195
+pilot_val,lighting,daytime,13,car,48,45,93.750000,2954334,34491735,8.565339
+pilot_val,lighting,daytime,14,truck,48,23,47.916667,969882,34491735,2.811926
+pilot_val,lighting,daytime,15,bus,48,9,18.750000,530042,34491735,1.536722
+pilot_val,lighting,daytime,16,train,48,2,4.166667,16923,34491735,0.049064
+pilot_val,lighting,daytime,17,motorcycle,48,8,16.666667,22825,34491735,0.066175
+pilot_val,lighting,daytime,18,bicycle,48,7,14.583333,22098,34491735,0.064068
+pilot_val,lighting,dawn/dusk,0,road,8,8,100.000000,1408667,5585103,25.221863
+pilot_val,lighting,dawn/dusk,1,sidewalk,8,6,75.000000,111581,5585103,1.997832
+pilot_val,lighting,dawn/dusk,2,building,8,8,100.000000,1078403,5585103,19.308561
+pilot_val,lighting,dawn/dusk,3,wall,8,2,25.000000,28085,5585103,0.502856
+pilot_val,lighting,dawn/dusk,4,fence,8,4,50.000000,280793,5585103,5.027535
+pilot_val,lighting,dawn/dusk,5,pole,8,8,100.000000,31647,5585103,0.566632
+pilot_val,lighting,dawn/dusk,6,traffic light,8,6,75.000000,5606,5585103,0.100374
+pilot_val,lighting,dawn/dusk,7,traffic sign,8,4,50.000000,3136,5585103,0.056149
+pilot_val,lighting,dawn/dusk,8,vegetation,8,7,87.500000,1097876,5585103,19.657220
+pilot_val,lighting,dawn/dusk,9,terrain,8,2,25.000000,99878,5585103,1.788293
+pilot_val,lighting,dawn/dusk,10,sky,8,8,100.000000,908055,5585103,16.258518
+pilot_val,lighting,dawn/dusk,11,person,8,2,25.000000,14991,5585103,0.268410
+pilot_val,lighting,dawn/dusk,12,rider,8,2,25.000000,3329,5585103,0.059605
+pilot_val,lighting,dawn/dusk,13,car,8,8,100.000000,502549,5585103,8.998026
+pilot_val,lighting,dawn/dusk,14,truck,8,2,25.000000,8364,5585103,0.149756
+pilot_val,lighting,dawn/dusk,15,bus,8,0,0.000000,0,5585103,0.000000
+pilot_val,lighting,dawn/dusk,16,train,8,0,0.000000,0,5585103,0.000000
+pilot_val,lighting,dawn/dusk,17,motorcycle,8,2,25.000000,2143,5585103,0.038370
+pilot_val,lighting,dawn/dusk,18,bicycle,8,0,0.000000,0,5585103,0.000000
+pilot_val,lighting,night,0,road,2,2,100.000000,491935,965474,50.952693
+pilot_val,lighting,night,1,sidewalk,2,1,50.000000,5402,965474,0.559518
+pilot_val,lighting,night,2,building,2,2,100.000000,283400,965474,29.353457
+pilot_val,lighting,night,3,wall,2,0,0.000000,0,965474,0.000000
+pilot_val,lighting,night,4,fence,2,0,0.000000,0,965474,0.000000
+pilot_val,lighting,night,5,pole,2,2,100.000000,9096,965474,0.942128
+pilot_val,lighting,night,6,traffic light,2,1,50.000000,1301,965474,0.134752
+pilot_val,lighting,night,7,traffic sign,2,1,50.000000,3792,965474,0.392760
+pilot_val,lighting,night,8,vegetation,2,0,0.000000,0,965474,0.000000
+pilot_val,lighting,night,9,terrain,2,0,0.000000,0,965474,0.000000
+pilot_val,lighting,night,10,sky,2,0,0.000000,0,965474,0.000000
+pilot_val,lighting,night,11,person,2,1,50.000000,242,965474,0.025065
+pilot_val,lighting,night,12,rider,2,0,0.000000,0,965474,0.000000
+pilot_val,lighting,night,13,car,2,2,100.000000,170087,965474,17.616943
+pilot_val,lighting,night,14,truck,2,0,0.000000,0,965474,0.000000
+pilot_val,lighting,night,15,bus,2,0,0.000000,0,965474,0.000000
+pilot_val,lighting,night,16,train,2,0,0.000000,0,965474,0.000000
+pilot_val,lighting,night,17,motorcycle,2,0,0.000000,0,965474,0.000000
+pilot_val,lighting,night,18,bicycle,2,1,50.000000,219,965474,0.022683
+pilot_val,lighting,undefined,0,road,0,0,,0,0,
+pilot_val,lighting,undefined,1,sidewalk,0,0,,0,0,
+pilot_val,lighting,undefined,2,building,0,0,,0,0,
+pilot_val,lighting,undefined,3,wall,0,0,,0,0,
+pilot_val,lighting,undefined,4,fence,0,0,,0,0,
+pilot_val,lighting,undefined,5,pole,0,0,,0,0,
+pilot_val,lighting,undefined,6,traffic light,0,0,,0,0,
+pilot_val,lighting,undefined,7,traffic sign,0,0,,0,0,
+pilot_val,lighting,undefined,8,vegetation,0,0,,0,0,
+pilot_val,lighting,undefined,9,terrain,0,0,,0,0,
+pilot_val,lighting,undefined,10,sky,0,0,,0,0,
+pilot_val,lighting,undefined,11,person,0,0,,0,0,
+pilot_val,lighting,undefined,12,rider,0,0,,0,0,
+pilot_val,lighting,undefined,13,car,0,0,,0,0,
+pilot_val,lighting,undefined,14,truck,0,0,,0,0,
+pilot_val,lighting,undefined,15,bus,0,0,,0,0,
+pilot_val,lighting,undefined,16,train,0,0,,0,0,
+pilot_val,lighting,undefined,17,motorcycle,0,0,,0,0,
+pilot_val,lighting,undefined,18,bicycle,0,0,,0,0,
+pilot_val,lighting,unmatched,0,road,42,41,97.619048,9190525,32299048,28.454476
+pilot_val,lighting,unmatched,1,sidewalk,42,27,64.285714,779558,32299048,2.413563
+pilot_val,lighting,unmatched,2,building,42,37,88.095238,4612502,32299048,14.280613
+pilot_val,lighting,unmatched,3,wall,42,7,16.666667,59090,32299048,0.182947
+pilot_val,lighting,unmatched,4,fence,42,11,26.190476,448597,32299048,1.388886
+pilot_val,lighting,unmatched,5,pole,42,40,95.238095,419490,32299048,1.298769
+pilot_val,lighting,unmatched,6,traffic light,42,19,45.238095,47011,32299048,0.145549
+pilot_val,lighting,unmatched,7,traffic sign,42,30,71.428571,86715,32299048,0.268475
+pilot_val,lighting,unmatched,8,vegetation,42,39,92.857143,4670943,32299048,14.461550
+pilot_val,lighting,unmatched,9,terrain,42,25,59.523810,562330,32299048,1.741011
+pilot_val,lighting,unmatched,10,sky,42,41,97.619048,8587099,32299048,26.586229
+pilot_val,lighting,unmatched,11,person,42,11,26.190476,118346,32299048,0.366407
+pilot_val,lighting,unmatched,12,rider,42,7,16.666667,16816,32299048,0.052063
+pilot_val,lighting,unmatched,13,car,42,40,95.238095,2246636,32299048,6.955734
+pilot_val,lighting,unmatched,14,truck,42,16,38.095238,262135,32299048,0.811587
+pilot_val,lighting,unmatched,15,bus,42,6,14.285714,169855,32299048,0.525882
+pilot_val,lighting,unmatched,16,train,42,0,0.000000,0,32299048,0.000000
+pilot_val,lighting,unmatched,17,motorcycle,42,5,11.904762,2410,32299048,0.007462
+pilot_val,lighting,unmatched,18,bicycle,42,6,14.285714,18990,32299048,0.058794
+pilot_val,lighting,all,0,road,100,98,98.000000,19734141,73341360,26.907247
+pilot_val,lighting,all,1,sidewalk,100,71,71.000000,1916528,73341360,2.613161
+pilot_val,lighting,all,2,building,100,92,92.000000,11863904,73341360,16.176280
+pilot_val,lighting,all,3,wall,100,20,20.000000,220336,73341360,0.300425
+pilot_val,lighting,all,4,fence,100,33,33.000000,1396461,73341360,1.904057
+pilot_val,lighting,all,5,pole,100,98,98.000000,1118121,73341360,1.524544
+pilot_val,lighting,all,6,traffic light,100,50,50.000000,100593,73341360,0.137157
+pilot_val,lighting,all,7,traffic sign,100,73,73.000000,604262,73341360,0.823903
+pilot_val,lighting,all,8,vegetation,100,93,93.000000,11283123,73341360,15.384393
+pilot_val,lighting,all,9,terrain,100,47,47.000000,1167147,73341360,1.591390
+pilot_val,lighting,all,10,sky,100,90,90.000000,15712628,73341360,21.423966
+pilot_val,lighting,all,11,person,100,34,34.000000,281992,73341360,0.384492
+pilot_val,lighting,all,12,rider,100,21,21.000000,42632,73341360,0.058128
+pilot_val,lighting,all,13,car,100,95,95.000000,5873606,73341360,8.008586
+pilot_val,lighting,all,14,truck,100,41,41.000000,1240381,73341360,1.691244
+pilot_val,lighting,all,15,bus,100,15,15.000000,699897,73341360,0.954301
+pilot_val,lighting,all,16,train,100,2,2.000000,16923,73341360,0.023074
+pilot_val,lighting,all,17,motorcycle,100,15,15.000000,27378,73341360,0.037330
+pilot_val,lighting,all,18,bicycle,100,14,14.000000,41307,73341360,0.056322

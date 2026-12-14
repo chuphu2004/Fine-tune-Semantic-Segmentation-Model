@@ -202,4 +202,4 @@ Phần test có 996 ảnh bổ sung, trong đó có ảnh tạo hoặc biến đ
 
 SHA-256 của checkpoint được ghi trong `inference.json` là `b602f01e4ae11354200c098c2a2939fc554a268519260e78fc8d66fb3dbdbe13`.
 
-Tôi đối chiếu các lượt trước bằng [báo cáo SegMAN-S đến Run 4](model_report.html), [báo cáo v1](runs/segman_s__colab_t4__NAM.md) và [thống kê dữ liệu QC1211](data_report.html). Với Run 5, tính lại trung bình 19 IoU từ bảng xuất trên Colab cho kết quả khớp mIoU chung và cả ba buổi ở bốn chữ số thập phân.
+Tôi đối chiếu các lượt trước bằng [báo cáo SegMAN-S đến Run 4](archive/model_report_run4.html), [báo cáo v1](runs/segman_s__colab_t4__NAM.md) và [thống kê dữ liệu QC1211](data_report.html). Với Run 5, tính lại trung bình 19 IoU từ bảng xuất trên Colab cho kết quả khớp mIoU chung và cả ba buổi ở bốn chữ số thập phân.
