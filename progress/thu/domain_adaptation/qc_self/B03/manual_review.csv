@@ -1,0 +1,4 @@
+sid,decision,note
+coco_000000083624,can_review,tự soát: người đứng cạnh xe đạp bị R1 gán rider - kiểm rider/person
+coco_000000364833,can_review,tự soát: người đạp xích lô chở tủ lạnh bị gán person (R1 bỏ sót rider)
+coco_000000023089,can_review,tự soát: vài người ngồi xe máy ở xa bị che khuất vẫn là person (R1 bỏ sót)

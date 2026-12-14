@@ -1,0 +1,41 @@
+coco_id,coco_name,isthing,bdd_train_id,bdd_class,rationale
+1,person,1,11,person,"same class; person on bicycle/motorcycle -> rider (12) by rule R1 in label_mapping/README.md; iscrowd person -> person (Cityscapes maps person groups to person)"
+2,bicycle,1,18,bicycle,same class
+3,car,1,13,car,"COCO car incl. SUV/van with continuous body = Cityscapes car"
+4,motorcycle,1,17,motorcycle,same class
+6,bus,1,15,bus,same class
+7,train,1,16,train,"same class (incl. tram/streetcar, as in Cityscapes)"
+8,truck,1,14,truck,"COCO truck incl. pickup = Cityscapes truck"
+10,traffic light,1,6,traffic light,same class
+13,stop sign,1,7,traffic sign,"stop sign is a traffic sign; other signs are not annotated in COCO -> they stay inside the surrounding segment or 255"
+92,banner,0,255,ignore,not a BDD class
+95,bridge,0,255,ignore,"Cityscapes bridge has trainId 255"
+112,door-stuff,0,255,ignore,"may belong to building or vehicle; uncertain -> ignore"
+119,flower,0,8,vegetation,"Cityscapes vegetation includes flowers/bushes"
+125,gravel,0,9,terrain,"horizontal non-road ground = Cityscapes terrain"
+128,house,0,2,building,building
+130,light,0,255,ignore,"lamps/street lights: lamp head is part of pole in Cityscapes but COCO segment mixes indoor lights -> ignore"
+144,platform,0,255,ignore,"rail platform: not one of the 19 classes"
+145,playingfield,0,255,ignore,not a BDD class
+147,railroad,0,255,ignore,"Cityscapes rail track has trainId 255"
+149,road,0,0,road,same class
+151,roof,0,2,building,"roof of a building"
+154,sand,0,9,terrain,terrain
+159,snow,0,255,ignore,"snow can cover road/sidewalk/terrain; uncertain -> ignore"
+166,tent,0,255,ignore,"Cityscapes tunnel/tent-like structures not in 19 classes"
+171,wall-brick,0,3,wall,"stand-alone wall (outdoor scenes only after domain filter)"
+175,wall-stone,0,3,wall,wall
+176,wall-tile,0,3,wall,wall
+177,wall-wood,0,3,wall,wall
+181,window-other,0,255,ignore,"window of building or vehicle; uncertain -> ignore"
+184,tree-merged,0,8,vegetation,vegetation
+185,fence-merged,0,4,fence,"same class (COCO fence-merged also contains railing/net fences)"
+187,sky-other-merged,0,10,sky,sky
+191,pavement-merged,0,1,sidewalk,"COCO pavement = paved pedestrian area / sidewalk"
+192,mountain-merged,0,255,ignore,"BDD labels distant hills as vegetation or terrain depending on cover; uncertain -> ignore"
+193,grass-merged,0,9,terrain,"Cityscapes terrain = grass, soil, sand"
+194,dirt-merged,0,9,terrain,terrain
+197,building-other-merged,0,2,building,building
+198,rock-merged,0,255,ignore,not a BDD class
+199,wall-other-merged,0,3,wall,wall
+0,VOID (unlabeled) and all other COCO categories,-,255,ignore,"animals, furniture, food, accessories, water, indoor stuff etc. are not in the 19 classes"

@@ -15,3 +15,7 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+
+# progress/thu/domain_adaptation: added images/masks and downloaded source datasets stay local / on Drive
+added_data/
+external_raw/
