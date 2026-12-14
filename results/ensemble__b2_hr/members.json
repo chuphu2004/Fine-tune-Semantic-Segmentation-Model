@@ -1,0 +1,42 @@
+{
+ "members": {
+  "runs": [
+   "segformer_b2__gpu_12g__PHU",
+   "segformer_b1__gpu_12g__PHUHR"
+  ],
+  "weights_equal": [
+   0.5,
+   0.5
+  ],
+  "weights_tuned": [
+   0.6,
+   0.4
+  ],
+  "tune": {
+   "split": "minival",
+   "images": 200,
+   "res": [
+    360,
+    640
+   ],
+   "method": "grid simplex step 0.1 (11 candidates)",
+   "miou": 0.600231955634366
+  }
+ },
+ "leave_one_out_test": {
+  "segformer_b2__gpu_12g__PHU": {
+   "weights": [
+    0.0,
+    1.0
+   ],
+   "miou": 0.6081425398680929
+  },
+  "segformer_b1__gpu_12g__PHUHR": {
+   "weights": [
+    1.0,
+    0.0
+   ],
+   "miou": 0.6326560186229305
+  }
+ }
+}

@@ -146,33 +146,33 @@
         "bicycle": 1116380
       },
       "toi": {
-        "road": 85676100,
-        "sidewalk": 12334624,
-        "building": 53943221,
-        "wall": 2633135,
-        "fence": 3893168,
-        "pole": 3647408,
-        "traffic light": 817094,
-        "traffic sign": 1134807,
-        "vegetation": 34947016,
-        "terrain": 2853537,
-        "sky": 48104936,
-        "person": 730697,
-        "rider": 1552832,
-        "car": 12865614,
-        "truck": 1377313,
-        "bus": 1210467,
-        "train": 1705726,
-        "motorcycle": 1287182,
-        "bicycle": 1021075
+        "road": 86077991,
+        "sidewalk": 12560866,
+        "building": 56277515,
+        "wall": 2735279,
+        "fence": 4004287,
+        "pole": 4221978,
+        "traffic light": 908563,
+        "traffic sign": 1230216,
+        "vegetation": 37383768,
+        "terrain": 2878377,
+        "sky": 50902082,
+        "person": 770808,
+        "rider": 1558373,
+        "car": 12968259,
+        "truck": 1377383,
+        "bus": 1220222,
+        "train": 1723494,
+        "motorcycle": 1291355,
+        "bicycle": 1034391
       }
     },
     "ignore_pixels": {
       "sang": 22529657,
       "chieu": 35708061,
-      "toi": 34235248
+      "toi": 24845993
     },
-    "data_bytes": 255396145,
+    "data_bytes": 255202080,
     "width": 1280,
     "height": 720,
     "removed_qc_paths": [
@@ -459,7 +459,7 @@
     ],
     "replacement_method": "Minimize gaps by class between time groups and changes from the previous test, with higher weights on five priority classes.",
     "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-    "retained_old_test_mask_hash_mismatch": 202
+    "retained_old_test_mask_hash_mismatch": 0
   },
   "pairs": [
     {
@@ -16045,7 +16045,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000336.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000336_train_id.png",
       "image_sha256": "6c15064ad87b0bb650276d60425ae18d9b526c4f9e7a4155f63732ddaa46a821",
-      "mask_sha256": "8df5909ba649d9394fac8be99506cea859dedc0b694f7ca6dee1c42528f62021",
+      "mask_sha256": "427cec359a04a6994e3b77843c59f191be31dc30e87583800df73a5429393258",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16070,7 +16070,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000339.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000339_train_id.png",
       "image_sha256": "0733195b9e85c76e3b40d9f3d6b0803e93dcde70fe8f82992b658ef3a817caea",
-      "mask_sha256": "2fc72bbd2f204062223e479374d4e138d8aa5565ea5db3fe2cadd8f8d98025f9",
+      "mask_sha256": "e2afa92c32eed7d808b427b8da62bb95be4967127c1a9e14eb2e369b07dca8bf",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16093,7 +16093,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000345.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000345_train_id.png",
       "image_sha256": "99348946c82cfa3678a044847dcdde850da19bbad0446c683ed0eb08f6114461",
-      "mask_sha256": "422a05e95836b3ed24fcd5faa139234873909bd486c003d93fbd5e9034f8b0da",
+      "mask_sha256": "353320f3c584f37aeb091855cc78542b64189ed9bb3c650a0ebdc085403d7caf",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16117,7 +16117,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000348.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000348_train_id.png",
       "image_sha256": "9bdb40139c460ff95575f3c5f53df2f261a716004466921410133e3d81f86436",
-      "mask_sha256": "d9b9ec13510d91928afca2e4c9076443142701e56a26be24cd04039163de2e79",
+      "mask_sha256": "abd223877d0a8cd590b07476d7ecea94c77c05002601b160b390e88dcf68f6a6",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16139,7 +16139,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000363.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000363_train_id.png",
       "image_sha256": "0c6c06b9ad4808610dbd5f22eab76001ced8703b62fafaeecc7dee249bdf3f5f",
-      "mask_sha256": "62a344ad022ecc09a3252b35245d165b93b24c94980b0eef4d836f9a6964d56b",
+      "mask_sha256": "b2bce65c9b5b0b40593471283b9b66e65235ae7596e2ca0d18b8d9536cacb323",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16162,7 +16162,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000369.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000369_train_id.png",
       "image_sha256": "3867fef247018a3ca353a347ae30d65bc8772549af010fd7ba560a4831c67db7",
-      "mask_sha256": "0001a23a508c4e1fbbb382f3388ffa4088fe4ab01b808761aaa098d363166956",
+      "mask_sha256": "4db3c4561fdbf7715bcba3ce1caa04e7bed3761e3d0ac0b6266a9b1db92e192d",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16187,7 +16187,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000372.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000372_train_id.png",
       "image_sha256": "88421d662170ae48ac70b4d6afa8394000640581d538c5c8e4019a89662a3393",
-      "mask_sha256": "6468cd57d7c000bbd879173611b6ffae99f7b0192c0794f4934d979c8281367b",
+      "mask_sha256": "64011744eb6464012c167c0eb2e1664652da73515a0329a4dbf7b92de0cd746c",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16213,7 +16213,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000375.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000375_train_id.png",
       "image_sha256": "813eb0d750ba84242aab800461e1de9ecc7da7a099d77433c9e7bfc84f349c3f",
-      "mask_sha256": "c04583f20c95bff9473134d5d7fa7ad34ecaf10d3b9dc1b2207368f83e860a64",
+      "mask_sha256": "ee675aecc89ae85109c3b4d0edca4a1c8aca096c04e0c228697f960b6af94522",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16238,7 +16238,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000378.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000378_train_id.png",
       "image_sha256": "69c450ef8c4c9bdf7dd28760857588966aa4298d2fe4b375bd63e3e4ebd03130",
-      "mask_sha256": "639dc8f0ffd896dc9ba350aa4aae68d6882a6e45da24215951f1d36b31d19353",
+      "mask_sha256": "44b29d37b6ed0150b90de12c12a67f4920a5862200f14c5b6234a3aefdf5e5c5",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16264,7 +16264,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000382.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000382_train_id.png",
       "image_sha256": "7eac9c1f35fbe762d2793854ba35a5b3d5a236b8c2332a8bb24f305f2af4712b",
-      "mask_sha256": "7f1fddfd14d1b7e427c516e8e6cbc3faa8e1283d03c11eb4ffbdbde84cd9586c",
+      "mask_sha256": "466a0fa7b61b8446d752e730f35a337a38a283084065c0a9a12ef792941ec552",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16289,7 +16289,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000386.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000386_train_id.png",
       "image_sha256": "0657d0bb751d25ad29fcf80888a851db8c7a9485766cf515b7cc7b6761b22b73",
-      "mask_sha256": "da84a8243feb690f46a0a344a4f7ee85720feb6e2792def747264f1d45036e6b",
+      "mask_sha256": "47ff2ac14b3ec816479f329901a0ea250286ba713c37a11f679c64c2b7e80ca6",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16313,7 +16313,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000391.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000391_train_id.png",
       "image_sha256": "6f89de3b9a30b35ff0c13a067f49a9d03a16cf410bd6c42c900784f075d8b627",
-      "mask_sha256": "e56e246bb54f3f1f295ffa6c57a9a34adec974deab21129865af552777a78352",
+      "mask_sha256": "4344601b8222eed5ddc4f383aaed2ee64286141c53a400cb45e69b1ab22960ba",
       "classes_in_mask": [
         "road",
         "building",
@@ -16332,7 +16332,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000398.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000398_train_id.png",
       "image_sha256": "da3720261a70fc8cadf657b06c0c206fb3c198b43d09d20b2325c647142bc3b8",
-      "mask_sha256": "2bf9ca44a02d801c4a9f36e53990315f0ea166385fe582ab1bef8d8a780da58b",
+      "mask_sha256": "11a7466197125b5b5ad066b5ddbcf542108453172c90510e0a0a8eff01cfc07a",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16354,7 +16354,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000427.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000427_train_id.png",
       "image_sha256": "bf4fabffde8061253e9fc2b9e32023619afd0e97826abbc6fc84584065582964",
-      "mask_sha256": "34d81d95c6598ebdb32bb53f1303ec4feb726741991d450b2ecee093192c5bad",
+      "mask_sha256": "f3db4f5dae3ef0c44654dbf475f1699ddad545145f6147825856fd23e2ccf300",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16376,7 +16376,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000430.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000430_train_id.png",
       "image_sha256": "4fac1917219b1b032ea36f4fb54b2dd4bd53d6d8bd860c5275c59614bb375714",
-      "mask_sha256": "75a7cccacaaa67a0283e53de135173adff6afaa1372aa61c2b7a988154ebe917",
+      "mask_sha256": "31f66acfa95bafb49a28a8c1db9e103030ffca6f6699a9b7be42cff502908ae9",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16397,7 +16397,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000433.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000433_train_id.png",
       "image_sha256": "a1dde53eaf068529844ff268b8f9ca2d3730c9157efd77015afa29da9f72e621",
-      "mask_sha256": "928d4a27cc98ca7bfa690095ed79d683cafef828d003cb8429a48fecce1f1891",
+      "mask_sha256": "aa81180ddbf55601134a3296984888011c5de1a55731f48df47611a40325f6c2",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16420,7 +16420,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000452.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000452_train_id.png",
       "image_sha256": "eae4ad95f457ab4af785e3229f447bcfb5853d1ff1a3314b50f38d88f5ae1ab8",
-      "mask_sha256": "0227c7c0b56fb59c1ec3b1f227ece552f806db4e70dec89255cf3412879ccbe6",
+      "mask_sha256": "a10387fcc26c02411a121499cb7426b699d0b2c39c5f41c966e9048f3691baa5",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16443,7 +16443,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000455.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000455_train_id.png",
       "image_sha256": "3274a55f6bddff99cfba8a2fea24fcccdae0dda859f40c38a70b5d7cde5a6ceb",
-      "mask_sha256": "2f7ef89b35939abbd2cd37d40becaa618d43b0dcd8171968901897a2dfa45fb5",
+      "mask_sha256": "a9bcdaa2de217c608ef82272359d8bc56d4780641be92d6682e09e64747e66d1",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16464,7 +16464,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000458.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000458_train_id.png",
       "image_sha256": "47811651367dcbae3eedbe22632356188369bd723d58bca5c24645a79e194619",
-      "mask_sha256": "3ca29f5f3a7ac8cfbe89c297cebb6886d8022de36f65ac9c15ba3931b74699c2",
+      "mask_sha256": "fbc59a3630f2afec12c8ad470e2aee8cfbf1a71853687967438e6cd9e4c76e37",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16486,7 +16486,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000464.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000464_train_id.png",
       "image_sha256": "920f3fb55c304cb72cb76a2e8dac7260a7422c902e576b7f6bb33893c0996b80",
-      "mask_sha256": "2add0676d7a5a23c626c5925a86c579dcde9e00a1ba4f1254e28417f234b6f46",
+      "mask_sha256": "8fc6f137f60aaf0e38cc1703e86e2b8e80a22b8a86d12ac84d0e0e35672ea695",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16511,7 +16511,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000467.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000467_train_id.png",
       "image_sha256": "e86393efc9e530ce79d16de267af44a4f42ad3a68154f311b5102af5255e9d6e",
-      "mask_sha256": "d25cee7d1d07607374175561dbf425f709109f223481146f852f0623677a5e19",
+      "mask_sha256": "ee371795f8a9586e90e6cce412b47f479da90ce1a483545c8518dc6eb8d8f282",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16534,7 +16534,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000470.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000470_train_id.png",
       "image_sha256": "98560cb897ea288cc7fa920dfb2eb433401ed05ba7d7840b94f64be3f59983df",
-      "mask_sha256": "f242f8d76b460df1978b688cedcf08b92e1a482ee2218b588e9009c6cf82aa0b",
+      "mask_sha256": "eb61184b284f972b0b806cfc165ccb631dfa7887f604e31b7b25c4ba128aff21",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16556,7 +16556,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000476.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000476_train_id.png",
       "image_sha256": "22e156b28c84382c1b14a1128f08199925e4533556fb1d0a526797fa1509f564",
-      "mask_sha256": "acf091293fa19f7201dceb6629110c540957e9ff166de53431b581af842d0c69",
+      "mask_sha256": "a20b23eabfa4ed99f375c32941c675faef7caf2de8dd12fec3e4f2a9c0696cfd",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16578,7 +16578,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000479.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000479_train_id.png",
       "image_sha256": "fa42941e18ce1308697ddada52560f689995ed8fdb6999ae5e60375171e4b53a",
-      "mask_sha256": "4ee653882a8b825e23034ae1c557a0b809871715e6e56f17143a7c7fa1549c85",
+      "mask_sha256": "3a86d55db8f4df9cdda1fca65ad5999d8b07efa3d099a8843b85dbae3666d83e",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16598,7 +16598,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000482.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000482_train_id.png",
       "image_sha256": "a4ddb50a08909562cb98aa14025faa140991a6b922439a092f4e04a0ac89e1bd",
-      "mask_sha256": "640da59c37a4fd761ea600c45e66b424976656ea9b6dd7ba11b419e684f42826",
+      "mask_sha256": "4d1f95bef08a62c4a1663cec4b69862add7201e19cd1034415a1a475e4b48c7c",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16618,7 +16618,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0356_frame_000485.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0356_frame_000485_train_id.png",
       "image_sha256": "add26b427681b627e5430524d50cbd53b7527cf00ac7010f7818021e66d2010a",
-      "mask_sha256": "5d68f410e2a03ca0299bf7c7bda16af492334548ead2e0377c1fe8248f373726",
+      "mask_sha256": "70e96fb72dd3039622a627b1337a8eac3be50c2cee4f34743feb87f204527927",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16639,7 +16639,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000034.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000034_train_id.png",
       "image_sha256": "6c5c68236b25a90a7e1539558cc470c2b2f4deb840c5eb8b80b23c1a93d7466e",
-      "mask_sha256": "1e572d93fdb370210b151d9176c158fe8a047aa3bba855d3e9b017468bda107a",
+      "mask_sha256": "5a65cb53d216e64b50965cae56438301914b53b0871e06d6587474cc76941ebd",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16660,7 +16660,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000038.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000038_train_id.png",
       "image_sha256": "5b370f7baf5c6fc46389f57df4531f58865518e9990aa183fbb34df354b372dd",
-      "mask_sha256": "5a1003c7d1a2cf3a30f4c5dde945addfbd057ba7b8d3f9618e9dc265587e9916",
+      "mask_sha256": "1327a6942bc5fcbe53d1de0cd575fb6a4be7838638c6d08d928f0de89e342a79",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16682,7 +16682,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000042.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000042_train_id.png",
       "image_sha256": "7102ba78698863617179d0b43f2d3b8f41d4a31ce01a3c634538e01539e54c3d",
-      "mask_sha256": "cf33bb327fb1445438e6c3a587d154dd584c759d3f9e2e9be71b044421fba796",
+      "mask_sha256": "4f3dafde86fd6c13bd4fca3be3265687a4abb017b75ef9b25eaaee1f18f329b7",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16704,7 +16704,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000046.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000046_train_id.png",
       "image_sha256": "13673ee7616aed9ac8cc7f89a173f17ce1a67b3e12ed9b3962d3ff5e5eb814f4",
-      "mask_sha256": "a0930984ee01d8661589a0131906821ad14b41238a3bea47345e2de469e451d4",
+      "mask_sha256": "88ae09fc116c11fcdb0c79762df751a0e5c5a18f061abf6a94c39541c7b72c36",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16727,7 +16727,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000054.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000054_train_id.png",
       "image_sha256": "fe5e22e7e8bde3ebfcbef0ca3b85571903b09d0980facbcfecea22f6d62e0fcd",
-      "mask_sha256": "1a1f54e753ec2f1da691a7d31a0a93644197f0d6d67b310c8aff7fc57cdfebdf",
+      "mask_sha256": "49443e4c7af78519ca419c48a4a14f2143a49b85c5fe495476af161835b32202",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16751,7 +16751,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000058.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000058_train_id.png",
       "image_sha256": "ce88ff55877ca985279e6140560129cc0186a665a983693e523d69e0d840f04f",
-      "mask_sha256": "50127986b66afe151c9cff2fc05e238e1ca18d4fbcd4ebaea1c3e014e9ecdad0",
+      "mask_sha256": "7ba7b61c2fe0e900e7f49af76139d37c8c1425f2d0678fb76dccac3e5aa6d1e6",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16776,7 +16776,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000067.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000067_train_id.png",
       "image_sha256": "eecf55663af2b3cefec45e5c834faa606871ef39632bb7f925c39d9c62f7cbd9",
-      "mask_sha256": "65b151b2b000c4d8bf86d7e8f74cb07f38e1efd528e78ce5a09146e327ea0fe1",
+      "mask_sha256": "285abe3e0a8ec2e895e9c60f5a4a8f91af86acb1ad53e39d8dcc807574859f19",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16803,7 +16803,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000097.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000097_train_id.png",
       "image_sha256": "29ad47e67c3cb13aec52f3b60fcb8a715257e1cf8fd7c1a345fa87b726f52312",
-      "mask_sha256": "777b713fc9e20acb4432b5e3d5ee2648462ed4c058b1b61bf08953f50398757c",
+      "mask_sha256": "8a12871f5397c53a674c60e26f086b5b6f0e1384fb1789421581fc5276f62975",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16826,7 +16826,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000101.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000101_train_id.png",
       "image_sha256": "2675d4538d9f6b7d60bffa08e3b6310f567b6649025167ca4db49db058a13541",
-      "mask_sha256": "d55e45ac300aa2b8e12b141aefd7b74c979a7576715b5f40999727c1713c7e43",
+      "mask_sha256": "e88b4a225ac0e2791c894a8758978b28df6ffd52cf140722df96a581e92b9b5e",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16848,7 +16848,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000105.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000105_train_id.png",
       "image_sha256": "9b43313ed517ce55a2274c6a772dac22f6d7d00c465a040e8fa23c1b7afdebd6",
-      "mask_sha256": "e8883796968ab677a41d35560d9bb63d4f7d07dd5834f4c28e26dd4554d6d45a",
+      "mask_sha256": "79fef4426af0058c9c904b26584f7107895af31c5b774844133d64587c5f3ada",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16872,7 +16872,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000109.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000109_train_id.png",
       "image_sha256": "ed4d1af4c982b54bd3cc08a85898e096a8dc2350bf2828632a952872fe7556b1",
-      "mask_sha256": "dc059a8bf44eb0da5e4d688c240b3c8122a3b6754e4e6b60c057168701fc02f5",
+      "mask_sha256": "117bcdcae2c11782333aec8a6de86045444116a44fb811349d1644930013ba9d",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16895,7 +16895,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000113.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000113_train_id.png",
       "image_sha256": "5aedef5d84b4a26d92c5532489432974c461ffbcebd59025084ac91b41fdf5dc",
-      "mask_sha256": "b58ce9b715d9788a39691892673034cd602515eb3ca18f6b80f7a515d8470a66",
+      "mask_sha256": "c956d699817b93bd1be164efee87a516869e93a9734c0ad6119949213e474d59",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16918,7 +16918,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000117.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000117_train_id.png",
       "image_sha256": "00efd587410902b5a4ca8f71afb8b600392b6d8b47af85d51605d70415ff0432",
-      "mask_sha256": "28678924ccefb3f6f6c033c168e5e43ccd33a1f0399dc96a44381307aceadb82",
+      "mask_sha256": "95f86139d1f7a1932627ae65d7f13483bf6ef663d94b7735662c17043eca9e7d",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16942,7 +16942,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000122.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000122_train_id.png",
       "image_sha256": "446e25aedca31dcf43546935050652cdd041cad75d431e145e5c8c271003ec67",
-      "mask_sha256": "91bd65995c07e8acbf7a5ef6b278f2b6c37f1ef763f0f097506f6fd3cebfc6b1",
+      "mask_sha256": "b0ba42a55610714d98a6e06b551fc733990f421eacde1fdf7c50ca9c847f0dba",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16965,7 +16965,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000142.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000142_train_id.png",
       "image_sha256": "9436c5bc0549d9da63e8219525745f310e3cc6ba34f09d9487103eb93a4fe7ee",
-      "mask_sha256": "aee833566e985084cfb4f8fd188ac08426ffc9683030ae03210c29e3d6252108",
+      "mask_sha256": "69288659bcab5d36f866403ede1305f5b2b3b0d3484b2cada9c12f709dc6102e",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -16987,7 +16987,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000157.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000157_train_id.png",
       "image_sha256": "6905073421ef6589b7e55c1c0d65b9cfdb5ab7250826f26ca8da52f2c3cd2508",
-      "mask_sha256": "013aeafbeaca40255c4c268f33c44a4eacc4069af43338994925b887deef90d6",
+      "mask_sha256": "c5552855c88e9a9e0fb0812d24c66c72084b9d47f355e4d6ee15d2d2194a72c7",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17010,7 +17010,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000185.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000185_train_id.png",
       "image_sha256": "b3d9cb72bd4192d69b2dc5c13bc73c81f71bcb5715d383e886164fff558dfab7",
-      "mask_sha256": "e95c186f41e1315f4a82816e97e34ddd5bcc19862b93c1b08631d6e611defabb",
+      "mask_sha256": "4b45bf205d64ccc6dee1b93ea028cee75b1e00ec323cd61d5fa68e8f4b8fdbdd",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17034,7 +17034,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000189.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000189_train_id.png",
       "image_sha256": "8d9d3e262be8168bfaf8131a211c6c5e01d03094bbec2a9172b92f57e4fb75e2",
-      "mask_sha256": "e8c7654603a2e4ec338a6ac8a16bef852d89a058eec7f257fa9f74132a362709",
+      "mask_sha256": "d3b2f0edde070f015cd7d201b0ff106e32e83360023836e3f19a4f7f56d79258",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17060,7 +17060,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000193.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000193_train_id.png",
       "image_sha256": "727167dc32ed5e4fa3e0b292b100a9357ff0391d6be238bb0feb9a8409e7566a",
-      "mask_sha256": "20d111a02ce34bcba95268834f803b256d99842af11d68f7d2e07ed92d20c32e",
+      "mask_sha256": "89f71bac6d2b75a79e248f94361ccea8c8a9f5c1e4254a11c806321e97c218c7",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17083,7 +17083,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000198.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000198_train_id.png",
       "image_sha256": "a85bbf4a39862f190296377e924d342778b6acae861e82c0142a51ae2b97ef52",
-      "mask_sha256": "ff7b8a2054bcc67d7aa69a4954942584e932e047d4b3acce813a826467bad1fd",
+      "mask_sha256": "49025b9fc0e7659eae17691ffbc17f25cbc35de7a4cd4bc09c834480078ea514",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17104,7 +17104,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000214.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000214_train_id.png",
       "image_sha256": "6aada6e10388b8700f7f249ef54f8e51342bde661618a7bc4738861d56e0b16b",
-      "mask_sha256": "eac54b84ed23c47df5879fe4db0db53358699557e749b20178a92e41c8fb1d79",
+      "mask_sha256": "8b5d96f3b7cedf5751fc485cbdfa6b2e3e7aac568c802cb39abfccd792c4eaec",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17126,7 +17126,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000229.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000229_train_id.png",
       "image_sha256": "e87edf0a5c59d830ac4dbcfd9bd613baca19077e60e92a1da73e74138b2ed141",
-      "mask_sha256": "b10c1da59c44c7abdc7fd11764d83a7eff793b1d11ae53c7e769cfb244345edc",
+      "mask_sha256": "fd5966f4d6180ed50e3748f76639380ae393aae9e0c3eeba58a41d1692b8b9fe",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17149,7 +17149,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000257.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000257_train_id.png",
       "image_sha256": "81ffd33090ac6f546d156a066d5a83a9d691c55eecb8134d932501948d6ead41",
-      "mask_sha256": "77e414b0be2cdb2fb5386d109bafac2ded7cb8fb0ac22f84eb060d0498553beb",
+      "mask_sha256": "555773a4e9df1e649f8c0928174c8cb359540882497867401f9e11d5ee96a939",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17170,7 +17170,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000276.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000276_train_id.png",
       "image_sha256": "c9835f664d02101c99a82b4fac0183e30e023249f7e9550671f223f71a7cc352",
-      "mask_sha256": "69061d5cba772947c329d2516c09efb2b3806940a06e23c36394ccb5a0e724e7",
+      "mask_sha256": "9bac222495f3b243bce10a609fcc3dee468d8a18d938c53c429bc8c026ffa845",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17192,7 +17192,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000280.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000280_train_id.png",
       "image_sha256": "8f4a630010fc2cf25a4a17ed0bd3f7a0bc5339d508ad0deafce530e3a5f61045",
-      "mask_sha256": "540c587f1a1eff634cb1f4b62c42cf764363cb5e6521ff35e893cec411a452d6",
+      "mask_sha256": "09742b692119acd82b8332e0ae39a011de2aa557b6cbbb6d14c35eb46de4dd66",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17216,7 +17216,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000284.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000284_train_id.png",
       "image_sha256": "c4bc658f0d2f56b9b904b961bc1f9a26f6be7a331808bff255fe08c0b49808b6",
-      "mask_sha256": "86e5e550fcb3a6b35f07470c8c8c5ec48d455dcfa6bd1f8e8349e7d6f42d22a1",
+      "mask_sha256": "45868d33f4ad64811b953cd6971553dc5f4076911750823eaf47d2ef5152a9b9",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17238,7 +17238,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000288.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000288_train_id.png",
       "image_sha256": "c3c628ff2a89f4a29993785f0458d2b254c63aeb68811ebcfd5c85913ed9c7e7",
-      "mask_sha256": "1b3ea2360b88545d99a027eb1323f79664d5da365dc9ef204eb8a6930e58dcfc",
+      "mask_sha256": "933b246d128fa00f680449a1680959ad41548b1229f027b9adf7a3ead874e854",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17260,7 +17260,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000292.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000292_train_id.png",
       "image_sha256": "3655cd4b4c2bc09644ac13fecc8e124fb3ff4456ee32966584ac83b9f0b29f47",
-      "mask_sha256": "b34c55a0d7d54b0c562613569326f016ba52b2c523c848a56bf7168abe46e197",
+      "mask_sha256": "1d9ecff0f9b1df3369fcba50a5a98ea565e7098ec9775046e7d18d5b17069926",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17281,7 +17281,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000298.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000298_train_id.png",
       "image_sha256": "2d4a97f33bb35982cb315d31018d2dbf19fe4b46787bfeefe4e80a9fb8ee94b7",
-      "mask_sha256": "473c32d4b3157dd0216d2af1999dfcdb10e11a17394217dc38aa1c41f13118c6",
+      "mask_sha256": "56ef4b3ba098e189458b970c26795e9be68356cf43b2de213eaa611ba120a829",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17304,7 +17304,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000302.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000302_train_id.png",
       "image_sha256": "bdecb133db82f88318675ed902553229ee02a2e9ba1901aafa8cfb7fa9b9d800",
-      "mask_sha256": "5e05eb475faf1ced50ebb0a57f3b94163fb0e2696681538356fe125b38223b41",
+      "mask_sha256": "77f4faa8b464b1a4138e37700ad214cc7fc4b9b7bc93e05b8890f373067bbefd",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17326,7 +17326,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000310.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000310_train_id.png",
       "image_sha256": "b40b24e24c9169b63e4b010b209e75a1aaddfaaaa838b51111a693a6ade52a24",
-      "mask_sha256": "b85ab79792cf1e30a18f088efee5ff3405ef5391414336d40acc6050d5e39292",
+      "mask_sha256": "0e9f53ed77286a165915c4a6058d95778faf3468f9050a430ce866e3b9d46b04",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17351,7 +17351,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000315.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000315_train_id.png",
       "image_sha256": "2e77a4e52d729064f6b27d83a35a200271785e2ce78bdca09093b68c199db544",
-      "mask_sha256": "dca384e1cb62e53b5fc67579edf06aed37f12bca52792af7d73599570171b2e8",
+      "mask_sha256": "c7886bd5cda09bf51eaafe6d2163b18ca4ead78014337754b488c88c4f1fb174",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17376,7 +17376,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000324.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000324_train_id.png",
       "image_sha256": "a9b6d66acd72689672be3ab85aa40b893ba31e61db6c369aaaee9a3e3b9dafd0",
-      "mask_sha256": "4c7d0c0ee25a74318be2d1b89862b034ba0c9084bc47f534fa6d12f21f15311e",
+      "mask_sha256": "eb81b03adce5561e3b94408fb2216a05f294a88daf8cfc6d91a1e5540f83f811",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17396,7 +17396,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000332.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000332_train_id.png",
       "image_sha256": "b4372a0aaf9627e83deaa46dae40b080495219d18e75fb20ec35a4760798c86b",
-      "mask_sha256": "8b7d17730e6012c8a9045a3391a788ec807c322ca2d46c5d06aa0610e44c17f0",
+      "mask_sha256": "05db5c6e88f877d9cfb22ec7574a8fed8ea30f44a5f0d96c6c0321813e318739",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17420,7 +17420,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000336.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000336_train_id.png",
       "image_sha256": "70494d08d05823ef3cb7eec2b9397dfc540d77a701083c8b65be1c4cd966dcaa",
-      "mask_sha256": "f04d32e3b16a74dbe3735a052c0fafbfe92c0b957f766b19c4362718dd9db6eb",
+      "mask_sha256": "e4359b6a6c62fb7abbc38ced9184199349b4dba2ab5a614d59fc419b2ab31e1f",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17445,7 +17445,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000344.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000344_train_id.png",
       "image_sha256": "ff15ddc5b666c31905b7c89ab292d8163a40ebebab571361352b28ff8b770dfb",
-      "mask_sha256": "4e1274b71b5107bdea8749cf5b291395e0f483b3fe510c603a8546a48a47a790",
+      "mask_sha256": "7a8ec5e4c88ed82002f0a3ab40b9b0335353567dbaf4835abe5b61dd9e4c40ef",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17468,7 +17468,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000349.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000349_train_id.png",
       "image_sha256": "10fa996aa1282da4abc86d28aafc7e2fbaef85f506c273561c1ffaf7cc1a08bd",
-      "mask_sha256": "de0be555af587b8fbe266e1e719a0a61c63affdce318c06481885e5ea91e279f",
+      "mask_sha256": "4914d6e48b12c150842a4c3f8f2703d38069b0ff04e0d106e30c81e2e12e474f",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17491,7 +17491,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000363.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000363_train_id.png",
       "image_sha256": "37a6e3fba6f34b7e96717a6ba40a4fbbc0a14abf81c0eb5252b24a57088e7962",
-      "mask_sha256": "1b07e46e84558453bbb73edf488e370c6313c12f11dd8f4b8fb6992dae4bc563",
+      "mask_sha256": "6aac6b25dec63d4f473df047f724f5fac5cb7a50485f3327e47fa50e43e40a11",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17515,7 +17515,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000369.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000369_train_id.png",
       "image_sha256": "a021a8fef3091d71f7c1d86f984695d6bd86ea81a796dc5eb4c6859e62ff470e",
-      "mask_sha256": "95e89b82091ea859f65e491c2a5481c2b0b9a38317f6e5dc7f44e83c85c3dec9",
+      "mask_sha256": "a8bcad363e810f91605071b2f897b3ef8a4aead4ecc02d643a74ce394243a13d",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17539,7 +17539,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000382.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000382_train_id.png",
       "image_sha256": "90aadb2f9060fdf9532d3715d8053c844df93455e51839c9e4ac3df909b1df06",
-      "mask_sha256": "b7540257553c5c627476a2a950a927f18307efcfd21824a2179e4202f58a28b6",
+      "mask_sha256": "a31edb8b7f3e1329b9c3625fb98ffbce844b276fb003043ee17fb04ede0c8174",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17562,7 +17562,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000391.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000391_train_id.png",
       "image_sha256": "d5f54bb66e0bdd240802fd7d72d4a81313a9007096b24a468832fd8aa6bb063b",
-      "mask_sha256": "d9ef1be319de2d6b269a69b2be07eab0eff1a39de1456085002361e6e233e5ce",
+      "mask_sha256": "8789526a4b0b9d5be9ac79c42ef30fb2175daedaff4b03ea4827184420832018",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17585,7 +17585,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000418.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000418_train_id.png",
       "image_sha256": "8796e00626383b5828cb79ec79b56ccbd19644bcb968b631e2f40042949f8f83",
-      "mask_sha256": "9b094d5857794b06064a2964c3833db1f9a326e457cef1f806227bea9a1b3023",
+      "mask_sha256": "7a8397a3baeea8140ae1da13a46b4e6e48511e6bdc74d708b86fb1f7d9699da5",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17609,7 +17609,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000428.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000428_train_id.png",
       "image_sha256": "edc573efd2aab64c9411c8512bec7c47a2dc669b58f05e0ba6edf049e69b772b",
-      "mask_sha256": "e8d9b9cd79b1386809b13168b1cc2a5c504a3035780d6be235f69f3c99d4904a",
+      "mask_sha256": "e0427bf081a045676434e3f3eacb404cde07fd478972bb8339597a5c76ac16f1",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17632,7 +17632,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000435.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000435_train_id.png",
       "image_sha256": "2636f63a708fab48834b815a13e55267d162f147380b65cb8131b7bd050c45b4",
-      "mask_sha256": "74da051b3a6abe87662297b64bb1009854036db8106e57bb1a6ee68fa391d3a7",
+      "mask_sha256": "eecde5d41292c38242a10faff2df7c8cf43460b0d7a72728bca148d774be9061",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17653,7 +17653,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000441.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000441_train_id.png",
       "image_sha256": "7e86a8fa9a722c00240c7c7a2487defe025dcbfbbc1ce7a2490236f7cbcd78b4",
-      "mask_sha256": "465b4356c29d823a780f348e64f58702775a217ab1646501ba305955bd849e97",
+      "mask_sha256": "0034abac9e41ff80cd9354d89e4984ebca5a8e3569beb4862040e37e8a2da317",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17674,7 +17674,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000466.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000466_train_id.png",
       "image_sha256": "d9f93f8e2331022da75a19a11a30dc42bd3b72b418e953ab1c7a6c2cca83273d",
-      "mask_sha256": "fa652fc8f96a8ba4db5e41c755700fcbe0d9b9191f6be5bdb3a93835e3a5fbae",
+      "mask_sha256": "d110bc897a1da04b96a58ab9ee17409048dc692aa17ef8ba4f5dadfba396aa78",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17695,7 +17695,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000472.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000472_train_id.png",
       "image_sha256": "1a3b3a60b00ad2af9d83ea4ac38cceda107e5f19a48b6ef5e2e0af39e7eed1f5",
-      "mask_sha256": "44a0aceb8ed02fd81eeab0625508ddbfff075cc38751cf81b26102d16bfda391",
+      "mask_sha256": "f4623d21c5117bfbae753d6e479f866189afbccf48014cbd6089969cb86dce9d",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17714,7 +17714,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000478.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000478_train_id.png",
       "image_sha256": "7108b463bffcc40c471cb8d4db84d0e970da5b72bc70ab414d3039c6c3a8bba8",
-      "mask_sha256": "1fc4866238d1c180f852a5e304c4d957b29ab8ba11b49abfcce2a28d3828a897",
+      "mask_sha256": "683e183ee53236b45daf0cfa3fdd90d561de3f872b9d6b213497f46282f513f7",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17735,7 +17735,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000482.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000482_train_id.png",
       "image_sha256": "dd84c372a156bcdca60b81b2c53241c99e42308e3c5541b439fb9d59be71d187",
-      "mask_sha256": "71d61090cfe11ea3505ea5785a7013e098311705a9d37fc41ea5dc7513e15f2e",
+      "mask_sha256": "405a73cf1fa71223a79c6154f4ce01facfd035536979cfc5005d0f1db5b37708",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17757,7 +17757,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000491.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000491_train_id.png",
       "image_sha256": "39bd5c568d80af60364d872ca7ca92297ce9938f0df3d33bea6ea6f6315882eb",
-      "mask_sha256": "136c0ae58780b034a76a8c97aeee0519728ca00822a765e04f18e5de3adc9086",
+      "mask_sha256": "3b5321c171e6dcdd9632e9d930342cb51c0167fff8e62dbbe150354fd6cb5ea0",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17782,7 +17782,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000496.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000496_train_id.png",
       "image_sha256": "754e5cfcbdda69ad61b12899f3c8d79ff9dd609bd4c8867a18d56b0c0211fd3f",
-      "mask_sha256": "a9c26d8c64a6300675c7ec332caa2a7198ff46cc5a532d460d45c1ceaa965491",
+      "mask_sha256": "b36b3f04425d65496a93defa1663800df2cbb4eb66aa02d5df26eb3df04cb5c2",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17806,7 +17806,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000507.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000507_train_id.png",
       "image_sha256": "34bafbf59024fc1985bc83f6d15aa62c2d5721295cbffda3c36f09b67962546e",
-      "mask_sha256": "e36cec2360694bb3fbe492475357078015bea4d138901c48105ea4d043d55564",
+      "mask_sha256": "36c071e7aecc5182cd42e15d31fcead4cdaf944cfbcc75ebfba879f07c0bc07d",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17828,7 +17828,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000511.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000511_train_id.png",
       "image_sha256": "cbabddd6a93fff99ea3f537a906127ab8e155a70d8067e7684f3ce78435222b1",
-      "mask_sha256": "6a52231cde081a452c569b1231af11808c967c63639fabcd9d488e35b044548a",
+      "mask_sha256": "1f4ccedbbcd2e71b35135f7be6e5a92ee18792d4e4abe481639882a10b195063",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17853,7 +17853,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000516.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000516_train_id.png",
       "image_sha256": "af05fabc125b37314674801792f3ef5f6df0c0a8bb28787458b82dd032965063",
-      "mask_sha256": "f15abe5b4a379802233323f7fef107ab563d33d5c90df155aebb8cb7944520ad",
+      "mask_sha256": "0c111eaee626b66bf778014fa33fea3aeb3d067e5fbe1b17443a0da862f374f5",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17877,7 +17877,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000533.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000533_train_id.png",
       "image_sha256": "f035cee6a7036aaaddc901d08acac32ce067d7be2298eee7a48ad80cdc0577c6",
-      "mask_sha256": "4f541bccaedcf54c0d4ec48e16ac9e8d93f7236bc0be38310af5e7b6d4480402",
+      "mask_sha256": "30f724fc062d6bc0c6f551d8106f2092ab5c26b12913bbcbe9c642976b6dfa27",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17899,7 +17899,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000570.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000570_train_id.png",
       "image_sha256": "dc13707afee50f20f3a88b8365f46d3107a90b3c6c98b373555b9f4e8722cfba",
-      "mask_sha256": "293070a83a58178cfc0efae8f254f3804f0ad73e5111896d6b83b21f979b1ec9",
+      "mask_sha256": "8be41f1496433cc51337b4c65d090e7974c2efac7bbdeec39218c8e951386115",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17921,7 +17921,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000584.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000584_train_id.png",
       "image_sha256": "0685e7f522f46aead231f04b6f24a10b4cf89675d8c9bd68dbd79a15e1b9fb38",
-      "mask_sha256": "609c52265a2d6e0c2fffce486c41efa38a34390c058a35d3703b93c48384ded7",
+      "mask_sha256": "821993bf7b6cac3fad913edb1cd7a8021ebb71e5633afda88ee1331bfda5c1c5",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17943,7 +17943,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000590.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000590_train_id.png",
       "image_sha256": "5e73271e37b51fb2499990f14c6fc9a91e797572b89e0a9378d842b999f81514",
-      "mask_sha256": "c4458499126cbc109431486bec8426299beb3b65f731a3fea1591d0373744616",
+      "mask_sha256": "aa0dc67b8dcb96052a34b32e4c1351339365f4aee7e25566a2fde001499c7278",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17962,7 +17962,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000608.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000608_train_id.png",
       "image_sha256": "d2c68bb935e04de45801f3d22944c0c6b3c15b6f7512fb0fbbdfff81d4fd59e2",
-      "mask_sha256": "1ad27ec68246a812da497575462581a14a7adc84b88feb6901d3048d6e0f71b6",
+      "mask_sha256": "86940b6382faf212e561d83032ce2b7b04e87e5711b7fa67a6f7dbc14048a27a",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -17983,7 +17983,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000615.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000615_train_id.png",
       "image_sha256": "5649db55bcbed712ccbd3edf98ab1f2a545ef436f77872d5f31659452eea3c00",
-      "mask_sha256": "b0bb8f8f15c1a068bddb21c527129f2e7e564e51e06fa25b6890889778e71632",
+      "mask_sha256": "ffadfe95eb1a0251287a978bdbe228cbbfda0959f118621b3f41f46a6af6f550",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18005,7 +18005,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000621.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000621_train_id.png",
       "image_sha256": "e6f077b1abd9f94914ae59d184e08b27de2c972032c3d802fc67171d09e32a87",
-      "mask_sha256": "b012d19d9b4b5c80910db408c84584ce0b0399b215db41e42b2f6b0269b2e8f3",
+      "mask_sha256": "34d98f3f7281f7fb82ea4c62b4eb0e845506ef8339d308b84906a37be20d7932",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18026,7 +18026,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000663.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000663_train_id.png",
       "image_sha256": "9948020ad4c4dfc3351bb30d1a3d8648c61722f4ef1f5a00eb8254f4ed34ca06",
-      "mask_sha256": "13fda04f06247f14b74943f5ec6581839183af2b7ef572a36f4764f220245d51",
+      "mask_sha256": "73919bd1c5744c9e99ee1280bcc869f76ada0c08663e14fd6824c45f87ac514d",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18051,7 +18051,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000678.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000678_train_id.png",
       "image_sha256": "3b3f1f93919f68a2bcc54c1a9c99d0a75aeef0dc715ad56086c4ddaab5b2289e",
-      "mask_sha256": "9a6d7279b0887bcf6ea599c6b82e6fb071fe96ef5a5573f94a90a65ccdca70ee",
+      "mask_sha256": "a643081869188f850ab749225c803092f91a9f445281a4d9165c3d3f6b86c0e8",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18076,7 +18076,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000690.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000690_train_id.png",
       "image_sha256": "1a92f0ae57dc08674f478f74fc25690ac77609df77558a7ebab350772de8f1a5",
-      "mask_sha256": "3b03768294fed6df719fffacb1b76b25ce6b5d22e9eb785e74e8f6778bfaef34",
+      "mask_sha256": "d7a33b55d0626f82cb43add8187c805dfb576d5f0b9b316beba849793fe504bb",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18097,7 +18097,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000699.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000699_train_id.png",
       "image_sha256": "37e5c447cd94db69eb465755c01076550e162a9e84e825579f61d16883499dd0",
-      "mask_sha256": "c72408205bebd1aa92de0ada02a5e4f59d1c1b3c2eda72624304c1489f2d9821",
+      "mask_sha256": "1aaedde38f62288a1a200cb2985e0996445e5f684464e557448a7a19b4ff395d",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18118,7 +18118,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000709.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000709_train_id.png",
       "image_sha256": "0b427333a189ca52e39010a6153759e7d2afe2d00e11d13a201a29cd6fbc3b0e",
-      "mask_sha256": "28e598aa00f60cc4e076f916d35897ff78221ea938255e3c526b710aa18b30f0",
+      "mask_sha256": "85f7af580cd95c25beb9f0c3aa17fe178995174bb1d3ae338d6add5a65942892",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18137,7 +18137,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000721.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000721_train_id.png",
       "image_sha256": "bb46accb10bbd7c4825972ed971a6fcf503a5af202642a59b02c2951a616a8fc",
-      "mask_sha256": "9e91ed828035cbf1d25feb1f14b0a2333549363f0a3377d3b829e7d4125b6386",
+      "mask_sha256": "39966ba8701044f1d7a9645b0d6422c3d9248ecf04090f3b45ea6ed2fc02d197",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18158,7 +18158,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000727.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000727_train_id.png",
       "image_sha256": "0aeb26410c6c5595b013c17f953fa7ba03df50fe7739d9fc01fdc99f6ef26f6c",
-      "mask_sha256": "c9f6823cdd5fb7d0d18fcb726c6f82894d0be392398057fd94e659e3ed8f5f50",
+      "mask_sha256": "6897e2964a37abf333d5ce6cedfc49b3af6741616e31ef7b9fa1c9eaf77282ed",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18180,7 +18180,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000733.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000733_train_id.png",
       "image_sha256": "dc2c36a2c3438ec64a461434c58545effede0a1427a468491100ffb18faf66f6",
-      "mask_sha256": "f1013c4b6d51e8ce3a05e191f97187861f09b10ed510129b35aa68df4712c602",
+      "mask_sha256": "233857c94c744fd1dcd957a987bdcc90f87876e4767c8e64d6fff52e4003713a",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18202,7 +18202,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000744.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000744_train_id.png",
       "image_sha256": "aa27203f33b011c62170185ca3d85ba0ac65b24c50041c48a28622d4c1303fab",
-      "mask_sha256": "0f50d9aaadf28b5d87e55ff2f5f24965549930d657379ff7e1d04dd29da56732",
+      "mask_sha256": "79fdbb5126be21ec090a692ddc05be85bd3c3cebcba7c30b6b130ce2e4648a46",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18224,7 +18224,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000749.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000749_train_id.png",
       "image_sha256": "01d37e8e1ed85155df5cea41c87f45a7631c1ab277a903303438772101a56e52",
-      "mask_sha256": "74cc61f70eb2c2da63c6b8989fd7f4a8fc7fba7767afed902ae6084a34f4fa63",
+      "mask_sha256": "3a473dc40429de8fb9883b28786dbe9eb479f510bd09d382ac057ccf36512eab",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18246,7 +18246,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000764.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000764_train_id.png",
       "image_sha256": "6b5c388ad45074f1c2c1103bf1eca0eee2c733381c2af345235c8027aeb30385",
-      "mask_sha256": "93963f25c7c9c09fdbc384d1b1bad9dd219bb3d6d1a8a53c6867ee120514c642",
+      "mask_sha256": "34edd99cbf5df9a69621d64c27bf5f3ef3ae69241ad58b265ebb9833cf9fc166",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18270,7 +18270,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000769.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000769_train_id.png",
       "image_sha256": "0a6780a4e0da7b2889dcce1e5e0811a83fd386f31070c22ae7ad0f5914885863",
-      "mask_sha256": "853090ad9a701f94e6e9d855fc2700813ed99d6a3634ffbf474043a66bcb265b",
+      "mask_sha256": "27ce05108f7449b699180ca8134f3612111e500193452dc422948306e8a04ff3",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18294,7 +18294,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000788.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000788_train_id.png",
       "image_sha256": "c5ec713aff960fe03fd5ea2567bc782d897646fb30b6b3dbf73b530fb9660bb7",
-      "mask_sha256": "cfabdc2d438129f1b7dd112c0e205ef3ee46b98c5427eaa4aced0cba9c64b44c",
+      "mask_sha256": "6c44d8e8d72ea629593e9ad7e4cfcd5490ebfa61487b7d098a7825ba5eaf2818",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18315,7 +18315,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000807.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000807_train_id.png",
       "image_sha256": "346acab9242dc118e56d70b9df08aee19f58530ba44bfd8f11a1b64b65bb349b",
-      "mask_sha256": "15ca02fd1ff2d754befdf622437110756cd865f2db4590f492c552ece907c52a",
+      "mask_sha256": "a9a3f4d16f3147e183ec6ab62747c32c8af1658eafd906fee3ae501679abc01f",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18340,7 +18340,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000818.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000818_train_id.png",
       "image_sha256": "a611b8038b37c6f491543787cf09e810a3aac3b69086f4aca146c0ce047a9b77",
-      "mask_sha256": "308a633558ba92680fe2f0469e56ec7c49afec29b78de3fc8634b9fef23dfab1",
+      "mask_sha256": "4ce74d8fd84acb8fe6b8395555f03c8803f9ce5e5136e987da2159c13ccdd41d",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18365,7 +18365,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000826.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000826_train_id.png",
       "image_sha256": "122bc65b494024dbf9cf8a62ccb61c01e2431b86db59b57b8cc65cbe88ff60e9",
-      "mask_sha256": "ef490c3fd108612eb7838feaa9edf3e5645dfc335e9e381a4ad1ad70ed732479",
+      "mask_sha256": "1ad200c553f1db1573000df508a568fbc4c5b9724522e653084469a3d9bf4dd6",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18389,7 +18389,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000835.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000835_train_id.png",
       "image_sha256": "53bcf9a1194255c4f563fbccb5d82fc1960d13e62a8c8e4699607b8bc1468a86",
-      "mask_sha256": "aba8e6b4b385449a543c71f1569015995a72885c111b2e3645beaf5ddca4a711",
+      "mask_sha256": "6bfacad67ac3416617028e6809b175886a01011a765677d36848470b463c00cd",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18411,7 +18411,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000843.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000843_train_id.png",
       "image_sha256": "99e6854559bbd2c7ce4c506c6d9d23974b5268730cc2b71dfed03322511d46f3",
-      "mask_sha256": "7f76a776b335e7ba5a25bf20298ffcf5044ca1f49845584a2aa2c05c3e5c982c",
+      "mask_sha256": "8b3a717a998026f63d17e04deb1573e49ee33a169311db3730893d745d6cf4da",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18434,7 +18434,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000851.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000851_train_id.png",
       "image_sha256": "81631a159831cfe85e603740c8c2859684f9039f0125c5b6f800e881228c2400",
-      "mask_sha256": "589dc00dc3840c2435cb9582163b8d2ee97b6138e23c962f3dff718c297e8906",
+      "mask_sha256": "36cf5d8b15464014f7eb2b805db0506e9bed715017300eaeda60a3741ae16cf4",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18459,7 +18459,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000862.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000862_train_id.png",
       "image_sha256": "e013d49d83c7e86f184df661587416232f5dae70b9c1b5af81af2c61f24fb375",
-      "mask_sha256": "9c89c1b43dff2694d6412e872091ec503352f22a0547299943fe32e7d9befa67",
+      "mask_sha256": "ceea4a16007f8da723f687901402173ed7b9d84d48e294ebe6f480ed2509b0fe",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18484,7 +18484,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000866.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000866_train_id.png",
       "image_sha256": "d34ede615690b031f6b7b6d343bf925d8cd2cbe3e690c184ea8daaad5946ff1f",
-      "mask_sha256": "5afdf490b7060432805d475b881f6279919551354de35d6b82f2a5915ad977cc",
+      "mask_sha256": "8fbf7c77a12f3bd130c2d375d0bef7898f9805f0b7d7f61d763ec6e215863b67",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18506,7 +18506,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000878.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000878_train_id.png",
       "image_sha256": "40d0f75437e8e6bd1d76bb0720fd6f7c13e43e4357bebc2b865b51ed17fb70d2",
-      "mask_sha256": "9f7f29e3e91b3554689a88a4a698c444307c4b89480ce2781c0bb8f27d398a61",
+      "mask_sha256": "1566d4d94b25608b0ecd9281b46e538864600ba30bc73aad287426bebb2a4caa",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18528,7 +18528,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000887.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000887_train_id.png",
       "image_sha256": "d9d01b32ecd6651320e480322af8a8e3dcaf3fa51d22c3da1c04b926644f1026",
-      "mask_sha256": "aecfc7f1eee7578c3201762473ada11aea61622df0cc353c952eee89dcb13b39",
+      "mask_sha256": "20f206e292b6e66bbd387bf6ce38a251c6e586d842306340c4e5c958f6402770",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18551,7 +18551,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000909.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000909_train_id.png",
       "image_sha256": "17119df48b2a09d612f74126478041f5c8f57eb1117ac762fb68b4c453c51867",
-      "mask_sha256": "d3fcce8eb65255f070c2452437cff727e283ef0b059ad04eb7451ae30f8077f8",
+      "mask_sha256": "762f406fe1cd0e54f08de309d99006dded28101c4f07075d3db88ff7449bd864",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18575,7 +18575,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000916.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000916_train_id.png",
       "image_sha256": "98c7c1392cd2727aa5ef5a7e145b72ea5a0034d87c79062b6c8917b3eeab8395",
-      "mask_sha256": "329c81549e1b7dc1aaa749b9d1bb5863e8b76913507782f89a0208485e9c91bb",
+      "mask_sha256": "af852c34a723de1ce25a854964de6c892bedae23dba0e90184227fb50137f876",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18598,7 +18598,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000927.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000927_train_id.png",
       "image_sha256": "e14e5a00929925ff7df212a1e3c14119e46e8a0d3fe60e47331b1d9c21d8cccd",
-      "mask_sha256": "5a4fa738884b2c059aa27c73b8f8095175fb3f4410098f5c38e2530e0f7c51a4",
+      "mask_sha256": "be02d14a636e0004ff34e292be2a9bd39761c1cb7f2bfa7d411a8bb29248251b",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18622,7 +18622,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000936.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000936_train_id.png",
       "image_sha256": "cc35fea49a42652e39745f3eb73bff864dd651c09308d71593924326dd554391",
-      "mask_sha256": "eb0ac7532fb5dba4ecbfc4164835a6f732e357f88d721c8785a4737477b64574",
+      "mask_sha256": "2cd1aa3b5a312c3fcd56c6ae897dd2b60d02300d8fdaa47bb115985fc5299ec8",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18644,7 +18644,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000954.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000954_train_id.png",
       "image_sha256": "f338c9cfa8513e6f65284f0813eefe3ebd78a1532c25e4c02b9eb2267f00fc71",
-      "mask_sha256": "2ab06f58b29253114c325c5d9acccac5701a63ad7eba0c303efae2683b798783",
+      "mask_sha256": "9987da7e031141b774a22661bc11138ce0920bcd11505483189fcb72ff925390",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18668,7 +18668,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000959.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000959_train_id.png",
       "image_sha256": "76c0ccebd7cf705255235e2843476b7da59434a209718e803756159c5dc6b43e",
-      "mask_sha256": "f3e437c39f1717fca81ef2617f8067995e02436b378227ffc0b68468ec65268f",
+      "mask_sha256": "d740611753d23bd5dde875865de90f13d3904b16a94e9844ff9776c4d42fcb3f",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18691,7 +18691,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000971.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000971_train_id.png",
       "image_sha256": "26cf3f4ce7b82a365da8eb5891c80e53f70c88ca70620c94039a4b77e9baacff",
-      "mask_sha256": "7a1a5e704f75107a52ac9154b4d6a3df6e0714563f621472af4fd6c3bfc140ae",
+      "mask_sha256": "d1b174839939a2dfc01f1d7626675d18cf03ecd30a421fc3684b0f3128bd9356",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18713,7 +18713,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000975.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000975_train_id.png",
       "image_sha256": "2c8b55aa3953d16e8afe21bb3cb3d60a0c1517e6ec1912512da43511e0812822",
-      "mask_sha256": "9b61d9359251749212324021157fa91856fbb714578f68997708626a00ebbf5b",
+      "mask_sha256": "d27d010d79b3b066e4b3bb9ba768cb65181d6fe05961f73797d30bc58b077c4f",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18733,7 +18733,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_000991.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_000991_train_id.png",
       "image_sha256": "b666a085ef14784177f519426a1d7ae416b70ef891a568ee1ebcd1fb04c3f9eb",
-      "mask_sha256": "267fdb40e2a801818fcec431604c916c51c52a4decd9208464602c2bc2f80320",
+      "mask_sha256": "01f1d705cc9a5e778dae3b300f79654988ff4e72940293a6b6a4a74427c8b22a",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18757,7 +18757,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_001001.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_001001_train_id.png",
       "image_sha256": "7096af8e3c858a981adebb16dd7479531cbedd7d490f3cb20050d189a345449b",
-      "mask_sha256": "e17f0db48e429bb52c9873bb4dff39e3dcc478076bbbfeba11abe85e56735b5b",
+      "mask_sha256": "a4ded723bbe778cfad7843ce9c0b9c45d3a7d1ab99177d465e7403cdfc5aab7f",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18781,7 +18781,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_001005.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_001005_train_id.png",
       "image_sha256": "b6e5fedb49983d48c8f0f6726878415ed3572a57ec48316ea94c7f39de9a9bd6",
-      "mask_sha256": "9ed0bb1b2ec4586882589b7efb62deb2a13025190c9d9c9533e2fe76db1575bc",
+      "mask_sha256": "836245292cab0f364b7b8e8e5e8852799455cbfbab608b176ed8943e71542812",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18804,7 +18804,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_001025.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_001025_train_id.png",
       "image_sha256": "04dcb51d1fd01aa52652b92c293bde5ffcf527a399fe7b3a2f1ffa1162ecb7cb",
-      "mask_sha256": "0b15b1cf560e97bb43acfdb87099661d6bab2af135ce6548c86ef363b4059865",
+      "mask_sha256": "aea06c72ba1e0826933c24928bc333ef438c8394638d43f3d2f05a059b0fda92",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18827,7 +18827,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_001032.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_001032_train_id.png",
       "image_sha256": "db895440978977601e8278f9639e0a064fe7dcb7b4106a2bf3292afd46de1026",
-      "mask_sha256": "01cc0210a6c3a21332362ad5c8bf479fefef96173d5ec2c69cb3441857d14246",
+      "mask_sha256": "b3798d2c8e28d9f71e2c2eb896c7b7b9145927ff99a655a6d00fb7c67d276c96",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18850,7 +18850,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_001050.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_001050_train_id.png",
       "image_sha256": "4d02ffdaaac8623fdbb5b7e84c217e0cc30a0b0fcacb4953ad9c5972919e3d11",
-      "mask_sha256": "ae519fd5cdf1f439b47bad5272c7deafb346b4ad877cd58ff615b2260aa2b399",
+      "mask_sha256": "6ed4675a4035c3b0156e4afa120e3d7f05b5796569a4398419cccc9e458a4957",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18873,7 +18873,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GOPR0376_frame_001058.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GOPR0376_frame_001058_train_id.png",
       "image_sha256": "0117e755ece5005e0e2122a8cb70f627d7fda3725e7e4c444936ef697014739e",
-      "mask_sha256": "ad642ca418637af098440a2a846d4f98a548068047eea385403b69120a700436",
+      "mask_sha256": "88c4431c898163fee61a477d86f930687097baa6750e5f76aac037fd441423b9",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18898,7 +18898,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000001.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000001_train_id.png",
       "image_sha256": "6b3022b543c70159c86eb40f402db582fdfa8145da719c2829b541f1c2ad1063",
-      "mask_sha256": "ff196058a73901542dce033750e508d358b139a424ccbc8ecb39b37a30d352ba",
+      "mask_sha256": "da41ecb6779c971869546ae51812e1919235912a3fdf45b8cec0b1e0479c7fbf",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18923,7 +18923,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000030.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000030_train_id.png",
       "image_sha256": "4df2fb850136370e7dc5d7837da65b8e4539a55ef873365e527c4368e5bd9b90",
-      "mask_sha256": "83eaf4d99e196d40c9ef85a7e4a7866fdad55f5e206a273786a03d5dd5b826e9",
+      "mask_sha256": "5fd86c5bd6ff5f92b93fa2929b3d187c70501ed2d3bc23b6f90e22872405df55",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18948,7 +18948,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000042.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000042_train_id.png",
       "image_sha256": "9f8ff0cf7a0a7a523643685752f252432801474c9d6cbd5dd627ede0ac280bf5",
-      "mask_sha256": "7e83a87db19f37cf7891b7ecba19b9ab9d88255bfd0fb586e67029947f6f6b8f",
+      "mask_sha256": "074ed982a0eab0650d4cf52850700f3da4c479b32e96d514535972d564c01653",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18974,7 +18974,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000069.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000069_train_id.png",
       "image_sha256": "74b057c49b3c87ae9f25e473d931ae1d7ec787b9ea43bb9a22d6e8aa15415c36",
-      "mask_sha256": "f031f02555fa1a581e18052af08b8f52e604bb4cec4150cc5ea3ea3a14cef68e",
+      "mask_sha256": "5fd267b16947075f7c8671c4ec997b6e2212ac16e17a5c1988faef2105c866a4",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -18996,7 +18996,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000087.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000087_train_id.png",
       "image_sha256": "233f133bb314238917c1f38279258d0818457d630949028b57728933f6b3c3ef",
-      "mask_sha256": "8e980897ffa8ae0be0037865a13538fbb363948b013751da75874afa793163e8",
+      "mask_sha256": "15a9ebb7a937d30153b3feced795cbc9258600314b0c9edea06c58056a6b7b63",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19018,7 +19018,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000111.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000111_train_id.png",
       "image_sha256": "a3dc36e326ae50826edfd6e29f3c96825d42aa9b77e9158055f74408ca8576bc",
-      "mask_sha256": "388dc108697cd9df7a4e91b54f4d875730d4aec04dd7f36a4c47c8737caf63f5",
+      "mask_sha256": "dbc2b56173c6a12a3f8a870ea08729403e4e97d8fbd78c4d89e7c8c524ba7db6",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19042,7 +19042,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000116.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000116_train_id.png",
       "image_sha256": "3888618ce1687720deed57666eae0406b240cddb5a31a75d3fba889ce378ff44",
-      "mask_sha256": "463fbd9e89f9ef9a6dcafcc94830f1e7d66fdf713a5140f3ceea4086376df036",
+      "mask_sha256": "80db3206bae5d0229a594a1e19e876036aa3f83b51b9eb39ea49e3b673b97d90",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19064,7 +19064,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000121.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000121_train_id.png",
       "image_sha256": "ec01a732a434dc52077a5962fa001fa2b327b1f219eed5704cd12e53755948b3",
-      "mask_sha256": "8dba347eae7f68b2a41163d166fea2e82575ece0f0b7b665ef7ed33cad47e5b7",
+      "mask_sha256": "c349c1f8936c37bac8c059d469657fb1adebd13f6bec517a2020d313b0a08494",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19088,7 +19088,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000147.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000147_train_id.png",
       "image_sha256": "d88a4b9dd94fa02fb7046b22cdb49a81af82a0f28e90a34a09ad45a351407541",
-      "mask_sha256": "c93f7656256342206c055c386792424aa12be921a0e4c194859a10b966bb20db",
+      "mask_sha256": "e27d84f4b9bf644d07098fb2f433312a78b9998c96d722de06e4146e0ed4685e",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19111,7 +19111,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000177.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000177_train_id.png",
       "image_sha256": "c2ab9c9aaf5e59562aa9e9da83b8d516e6bb5de7c69428026263a85951ea4698",
-      "mask_sha256": "fd1ea722ad9080c5a2374eec95cff1c70c15c180344a73acefe21eda338a0758",
+      "mask_sha256": "b85a70d364fed340744e0d4de649cb3ef0423b8ab4e5cc506f9f9abdb0577f08",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19133,7 +19133,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000191.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000191_train_id.png",
       "image_sha256": "6446644b17bdb6f49937eacf3c3f770988f9daadae28d7814bfa5de92fd903ca",
-      "mask_sha256": "71ad48d00c9851c7ff4ceb83cbb02eab574bbb26ec497c65c8057a00aec834f5",
+      "mask_sha256": "9d0d69514b6d0650a4007d77a787326e98bc44c9fd1559a8e9fcbfda15353746",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19157,7 +19157,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000281.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000281_train_id.png",
       "image_sha256": "aa6b6cb3ef784d783027d87ae4b71467d7c08f3eefe0d8f559a7f6d0823a7322",
-      "mask_sha256": "c2e1271fd61ed166c44e9ecd122bdb65002e9f7ef20f041ddc84d8f4f6453c6f",
+      "mask_sha256": "e075023128320780348ded50796c9afd8ef3f190a326f71ea2c76fb0e09b371a",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19179,7 +19179,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000286.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000286_train_id.png",
       "image_sha256": "a756fe605d3519664bace682d38faf194c4a1113f65751d8df1cd93aaba98436",
-      "mask_sha256": "67bdd33ddc5af380bad37f26e4d77619813703966a54bfa3f465fb48aea5dbed",
+      "mask_sha256": "f52544c52e6ca3dda19a945aa243e19b097d7e8da8ce740b1db28c1801ea6bcf",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19203,7 +19203,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000291.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000291_train_id.png",
       "image_sha256": "6cff7fb8b1986e5c4d35043fefe0a1c11e49887b6fb654303dca90a92164c631",
-      "mask_sha256": "c4c61b3180cb6cc089a3d0b19b5eff164d3da4df5ec7daf4a4008fd0bfa61c6f",
+      "mask_sha256": "b87f2ff16040720a758850831afc5afd1b7d98a0f218602fc2a7ae9f986a1928",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19225,7 +19225,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000326.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000326_train_id.png",
       "image_sha256": "e38e59345fae79b02b05483be3ed1196d7d8ec76e65d105897c6a36e8f5056a3",
-      "mask_sha256": "b0d65ac8ecfb9752b857700e85c798502d343b92629a9c1f5da087d44f7f2168",
+      "mask_sha256": "cc248a601af2de048a48089c5ecf4b55448d87e5026552eae53eb9023d5ef179",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19248,7 +19248,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000330.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000330_train_id.png",
       "image_sha256": "478929174909be672ac76fa5cb4be869de79bbc99be2c8f9d6ab6dfe5833ef51",
-      "mask_sha256": "2a9669bff78cbcfc1a59bbbe46cc6247f4191aba8acb4f183a8894b2fe771ea9",
+      "mask_sha256": "a5671a9acea0d561f987be77554d3930d88b8611288516869b05e62c36b36c40",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19270,7 +19270,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000335.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000335_train_id.png",
       "image_sha256": "7cf5524a1feb4f37303fb924b70b8bdb9f6f0976df20e00b79003f9e9e488823",
-      "mask_sha256": "0d89a09a79c0e0add65492b8fba434db661912a5be543de476b87e5fc5938f1e",
+      "mask_sha256": "34cae45ca3bdef4c2c470c3fd66790941ddaa91d6e9a9efd70b9f60a2207f16a",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19293,7 +19293,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000345.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000345_train_id.png",
       "image_sha256": "994420357025a5e46e10abfbfa03236cf3b396d1983548a87a6f345e892c16b1",
-      "mask_sha256": "21bc6f76df08e7dc80d3d5cac5fdbe6f99a95d3b4c2eb06365da0b74be3db55c",
+      "mask_sha256": "1bf9176ef0f0a552afdb900a3173f8797a75a63d132ec0405c7330c35e0120f0",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19316,7 +19316,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000379.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000379_train_id.png",
       "image_sha256": "923f42b1b32b069304ff432dacca80850b5f8e0ee6f825d948f8cde4b01816b4",
-      "mask_sha256": "5c487a1819dd644ae71d43fe3896f0b812a73aeacf794d2d631850c565810016",
+      "mask_sha256": "597f870b72eb3db389cd247c7b1bc41fa5ba1d0191629dbfb9e213dfdf3010cc",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19338,7 +19338,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000400.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000400_train_id.png",
       "image_sha256": "06c25d7530f94e5ae4c3c27a3d20b1d8ed88e6327a39636401abad2f26db1e08",
-      "mask_sha256": "ee80bc124e9edb32307cb1ddd68561d93205e17f292c47242db4fb0be3dd9d05",
+      "mask_sha256": "c67189c6822b6af29944c971c144433dfaa91af240754fe4605141db13e2d267",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19362,7 +19362,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000425.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000425_train_id.png",
       "image_sha256": "8efc236b3358d9530607081aab3a4ddd129208e3b2c007cf77693853600b9823",
-      "mask_sha256": "30d3605a586b48663607150030e52e2e2048d6b59cf67f88b28651d9690db509",
+      "mask_sha256": "2d33d9b4b167d1550d084329a29baaaf652cefbddecca2e1d81e0463c0d98c45",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19385,7 +19385,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000459.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000459_train_id.png",
       "image_sha256": "2efcf1a5364af03301b8d321180a6a0d72ddc0c60f1a8cef1607477b32e31723",
-      "mask_sha256": "2d74026e9cf851c8531a2381d868fa5801164f86102e5294022ff3ed440daa40",
+      "mask_sha256": "68f9f267c1cab3b2a7d88ea56fdbdbebe5dd8ea2e2bd4403b3012ad63084db3f",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19408,7 +19408,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000479.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000479_train_id.png",
       "image_sha256": "0efad40fd56902269391bc47166ca2e870b586bf02ce9af64ac48ea02a16d82b",
-      "mask_sha256": "035faf79a445069c72056516d5694d3a875ba4fc40c576fbbd3586d926b55ac3",
+      "mask_sha256": "9c6931f219549ecefd677e4047e7af3eee3d7e2d21fd678cb4901dfbb26610a7",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19433,7 +19433,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000499.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000499_train_id.png",
       "image_sha256": "7c497dace32e724a0ae24235597f1071f5f67a582f9e34637d6918553e63a0de",
-      "mask_sha256": "5e8a2069c822d8138cc85a01c8dd21b43d92855e1bbdf51faf6c8b2be35cc50d",
+      "mask_sha256": "887a8f8c284172578cf9a046e8d1875cb637155f6e2a39084304ec79a990b570",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19456,7 +19456,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000551.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000551_train_id.png",
       "image_sha256": "634b53e3f49ea63350b9ee14a3c4634af917519c9aa9fabcf52004ca75dbd8ed",
-      "mask_sha256": "160920bbfbc6b8a0471b2211b6a4f31111cd4cd517d0ad1a55bf03a029c4a184",
+      "mask_sha256": "0696fecdbc4b6786192ff9133910a7ff3163c212f66501efc5516f922c628600",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19480,7 +19480,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000611.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000611_train_id.png",
       "image_sha256": "1286476dbb6a6bf604579853d4a7979f535221ecd0febf0132d4588f53ad4861",
-      "mask_sha256": "bbdd871fffb2e5e89849463f728a5a18a072051a5656ce1e26b950ade8f3d991",
+      "mask_sha256": "dce9dec5c0b689c00b0faef0f7db0a37a25d391241077ff43b1c0ac765fb2459",
       "classes_in_mask": [
         "road",
         "sidewalk",
@@ -19504,7 +19504,7 @@
       "source_image": "data_bonus/toi/images/acdc_night_GP020397_frame_000631.jpg",
       "source_mask": "data_bonus/toi/label/acdc_night_GP020397_frame_000631_train_id.png",
       "image_sha256": "bbfe89c304222570015e72dba30834ee1500f33a321ec44774d1817de5862ea9",
-      "mask_sha256": "5c41c4405f1882bcd30ead7707fbb66c6bdfae7a1882d0dd321fb5d2bc851c73",
+      "mask_sha256": "e0d21ad30475a29c64970f932685b8e7bdd99e9603d56020c89f58817c8fdabc",
       "classes_in_mask": [
         "road",
         "sidewalk",

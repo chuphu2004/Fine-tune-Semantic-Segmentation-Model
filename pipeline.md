@@ -348,3 +348,32 @@ Sau khi có `metrics_test.json`: chạy `python scripts/update_leaderboard.py` �
 - **2026-12-05 — `train.py` in tiến độ theo epoch:** epoch = số ảnh đã thấy / số ảnh train (iter/epoch = `len(loader) / accum`, có thể lẻ). Dòng `[progress] epoch e/E |###...| k/n it ...` mỗi 10 iter khi chạy qua notebook (mỗi 50 iter trong terminal) và dòng `epoch e/E done` cuối mỗi epoch. Dòng in `iter X/total` cũ được thay bằng dòng progress; `train_log.csv` giữ nguyên.
 - **2026-12-05 — run `segformer_b1__gpu_12g__PHUW` (loss `ce_weighted`):** test mIoU 0.5861 so với 0.6066 của `ce`. Recall class nhỏ tăng nhưng precision giảm nhiều hơn → giữ `ce` làm mặc định.
 - **2026-12-05 — notebook `train_gpu_local.ipynb`:** `run()` gom các dòng `[progress]` thành một thanh tiến độ tự cập nhật mỗi epoch. Bước 10 mới: `scripts/benchmark.py` + `scripts/report_run.py --history` (tham số `PROGRESS_DIR`, `PREV_RUN`, `CHANGE_NOTE`, `DATA_VERSION`). Notebook commit không kèm output; bản đã chạy của từng run lưu ở `progress/<tên>/archive/<run>/`.
+- **2026-12-05 — loss `ohem`:** `src/models.py` thêm `ohem_ce` theo `OHEMPixelSampler` của mmseg, chọn bằng `loss: ohem` (khoá mới `ohem_thresh: 0.7`, `ohem_min_kept: 100000` trong mọi `configs/models/segformer_b*.yaml`). Trên cả batch: xác suất softmax của class GT ở mọi pixel hợp lệ (không lấy grad), ngưỡng = max(`ohem_thresh`, xác suất nhỏ thứ `ohem_min_kept`), giữ pixel có xác suất ≤ ngưỡng (≤ `ohem_min_kept` pixel hợp lệ → giữ hết), loss = trung bình CE trên pixel được giữ. Khác mmseg: `min_kept` tính cho cả batch (mmseg nhân với batch size) và chia cho số pixel được giữ (mmseg chia cho mọi pixel). Thay cho mô tả "giữ 25% pixel khó nhất" ở §6. Cột `loss` trong `train_log.csv` của run `ohem` không so được với run `ce` (chỉ tính trên pixel khó).
+- **2026-12-06 — queue 4 run (`PHUHR` 720, `PHUOH` ohem, `PHULONG` 40000 iter, `segformer_b2__gpu_12g__PHU`), chọn trên minival:** minival 0.5460 / 0.5506 / 0.5490 / 0.5692 (run 1 `ce` 512: 0.5497) → giữ 512, chọn `ohem` (+0.0009, trong nhiễu; test −0.0024), không dùng 40000 iter. SegFormer-B2 tốt nhất: test 0.6327 (TTA 0.6410) so với 0.6066, nhưng train 4.53 h và suy luận 54.78 ms (B1: 21.26 ms). Lớp `train` trên minival chỉ có 16 923 px GT; bỏ class này ra thì cả ba quyết định trên B1 đảo ngược. Chi tiết: `progress/phu/runs/<run>.md` mục 11.
+- **2026-12-07 — multi-scale TTA trong `src/evaluate.py`:**
+  - Thêm `predict(..., scales=(1.0,))` và CLI `--scales`. Ảnh vào được resize (bilinear) theo từng hệ số. Mỗi scale (kèm flip nếu có `--tta`) lấy softmax, upsample về 720×1280 rồi cộng dồn. `n_views()` cho số view để chia ra xác suất khi tính mAP.
+  - Mặc định giữ nguyên hành vi cũ (test `test_predict_scales`). Tag kết quả là `<split>[_tta]_ms<scales>`, ví dụ `metrics_minival_tta_ms1_1.5.json`, nên không ghi đè `_tta`.
+  - Kết quả với B2 trên minival: flip + scale 1/1.5 đạt 0.5711 so với 0.5692, nhưng chậm gấp 5.9 lần, nên không chọn.
+  - Ensemble `ensemble__b2_hr` (B2@512 + PHUHR@720, tuned 0.6/0.4) đạt minival 0.5812 và test 0.6423, tốc độ 85.7 ms/ảnh. Đây là cấu hình được chọn. Chi tiết trong `progress/phu/PROGRESS.md` mục 2026-12-07.
+- **2026-12-11 — dữ liệu bonus khi train và eval:**
+  - `configs/data.yaml` có khoá mới `extra_train`. Mỗi mục là một thư mục `<dir>/{images,label}`, hoặc `{dir, ids}` kèm file split.
+  - `src/datasets.py` ghép BDD train với các thư mục đó (`ConcatDataset`), và thêm hai split eval `bonus_val`, `bonus_test` (`data_bn_fn1/{val,test}`).
+  - `src/evaluate.py` nhận `--split bonus_val|bonus_test`.
+  - Bước 7 của notebook chấm thêm bonus_val và bonus_test cho cả `PREV_RUN` và run mới.
+  - `best.pt` vẫn được chọn trên BDD minival.
+- **2026-12-11 — khoá `class_weight_power`:** thêm vào `configs/models/segformer_b2.yaml`, mặc định 0.
+  - Khi lớn hơn 0, trọng số lấy từ `results/data_stats/class_weights.json` mũ `power` và áp cho `ce` hoặc `ohem`.
+  - Với `ohem`, cách chọn pixel không đổi; trọng số chỉ dùng khi lấy trung bình trên các pixel được giữ.
+  - `ce_weighted` vẫn như cũ (power 1).
+- **2026-12-11 — chạy notebook không cần người:**
+  - `scripts/run_queue.py` (khởi chạy bằng `run_queue.cmd`) chạy `train_gpu_local.ipynb` qua nbclient, lần lượt cho từng mục trong `configs/queue/<tên>.yaml`.
+  - Run lỗi được thử lại tối đa 3 lần, resume từ `last.pt`. Run xong được đánh dấu bằng `checkpoints/<run>/queue_done`. Hàng đợi chạy offline (`HF_HUB_OFFLINE=1`).
+  - `scripts/extra_splits.py` sinh `splits/extra/` gồm hai danh sách:
+    - 380 ảnh đêm thật, không trùng nhóm recording hay thành phố với bonus val/test;
+    - bonus train đã bỏ ảnh mapillary.
+- **2026-12-12 — `src/ensemble.py`:** `--report-on` nhận nhiều split (`test`, `bonus_test`).
+- **2026-12-12 — dữ liệu dẫn xuất:** `scripts/mapillary_sign_ignore.py` ghi `data_derived/mapillary_sign_ignore/` (không commit). `scripts/night_compare.py` sinh ảnh so sánh ban đêm vào `results/compare_night/`.
+- **2026-12-13 — `scripts/run_queue.py` và `scripts/run_queue.cmd`:**
+  - `python_procs` giờ nhận diện pipeline theo tên tiến trình `python*`. Trước đây nó chỉ tìm chữ "python" trong command line, nên một shell có nhắc tới `python.exe src.ensemble` cũng bị coi là pipeline, làm hàng đợi chờ mãi.
+  - `run_queue.cmd` bỏ lệnh `pause` ở cuối. Cửa sổ dừng ở `pause` giữ task Task Scheduler ở trạng thái Running, nên lần khởi động sau bị bỏ qua.
+- **2026-12-13 — `scripts/extra_splits.py`:** sinh thêm `splits/extra/bonus_train_no_synth.txt`, là `data_bn_fn1/train` sau khi bỏ 1046 ảnh tổng hợp (phu_dark, phu_night, m33). File này dùng cho run `PHUBNREALNOSYN`.

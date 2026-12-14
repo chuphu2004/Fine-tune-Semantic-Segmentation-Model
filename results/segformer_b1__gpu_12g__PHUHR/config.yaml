@@ -1,0 +1,63 @@
+run_name: segformer_b1__gpu_12g__PHUHR
+model_key: segformer_b1
+seed: 42
+data:
+  data_root: bdd100k_seg/bdd100k/seg
+  img_dir: images
+  mask_dir: labels
+  mask_suffix: _train_id.png
+  splits_dir: splits
+  num_classes: 19
+  ignore_index: 255
+  orig_size:
+  - 720
+  - 1280
+  mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  std:
+  - 0.229
+  - 0.224
+  - 0.225
+model:
+  arch: segformer
+  hf_id: nvidia/segformer-b1-finetuned-cityscapes-1024-1024
+  init: cityscapes
+  optimizer: adamw
+  lr: 6.0e-05
+  weight_decay: 0.01
+  backbone_lr_mult: 1.0
+  head_lr_mult: 10.0
+  loss: ce
+  ohem_thresh: 0.7
+  ohem_min_kept: 100000
+  grad_clip: null
+  warmup_iters: 1500
+  mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  std:
+  - 0.229
+  - 0.224
+  - 0.225
+  size_divisor: 32
+hw:
+  name: gpu_12g
+  precision: bf16
+  base_short: 720
+  eval_short: null
+  crop_size:
+  - 512
+  - 1024
+  batch_size: 4
+  accum: 2
+  num_workers: 4
+  time_budget_hours: 10
+  max_iters: 20000
+  eval_interval: 2000
+  ckpt_root: checkpoints
+train:
+  total_iters: 20000
+  sec_per_iter: 0.3375

@@ -1,3 +1,16 @@
 date,run_name,commit,model,data_version,change_vs_prev,total_iters,train_hours,miou_minival,miou_test,miou_test_tta,map_test,delta_vs_baseline,status
 2026-12-04,segformer_b1__gpu_12g__PHU,abf4fd7,segformer_b1,data_v0,"run đầu, loss ce",20000,2.0,0.5497,0.6066,0.6159,0.7584,+0.1389,done
 2026-12-05,segformer_b1__gpu_12g__PHUW,abf4fd7,segformer_b1,data_v0,loss ce -> ce_weighted,20000,1.94,0.5235,0.5861,0.5972,0.7569,+0.1184,done
+2026-12-05,segformer_b1__gpu_12g__PHUHR,09d6200-dirty,segformer_b1,data_v0,base_short 512 -> 720 (eval theo base_short),20000,1.87,0.546,0.6082,0.6118,0.7717,+0.1405,done
+2026-12-06,segformer_b1__gpu_12g__PHUOH,09d6200-dirty,segformer_b1,data_v0,loss ce -> ohem (base_short 512),20000,2.02,0.5506,0.6042,0.6157,0.7433,+0.1365,done
+2026-12-06,segformer_b1__gpu_12g__PHULONG,09d6200-dirty,segformer_b1,data_v0,"max_iters 20000 -> 40000 (base_short 512, loss ohem)",40000,4.35,0.549,0.6052,0.6163,0.7506,+0.1375,done
+2026-12-06,segformer_b2__gpu_12g__PHU,09d6200-dirty,segformer_b2,data_v0,"segformer_b1 -> segformer_b2 (base_short 512, loss ohem, 20000 iter)",20000,4.53,0.5692,0.6327,0.641,0.7799,+0.1650,done
+2026-12-11,segformer_b2__gpu_12g__PHUBN1,11d0e6e-dirty,segformer_b2,data_bn_fn1,train BDD 6500 -> + data_bn_fn1/train 1517 (bonus QC của team),20000,4.14,0.5592,0.6199,0.632,0.7788,+0.1522,done
+2026-12-12,segformer_b2__gpu_12g__PHUBN1OH,11d0e6e-dirty,segformer_b2,data_bn_fn1,"train BDD 6500 -> + data_bn_fn1/train 1517 (bonus QC của team), loss ohem như PHU",20000,4.46,0.5602,0.6235,0.6338,0.7711,+0.1558,done
+2026-12-12,segformer_b2__gpu_12g__PHUBNREAL,11d0e6e-dirty,segformer_b2,data_bn_fn1+realnight380,"+ 380 ảnh đêm thật (NightCity/ACDC/IDD-AW, nhóm không trùng bonus val/test)",20000,4.26,0.5604,0.6311,0.6403,0.7743,+0.1634,done
+2026-12-12,segformer_b2__gpu_12g__PHUBNNOMAP,11d0e6e-dirty,segformer_b2,data_bn_fn1-mapillary,bỏ 372 ảnh mapillary khỏi data_bn_fn1/train (kiểm tra traffic sign),20000,4.3,0.5561,0.6331,0.6409,0.7756,+0.1654,done
+2026-12-12,segformer_b2__gpu_12g__PHUBNREALW,11d0e6e-dirty,segformer_b2,data_bn_fn1+realnight380,PHUBNREAL + trọng số lớp sqrt(class_weights.json) cho lớp yếu,20000,4.39,0.5568,0.6269,0.6368,0.7769,+0.1592,done
+2026-12-12,segformer_b2__gpu_12g__PHUBNREALMSI,5e3a647-dirty,segformer_b2,data_bn_fn1(mapillary sign->ignore)+realnight380,"PHUBNREAL, pixel traffic sign của 372 mask mapillary -> ignore (giữ ảnh)",20000,4.28,0.5618,0.6301,0.6386,0.7805,+0.1624,done
+2026-12-13,segformer_b2__gpu_12g__PHUBNREALS2,5e3a647-dirty,segformer_b2,data_bn_fn1+realnight380,PHUBNREAL chạy lại seed 2 (đo nhiễu giữa các lần chạy),20000,4.48,0.5555,0.6223,0.6299,0.7686,+0.1546,done
+2026-12-13,segformer_b2__gpu_12g__PHUBNREALNOSYN,5e3a647-dirty,segformer_b2,data_bn_fn1-synth+realnight380,"PHUBNREAL bỏ 1046 ảnh tổng hợp (phu_dark, phu_night, m33) khỏi bonus train",20000,4.25,0.5652,0.6354,0.6421,0.7771,+0.1677,done
+2026-12-13,segformer_b2__gpu_12g__PHUBNREALS3,5e3a647-dirty,segformer_b2,data_bn_fn1+realnight380,PHUBNREAL chạy lại seed 3 (đo nhiễu giữa các lần chạy),20000,4.3,0.5626,0.6137,0.6224,0.761,+0.1460,done

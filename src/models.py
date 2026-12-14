@@ -9,6 +9,23 @@ from .constants import CLASS_NAMES, IGNORE, NUM_CLASSES
 from .utils import ROOT, resolve
 
 
+def ohem_ce(logits, masks, thresh, min_kept, weight=None):
+    """OHEM as mmseg OHEMPixelSampler, over the whole batch: mean CE of the valid pixels whose GT-class softmax prob
+    is <= max(thresh, min_kept-th smallest prob); all valid pixels when there are <= min_kept of them.
+    `weight` [19]: class-weighted mean over the kept pixels (selection stays unweighted)."""
+    valid = masks != IGNORE
+    pixel = F.cross_entropy(logits, masks, ignore_index=IGNORE, reduction="none")[valid]
+    with torch.no_grad():
+        prob = torch.exp(-pixel)  # = softmax prob of the GT class
+        keep = torch.ones_like(prob, dtype=torch.bool)
+        if prob.numel() > min_kept:
+            keep = prob <= prob.kthvalue(min_kept).values.clamp(min=thresh)
+    if weight is None:
+        return pixel[keep].mean()
+    w = weight[masks[valid][keep]]
+    return (pixel[keep] * w).sum() / w.sum()
+
+
 class SegModel(nn.Module):
     """compute_loss(images [B,3,H,W] normalized, masks [B,H,W] long) -> scalar.
     predict_logits(images) -> [B,19,h,w] (any h,w; caller upsamples bilinear to 720x1280)."""
@@ -18,13 +35,17 @@ class SegModel(nn.Module):
     def __init__(self, model_cfg):
         super().__init__()
         loss = model_cfg.get("loss", "ce")
+        assert loss in ("ce", "ce_weighted", "ohem"), f"loss '{loss}' not implemented (ce | ce_weighted | ohem)"
+        # class weights from scripts/class_stats.py (data.md §6) ** power: ce_weighted = power 1;
+        # class_weight_power (e.g. 0.5 = sqrt, milder) also weights ce / ohem
+        power = 1.0 if loss == "ce_weighted" else model_cfg.get("class_weight_power", 0)
         weight = None
-        if loss == "ce_weighted":  # weights from scripts/class_stats.py (data.md §6)
+        if power:
             w = json.loads((ROOT / "results/data_stats/class_weights.json").read_text(encoding="utf-8"))
-            weight = torch.tensor([w[n] for n in CLASS_NAMES], dtype=torch.float32)
-        else:
-            assert loss == "ce", f"loss '{loss}' not implemented (ce | ce_weighted)"
+            weight = torch.tensor([w[n] for n in CLASS_NAMES], dtype=torch.float32) ** power
         self.register_buffer("class_weight", weight, persistent=False)  # follows .cuda(), not saved in ckpt
+        self.ohem = (model_cfg.get("ohem_thresh", 0.7), model_cfg.get("ohem_min_kept", 100000)) if loss == "ohem" \
+            else None
 
     def predict_logits(self, images):
         raise NotImplementedError
@@ -32,6 +53,8 @@ class SegModel(nn.Module):
     def compute_loss(self, images, masks):
         logits = F.interpolate(self.predict_logits(images), size=masks.shape[-2:], mode="bilinear",
                                align_corners=False)
+        if self.ohem:
+            return ohem_ce(logits.float(), masks, *self.ohem, weight=self.class_weight)
         return F.cross_entropy(logits.float(), masks, weight=self.class_weight, ignore_index=IGNORE)
 
     def backbone_and_head(self):

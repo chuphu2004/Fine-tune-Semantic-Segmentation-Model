@@ -249,7 +249,9 @@ Benchmark dùng Tesla T4, FP16, batch 1, đầu vào 512×910 và tắt TTA.
 ## 2. Dữ liệu
 
 Nguồn: Kaggle [`solesensei/solesensei_bdd100k`](https://www.kaggle.com/datasets/solesensei/solesensei_bdd100k).
-Dữ liệu chỉ để local, **không commit** lên repo (đã chặn trong `.gitignore`).
+BDD100K gốc chỉ để local, không commit (license của dataset + dung lượng; đã chặn trong `.gitignore`). Data bổ sung của team
+được commit cả ảnh lẫn mask: `data_bonus/{sang,chieu,toi}/` (data thô) và `data_bn_fn1/` (tập train / val / test sau QC, kèm
+`metadata_train_val.csv` và `manifest.json`), theo nhánh `LuuNam`.
 
 ### 2.1 Kiểm kê: dùng được và không dùng được
 

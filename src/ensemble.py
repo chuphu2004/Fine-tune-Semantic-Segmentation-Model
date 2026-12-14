@@ -1,6 +1,7 @@
 """Ensemble (pipeline.md §8): average class probabilities of several runs online (no probability maps on disk).
 
-python -m src.ensemble --runs <run1> <run2> ... --tune-on minival --report-on test [--name team] [--ckpt-root checkpoints]
+python -m src.ensemble --runs <run1> <run2> ... --tune-on minival --report-on test [bonus_test] [--name team]
+                       [--ckpt-root checkpoints]
 
 Weights: `equal`, and `tuned` on the first --tune-images minival images at --tune-res (simplex grid step 0.1 for
 <= 4 models, coordinate ascent otherwise). Report: equal, tuned and leave-one-out (tuned weights minus one model,
@@ -97,7 +98,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", nargs="+", required=True)
     ap.add_argument("--tune-on", default="minival", choices=["minival"])
-    ap.add_argument("--report-on", default="test", choices=["test"])
+    ap.add_argument("--report-on", nargs="+", default=["test"], choices=["test", "bonus_test"])
     ap.add_argument("--name", default="team")
     ap.add_argument("--ckpt-root", help="where <run>/best.pt live (default: each run's own hw.ckpt_root)")
     ap.add_argument("--tune-images", type=int, default=200)
@@ -140,12 +141,15 @@ def main(argv=None):
     m_val = save_metrics(out, a.tune_on, c_tu, **extra(len(lv.dataset), tuned))
 
     loo = [renorm_without(tuned, i) for i in range(k)]
-    lt = loader(a.report_on)
-    confs = score(members, lt, [equal, tuned] + loo)
-    m_eq = save_metrics(out, f"{a.report_on}_equal", confs[0], **extra(len(lt.dataset), equal))
-    m_tu = save_metrics(out, a.report_on, confs[1], **extra(len(lt.dataset), tuned))
-    info["leave_one_out_" + a.report_on] = {r: {"weights": w, "miou": summarize(c)["miou"]}
-                                           for r, w, c in zip(a.runs, loo, confs[2:])}
+    report = []
+    for split in a.report_on:
+        lt = loader(split)
+        confs = score(members, lt, [equal, tuned] + loo)
+        m_eq = save_metrics(out, f"{split}_equal", confs[0], **extra(len(lt.dataset), equal))
+        m_tu = save_metrics(out, split, confs[1], **extra(len(lt.dataset), tuned))
+        info["leave_one_out_" + split] = {r: {"weights": w, "miou": summarize(c)["miou"]}
+                                          for r, w, c in zip(a.runs, loo, confs[2:])}
+        report.append((split, m_eq["miou"], m_tu["miou"]))
     (out / "members.json").write_text(json.dumps(info, indent=1), encoding="utf-8")
 
     pred_dir = out / "vis" / "preds"  # tuned predictions for `visualize --compare`
@@ -155,10 +159,11 @@ def main(argv=None):
         pred = torch.einsum("k,kbjhw->bjhw", w, member_probs(members, inputs, mask.shape[-2:])).argmax(1)[0]
         save_pred(pred.byte().cpu().numpy(), pred_dir / f"{stem}.png")
 
-    print(f"{name}: {a.tune_on} mIoU tuned {m_val['miou']:.4f} | {a.report_on} mIoU equal {m_eq['miou']:.4f}, "
-          f"tuned {m_tu['miou']:.4f}")
-    for r, v in info["leave_one_out_" + a.report_on].items():
-        print(f"  without {r}: {v['miou']:.4f}")
+    print(f"{name}: {a.tune_on} mIoU tuned {m_val['miou']:.4f}")
+    for split, eq, tu in report:
+        print(f"  {split} mIoU equal {eq:.4f}, tuned {tu:.4f}")
+        for r, v in info["leave_one_out_" + split].items():
+            print(f"    without {r}: {v['miou']:.4f}")
 
 
 if __name__ == "__main__":

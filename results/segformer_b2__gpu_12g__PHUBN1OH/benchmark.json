@@ -1,0 +1,34 @@
+{
+ "run_name": "segformer_b2__gpu_12g__PHUBN1OH",
+ "gpu": "NVIDIA GeForce RTX 3060",
+ "precision": "bf16",
+ "batch": 1,
+ "input_hw": [
+  512,
+  910
+ ],
+ "output_hw": [
+  720,
+  1280
+ ],
+ "iters": 100,
+ "params_m": 27.36,
+ "best_pt_mb": 104.5,
+ "plain": {
+  "latency_ms_mean": 45.03,
+  "latency_ms_p50": 45.0,
+  "latency_ms_p90": 46.49,
+  "fps": 22.2,
+  "peak_mem_gb": 1.06
+ },
+ "tta": {
+  "latency_ms_mean": 84.3,
+  "latency_ms_p50": 83.83,
+  "latency_ms_p90": 86.35,
+  "fps": 11.86,
+  "peak_mem_gb": 1.07
+ },
+ "total_iters": 20000,
+ "train_sec_per_iter": 0.7686,
+ "train_hours": 4.46
+}

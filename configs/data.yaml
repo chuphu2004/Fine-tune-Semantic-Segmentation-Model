@@ -12,3 +12,4 @@ ignore_index: 255
 orig_size: [720, 1280]          # H, W
 mean: [0.485, 0.456, 0.406]     # ImageNet default; a model config may override
 std: [0.229, 0.224, 0.225]
+extra_train: []                 # extra train folders <dir>/{images,label}: "<dir>" or {dir: <dir>, ids: <split file>} (README §2)
