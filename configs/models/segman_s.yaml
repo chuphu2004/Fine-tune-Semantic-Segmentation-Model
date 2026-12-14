@@ -1,0 +1,14 @@
+arch: segman
+init: cityscapes
+init_checkpoint: checkpoints/pretrained/segman_s_cityscapes.pth
+optimizer: adamw
+lr: 6.0e-5
+weight_decay: 0.01
+backbone_lr_mult: 1.0
+head_lr_mult: 10.0
+loss: ce
+grad_clip: null
+warmup_iters: 1500
+mean: [0.485, 0.456, 0.406]
+std: [0.229, 0.224, 0.225]
+size_divisor: 32

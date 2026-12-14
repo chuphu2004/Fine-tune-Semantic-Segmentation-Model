@@ -3,19 +3,17 @@ bdd100k/
 bdd100k_seg/
 bdd100k_labels_release/
 *.zip
-
 # Training artifacts
 checkpoints/
 *.pt
 *.pth
 *.safetensors
-
 # Python
 __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
-
+src/_segman_upstream/
 # progress/thu/domain_adaptation: added images/masks and downloaded source datasets stay local / on Drive
 added_data/
 external_raw/

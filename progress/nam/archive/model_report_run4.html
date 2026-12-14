@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kết quả huấn luyện SegMAN-S · Lưu Nhật Nam · M33</title>
+<style>
+
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface-1: #fcfcfb; --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --up: #006300; --down: #c63c3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --up: #0ca30c; --down: #e66767;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --up: #0ca30c; --down: #e66767;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--page); color: var(--text-primary);
+       font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px }
+h1 { font-size: 22px; margin: 0 0 4px } h2 { font-size: 16px; margin: 0 0 2px }
+.sub { color: var(--text-secondary); margin: 0 0 10px; font-size: 13px }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin: 16px 0 }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 8px }
+.tile { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px }
+.tile .lab { color: var(--text-secondary); font-size: 13px }
+.tile .val { font-size: 26px; font-weight: 600; line-height: 1.25 }
+.tile .delta { font-size: 12.5px; color: var(--text-secondary) }
+.delta .up { color: var(--up); font-weight: 600 } .delta .down { color: var(--down); font-weight: 600 }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-secondary); margin: 6px 0 4px }
+.legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px }
+.legend .ln { display: inline-block; width: 14px; height: 2px; border-radius: 1px; margin-right: 6px; vertical-align: 3px }
+.multi { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 4px 28px }
+.panel-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 8px 0 0 }
+.scroll { overflow-x: auto }
+.chart { min-width: 0 }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap }
+th.l, td.l { text-align: left }
+th { color: var(--text-secondary); font-weight: 600; vertical-align: bottom }
+tr.pick td { font-weight: 600 }
+td.grp { color: var(--text-muted); font-size: 12px; font-weight: 600; padding-top: 12px }
+details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; margin-top: 8px }
+.controls { display: flex; gap: 16px; flex-wrap: wrap; margin: 6px 0 10px; font-size: 13px; color: var(--text-secondary) }
+select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--axis);
+         background: var(--surface-1); color: var(--text-primary) }
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+       box-shadow: 0 4px 14px rgba(0,0,0,.18); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; max-width: 300px }
+.tip-title { color: var(--text-secondary); margin-bottom: 4px }
+.tip-row { display: flex; align-items: center; gap: 6px }
+.tip-row .key { width: 12px; height: 2px; border-radius: 1px; flex: none }
+.tip-row b { color: var(--text-primary); font-variant-numeric: tabular-nums }
+.tip-row span { color: var(--text-secondary) }
+.notes li { margin: 4px 0; color: var(--text-secondary) }
+.status td:first-child { font-weight: 600 }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px }
+svg { display: block } svg text { font-family: inherit }
+
+:root{--muted:var(--text-secondary);--blue:#195cac;--light:color-mix(in srgb,var(--series-1) 7%, var(--surface-1));--hair:1px solid var(--border)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--blue:#8ac0ff;--up:#63d89f;--down:#ff9290}}
+:root[data-theme=dark]{--blue:#8ac0ff;--up:#63d89f;--down:#ff9290}
+body{font-variant-numeric:tabular-nums}
+main{max-width:1152px;padding:26px 24px 44px}
+.top,.spread,.tool,nav,header,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.actions{gap:7px}
+header{margin-bottom:13px}
+.kicker,.code,.tiny{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
+.kicker{display:flex;align-items:center;gap:9px}
+.mark{display:inline-flex;gap:3px;align-items:flex-end;height:16px}
+.mark i{height:8px;width:5px;border-radius:1.5px;background:var(--series-1)}
+.mark i:nth-child(2){height:12px;background:var(--series-2)}.mark i:last-child{height:16px;background:var(--series-3)}
+h1{font-size:25px;letter-spacing:-.55px;line-height:1.22;margin:0 0 5px}
+h2{font-size:17px;letter-spacing:-.2px}
+button,a,select{cursor:pointer}
+button,select{font-family:inherit;font-size:13px;line-height:1.5;color:var(--text-primary);padding:6px 10px;border:1px solid var(--axis);border-radius:7px;background:var(--surface-1);max-width:100%}
+button:hover,select:hover{border-color:var(--series-1);background:var(--light)}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+nav{justify-content:flex-start;gap:8px 22px;margin:6px 0 17px;padding:9px 0;border-top:var(--hair);border-bottom:var(--hair);font-size:13px}
+nav a{text-decoration:none;color:var(--muted);font-weight:500}
+nav a:hover{color:var(--blue);text-decoration:underline}
+section{scroll-margin-top:12px}
+.card{margin:14px 0;padding:17px 19px;border-radius:11px}
+.hero h2{font-size:19px}.hero{border-top:3px solid var(--series-1);padding-top:15px}
+.tag{display:inline-block;padding:3px 9px;color:var(--blue);background:var(--light);border-radius:6px;font-size:12px;font-weight:600}
+.tiles{grid-template-columns:1.15fr 1.15fr repeat(3,1fr);margin:14px 0 0;gap:10px}
+.tile{min-width:0}.tile:first-child{background:var(--light);border-color:color-mix(in srgb,var(--series-1) 26%,transparent)}
+.tile:first-child .val,.pick .l:first-child,.hi{color:var(--blue)}
+.tile .val{font-size:clamp(23px,2.35vw,28px);letter-spacing:-.6px;margin:2px 0 3px}
+.tile .delta,.tiny{font-size:12px}
+.sub{margin-top:4px}.sub:last-child{margin-bottom:0}
+.small{font-size:12.5px;color:var(--muted)}
+.note{font-size:13px;line-height:1.55;margin:12px 0 0;color:var(--muted)}
+.note b,.sub b{color:var(--text-primary)}
+.panel-title{margin-top:3px;color:var(--text-primary)}
+.up{color:var(--up)}.down{color:var(--down)}
+table{line-height:1.5}th,td{padding:7px 9px}th{font-size:12px}
+tr:last-child td{border-bottom:none}
+tr.pick td{background:var(--light)}
+tr:hover td{background:var(--light)}
+table tr>:first-child{position:sticky;left:0;z-index:1;background:var(--surface-1);padding-left:8px}
+.scroll{max-width:100%}
+.sep{border-top:1px solid var(--axis)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.controls{align-items:center;gap:9px 18px;margin:10px 0}
+.controls label{display:flex;align-items:center;gap:7px;max-width:100%;flex-wrap:wrap}
+.multi{gap:12px 24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.multi>*{min-width:0}
+details{margin-top:11px;border-top:var(--hair);padding-top:6px}
+details summary{font-weight:600;color:var(--blue);margin:5px 0}
+details[open] summary{margin-bottom:10px}
+.legend{margin:8px 0 9px}
+.miniplot{display:inline-block;width:65px;height:6px;background:var(--grid);border-radius:3px;overflow:hidden;vertical-align:middle;margin:0 10px 2px 0}
+.miniplot i{height:100%;display:block;background:var(--series-1);border-radius:3px}
+.heat{border-collapse:separate;border-spacing:3px;font-size:12.5px}
+.heat th{text-align:center;white-space:normal;line-height:1.25;min-width:85px}
+.heat tr>:first-child{min-width:108px;text-align:left}
+.heat td{border-radius:4px;border:0;text-align:center;padding:5px 9px;min-width:76px}
+.heat td:first-child,.heat th:first-child{font-weight:500}
+.heat tr:last-child>*{font-weight:700}
+.heat td:not(:first-child):hover{outline:2px solid var(--text-primary)}
+#classTable .heat td{padding-block:4px}
+#classTable .heat th{min-width:100px}
+#classTable .heat td:last-child{font-weight:600}
+#classTable .heat tr:first-child td{font-weight:700}
+.keyline{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.ramp{width:80px;height:9px;border-radius:3px}
+.twoNotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;margin-top:10px}
+.twoNotes p{font-size:13px;color:var(--muted);margin:0}
+.twoNotes b{color:var(--text-primary)}
+.plain{padding-left:18px;margin:8px 0 2px;font-size:13px}
+.plain li{margin:5px 0}
+#curve svg,#day svg,.chart svg{max-width:100%;height:auto}
+svg text{font-variant-numeric:tabular-nums}
+#tip{line-height:1.6}
+.hints{display:flex;gap:12px 18px;flex-wrap:wrap;font-size:13px;align-items:center}
+code{font-size:12px;overflow-wrap:anywhere}
+footer{color:var(--muted);font-size:12px;padding:0 2px}
+#matrix td{padding:4px 5px}
+#matrix .heat{font-size:12px}
+#matrix th{min-width:69px}
+#matrix td{min-width:69px}
+#matrix tr>:first-child{min-width:110px}
+#matrix .heat tr:last-child>*{font-weight:400}
+.chart+.note{margin-top:5px}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.tile{grid-column:span 2}.tile:nth-child(-n+2){grid-column:span 3}.multi{grid-template-columns:1fr}.card{padding:15px}main{padding:19px 14px 34px}}
+@media(max-width:580px){.card{padding:13px 11px}.tile{padding:9px 7px}.tile .lab{font-size:12px}.tile .val{font-size:21px}.tile .delta{font-size:11px}.tile:nth-child(n+3) .val{font-size:18px}.tiles{gap:6px}.twoNotes{grid-template-columns:1fr}h1{font-size:22px}main{padding:14px 10px}.kicker{font-size:11px}.actions button{font-size:12px;padding:4px 8px}.controls{font-size:12px}nav{font-size:12px;gap:6px 15px}h2{font-size:16px}.top{gap:5px}.hero h2{font-size:17px}th,td{font-size:12px;padding:6px 7px}#classTable .heat th{min-width:82px}.heat tr>:first-child{min-width:94px}.heat{border-spacing:2px}.heat td{padding:4px}.legend{font-size:12px}}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ :root:root{--page:#fff;--surface-1:#fff;--grid:#ddd;--text-primary:#111;--text-secondary:#333;--muted:#444;--blue:#195cac;--axis:#bbb;--border:#bbb;color-scheme:light}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{padding:0;max-width:100%}
+ nav,.actions,button,#tip,details:not([open]),.noPrint{display:none!important}
+ .card{break-inside:avoid;margin:9px 0;padding:10px}.scroll{overflow:visible}
+ td,th,.heat td,.heat th{font-size:10px!important;min-width:0!important;padding:3px 4px!important}
+ .heat{border-spacing:2px}.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.tile:nth-child(n){grid-column:span 1}
+ .tile .val{font-size:22px}.multi{grid-template-columns:repeat(2,minmax(0,1fr))}
+ table tr>:first-child{position:static}tr{break-inside:avoid}a{text-decoration:none}
+ .controls{margin:4px 0}select{border:0;padding:1px 2px;appearance:none;font-weight:bold}
+ .chart svg{width:100%}.miniplot{display:none}#matrix .heat{table-layout:fixed}#matrix .heat td,#matrix .heat th{font-size:8px!important;overflow-wrap:anywhere;white-space:normal}
+}
+</style>
+</head>
+<body><main id="top">
+<header><div class="kicker"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>M33 &nbsp; / &nbsp; LƯU NHẬT NAM</div>
+<div class="actions"><button id="mode" type="button">Giao diện</button><button id="save" type="button">Tải CSV</button><button id="print" type="button">In / PDF</button></div></header>
+<h1>Kết quả huấn luyện SegMAN-S</h1>
+<p class="sub">BDD100K và dữ liệu bổ sung · 19 lớp · Tesla T4 · Cập nhật 13/12/2026</p>
+<nav aria-label="Các phần báo cáo"><a href="#runs">Các lượt train</a><a href="#time">Theo buổi</a><a href="#classes">IoU từng lớp</a><a href="#curve">Đường học</a><a href="#infer">Suy luận</a><a href="#full">Số liệu đầy đủ</a><a href="#sources">Nguồn</a></nav>
+<noscript>Hãy bật JavaScript để xem biểu đồ và các bảng tương tác trong tệp này.</noscript>
+<section class="card hero">
+<div class="spread"><h2>Run 4 · Mô hình được chọn</h2><span class="tag">QC1211 &nbsp; / &nbsp; multi + detail</span></div>
+<p class="sub">Checkpoint ở epoch 10 đạt <b>61,94%</b> trên mini-val. Sau khi kết hợp bốn phiên bản của mỗi ảnh và hiệu chỉnh điểm theo lớp, mIoU đạt <b>63,00%</b>. Cấu hình này được chọn trên 717 ảnh mini-val trước khi chấm test.</p>
+<div class="tiles" id="tiles"></div>
+<p class="note"><b>15/19 lớp tăng IoU</b> so với Run 1 sau tối ưu suy luận trên cùng bộ test QC1211. Mức tăng lớn nhất thuộc về tàu hỏa (+3,98 điểm) và biển báo (+2,69 điểm). mIoU buổi tối thấp hơn buổi chiều 14,33 điểm.</p>
+</section>
+<section class="card" id="runs"><div class="spread"><h2>Sáu lượt train đã hoàn thành</h2><span class="tiny">55.604 bước cập nhật · Khoảng 26,1 giờ train</span></div>
+<p class="sub">Cả 6 lượt đều có điểm mini-val và 4 lượt có điểm test. Các cột mIoU tính theo %. Dấu “—” cho biết chưa có số đo tương ứng trong các tệp đã kiểm tra.</p>
+<div class="scroll" id="summary"></div>
+<p class="note"><b>Cách đọc</b> &nbsp; Cột gốc dùng một ảnh với cạnh ngắn 512 px. Run 1 và Run 4 dùng đa tỉ lệ, lật ngang và hiệu chỉnh theo lớp ở cột tối ưu. Điểm tối ưu của Run 3 đến từ lần chấm lại với ảnh 640 px và bản lật ngang khi chọn cấu hình Run 4.</p>
+<details><summary>Đối chiếu ba phiên bản dữ liệu</summary><div id="datasets" class="scroll"></div>
+<p class="note">Bản trước QC và QC1211 có cùng 717 ảnh và mask mini-val. QC1211 bổ sung 1.199 cặp train và thay 152 mask test. Khi so sánh test, chỉ đối chiếu các dòng cùng phiên bản. Số giờ lấy từ log, chưa tính toàn bộ thời gian thiết lập và đánh giá.</p></details>
+</section>
+<section class="card"><h2>mIoU trước và sau tối ưu suy luận</h2>
+<p class="sub">Đơn vị %. Trục được thu hẹp để thấy rõ chênh lệch. Di chuột hoặc dùng phím Tab trên từng dòng để xem số đo.</p>
+<div id="legend" class="legend"></div>
+<div class="multi"><div><div class="panel-title">Mini-val · 717 ảnh chung</div><div id="valDots" class="chart"></div></div>
+<div><div class="panel-title">Test QC1211 · 1.996 ảnh</div><div id="testDots" class="chart"></div></div></div>
+<div class="twoNotes"><p><b>Huấn luyện.</b> Ở cấu hình gốc, Run 4 tăng 0,51 điểm mini-val so với Run 3. Hai lớp tăng nhiều nhất là motorcycle (+4,71) và train (+3,85).</p><p><b>Suy luận.</b> Run 4 tăng thêm 1,06 điểm trên mini-val. Trên test chỉ có kết quả của cấu hình đã chọn, nên chưa thể tính riêng mức tăng do suy luận ở tập này.</p></div></section>
+<section class="card" id="time"><h2>mIoU theo buổi</h2>
+<p class="sub">Cột chung tính trên toàn bộ ảnh. Chỉ các ảnh có nhãn thời gian được tính vào ba cột sáng, chiều và tối.</p>
+<div class="scroll" id="day"></div>
+<p class="note">Mini-val có 500 ảnh BDD100K và 217 ảnh có nhãn buổi. Test có 1.000 ảnh BDD100K và 996 ảnh có nhãn buổi. mIoU chung được tính từ toàn bộ pixel hợp lệ, nên không bằng trung bình của ba buổi.</p></section>
+<section class="card" id="classes"><div class="spread"><h2>IoU của 19 lớp</h2><button id="classCsv">Tải bảng đang xem</button></div>
+<div class="controls"><label>Phạm vi <select id="split"></select></label><label>Hiển thị <select id="view"><option value="iou">IoU (%)</option><option value="diff">Chênh lệch (điểm %)</option></select></label><label id="refWrap" hidden>So với <select id="ref"></select></label><label>Thứ tự <select id="sort"><option value="id">ID lớp</option><option value="asc">Thấp lên cao</option><option value="desc">Cao xuống thấp</option></select></label></div>
+<div class="spread"><p id="classNote" class="sub"></p><div class="keyline" id="key"></div></div><div class="scroll" id="classTable"></div>
+<p class="note" id="classFoot"></p>
+<details id="cm"><summary>Nhầm lẫn giữa các lớp trên test Run 4</summary>
+<p class="sub">Mỗi hàng là lớp thật, mỗi cột là lớp dự đoán. Tỉ lệ tính theo tổng pixel thật của hàng. Đường chéo cho biết recall.</p>
+<div id="mistakes" class="scroll"></div><details><summary>Ma trận đầy đủ 19 × 19 (%)</summary><div class="scroll" id="matrix"></div></details></details></section>
+<section class="card" id="curve"><h2>Đường học</h2>
+<div class="controls"><label>Nhóm <select id="curveSet"><option value="late">Run 2, 3 và 4</option><option value="early">CE trước QC và Run 1</option><option value="base">SegMAN-S v1</option><option value="day">Run 3 và 4 theo buổi</option></select></label>
+<label>Chỉ số <select id="curveView"></select></label></div>
+<p class="sub" id="curveNote"></p><div class="legend" id="curveLegend"></div><div class="chart" id="line"></div>
+<details><summary>Điểm đo từng mốc và loss mỗi epoch</summary><div class="scroll" id="epochTable"></div></details>
+</section>
+<section class="card" id="infer"><h2>Chọn cấu hình suy luận trên mini-val</h2>
+<p class="sub">Hai checkpoint, ba cách biến đổi ảnh và ba bộ hệ số tạo ra 18 phương án. Bảng dưới chọn bộ hệ số đạt mIoU cao nhất trong số các phương án đủ điều kiện ở mỗi cặp.</p>
+<div class="scroll" id="sweep"></div><p class="note"><b>15/18 phương án đạt điều kiện.</b> So với Run 3 gốc trong lần đánh giá lại, mỗi lớp được phép giảm tối đa 1,5 điểm và mIoU buổi tối giảm tối đa 0,5 điểm. Cả ba phương án flip640 của Run 4 đều vượt ngưỡng giảm theo lớp.</p>
+<details><summary>Xem cả 18 phương án và hệ số suy luận của Run 4</summary><div class="scroll" id="sweepAll"></div>
+<p class="note">s512 dùng một ảnh có cạnh ngắn 512 px. flip640 dùng ảnh 640 px và bản lật ngang. multi lấy trung bình logits của ảnh ở 512 và 640 px cùng hai bản lật. Với detail của Run 4, cộng logarit tự nhiên của các hệ số sau vào logits trước khi chọn lớp.</p><p class="small" id="factors"></p>
+<p class="small">Run 1 cũng dùng bốn ảnh nhưng có bộ hệ số riêng. Số liệu từng lớp khi so sánh hai cấu hình tối ưu phản ánh cả khác biệt về trọng số mô hình và hiệu chỉnh lúc suy luận.</p></details>
+</section>
+<section class="card" id="params"><h2>Cấu hình huấn luyện</h2><p class="sub">SegMAN-S · 29,41 triệu tham số · AdamW · FP16 · crop 512 × 512 · batch hiệu dụng 8 (2 ảnh × 4 bước tích lũy).</p><div class="scroll" id="config"></div>
+<p class="note">Run 4 khởi tạo từ epoch 8 của Run 3. Bộ nạp dữ liệu gộp hai mask của một cặp ảnh trùng, bỏ qua 3.979 pixel mâu thuẫn và ưu tiên vùng chứa lớp khó trong 30% lần chọn crop khi đủ điều kiện. Ảnh gốc và nhãn lưu trên đĩa được giữ nguyên.</p>
+<details><summary>Trọng số loss theo 19 lớp</summary><div class="scroll" id="weights"></div><p class="sub">CE là cross-entropy. Hệ số 1 tương ứng trọng số mặc định. Trọng số loss được áp dụng trong lúc train.</p></details>
+<details><summary>Độ trễ suy luận trên Tesla T4</summary><p class="sub">Benchmark chuẩn với 100 lượt đo, FP16, batch 1, kích thước vào 512 × 910. Hai cột bên phải đo độ trễ khi lật ngang.</p><div class="scroll" id="speed"></div>
+<p class="note">Trong phép đo riêng của Run 1, thời gian trung bình tăng từ 75,60 ms/ảnh ở cấu hình gốc lên 822,30 ms/ảnh khi dùng multi + detail. Chưa có benchmark tương ứng cho Run 4.</p></details></section>
+<section class="card" id="full"><h2>Bảng chỉ số đầy đủ</h2><p class="sub">Đơn vị %. Mỗi dòng ứng với một lần đánh giá. Zero-shot dùng trọng số Cityscapes trước fine-tune. mAP tính theo pixel, mAcc là recall trung bình của các lớp.</p>
+<div class="scroll" id="metrics"></div><p class="note">Bảng giữ riêng mIoU trên từng tập. Các dòng có cùng tên run dùng chung checkpoint. Với Run 3, “tối ưu” là cấu hình tốt nhất của riêng checkpoint này trong đợt đánh giá lại. Dấu “—” biểu thị thiếu số đo.</p></section>
+<section class="card" id="pending"><h2>Các lượt chưa có bằng chứng hoàn tất</h2><p class="sub">Các mốc dưới đây lấy từ log đã lưu trên Drive và không tính vào sáu lượt hoàn tất.</p>
+<div id="other" class="scroll"></div><details><summary>Run 5 · Năm mốc đánh giá đã lưu</summary><div class="scroll" id="r5"></div></details></section>
+<section class="card" id="sources"><h2>Nguồn dữ liệu và cách kiểm tra</h2><p class="sub">Báo cáo lưu toàn bộ số liệu hiển thị trong tệp HTML. Các liên kết đối chiếu cần quyền truy cập Drive tương ứng.</p>
+<div class="hints"><a href="https://drive.google.com/drive/folders/1C1Xfl7zXubxqZM9jE04P_ftCgu8eWl9i">Kết quả của Nam</a><a href="https://colab.research.google.com/drive/16kIAo53kdoK-G24Yg0G6WdqygnMaGPDF?hl=vi#scrollTo=m33-10">Colab v1</a><a href="https://colab.research.google.com/drive/1CO0T7u5ZZbYGjW6DfwzI4A8-Um9i3HIP?hl=vi#scrollTo=hKz8FvDFXfbZ">Colab Run 1–3</a><a href="https://colab.research.google.com/drive/1GW7s-Hjcoutke6LCnwe_JemcJ_uUzf4r?hl=vi#scrollTo=run4-final">Colab Run 4</a><a href="https://drive.google.com/drive/folders/1LI3AkJ5NxvujkhWD2RsFTiw4tBmWgjN8">Kết quả Run 4</a></div>
+<details><summary>Mã từng lượt, nguồn số đo và lưu ý làm tròn</summary>
+<div id="ids" class="scroll"></div>
+<ul class="plain"><li>Bản v1 và bản CE trước QC lấy số liệu từ metrics_minival.json, metrics_test.json, train_log.csv và báo cáo của từng lượt. Run 1 là bản weighted QC1211, được đối chiếu thêm với log tối ưu suy luận.</li>
+<li>Run 2 và Run 3 lấy mốc tốt nhất từ output R2 DONE và R3 DONE. Các số theo epoch được lưu với độ chính xác của log. Run 3 dùng thêm best_minival_by_time.csv. Kết quả flip640 của Run 3 được tính lại từ ma trận lưu ở lần đánh giá cùng Run 4 và đối chiếu với minival_sweep.csv.</li>
+<li>Run 4 lấy đường học từ Colab, điểm gốc từ minival_step_11520.csv, phương án suy luận từ minival_sweep.csv và inference.json. Đã kiểm tra kết quả theo buổi với JSON và CSV, đồng thời tính lại mIoU test từ confusion_test.npy.</li>
+<li>Điểm mini-val của các checkpoint khi chấm lại trong bảng 18 phương án có thể lệch dưới 0,01 điểm so với log train. Các chênh lệch được tính trước khi làm tròn.</li>
+<li>Ảnh buổi chiều ở mini-val chỉ có 23 mẫu. Lớp hiếm có thể không xuất hiện hoặc xuất hiện rất ít trong một buổi. Tránh suy rộng từ riêng một nhóm nhỏ.</li></ul>
+<p class="small">SHA-256 của best.pt Run 4 theo inference.json</p><code id="hash"></code></details></section>
+<footer class="spread"><span>M33 · Lưu Nhật Nam · Phân đoạn ngữ nghĩa</span><a href="#top">Về đầu trang ↑</a></footer></main>
+<div hidden id="tip" role="tooltip"></div>
+<script>
+const DATA={"cl":["road","sidewalk","building","wall","fence","pole","traffic light","traffic sign","vegetation","terrain","sky","person","rider","car","truck","bus","train","motorcycle","bicycle"],"r":{"z0":{"key":"z0","name":"Zero-shot","g":"v0","id":"segman_s__zeroshot__NAM","val":{"n":500,"m":49.3671268,"pc":[88.9470438,51.6220671,78.3161463,34.5255979,45.2637233,32.068091,20.5264526,39.5146801,78.6565959,33.3548355,91.9191759,58.2361455,35.1481614,80.4873114,46.4279564,32.723594,1.8249286,49.7023894,38.7105125],"pa":88.4356514,"ma":63.8669833,"ap":61.243553},"test":{"n":1000,"m":56.1476403,"pc":[93.6214448,61.4279446,83.5008296,21.9964403,41.2465503,45.7947388,46.6927436,47.5703035,83.6295181,44.798068,92.6071745,64.0307695,49.8555498,86.7111751,44.5575163,49.7919969,0.5577646,62.9015908,45.5130462],"pa":91.5834783,"ma":68.3886341,"ap":71.1729771},"steps":0,"best":0,"curve":null,"ep":null,"h":null,"lat":84.16},"v1":{"key":"v1","name":"SegMAN-S v1","g":"v0","id":"segman_s__colab_t4__NAM","val":{"n":500,"m":57.3374577,"pc":[91.0827381,60.4648179,81.6788339,45.2320391,55.6972226,35.6912959,23.1015235,49.3142208,82.7487888,43.6345798,93.6748094,60.9616683,46.9236591,86.3632873,70.0134586,68.4465497,0.0,52.6029356,41.7792682],"pa":91.1637042,"ma":66.8121574,"ap":71.4124166},"test":{"n":1000,"m":64.2534183,"pc":[95.3931206,69.0240638,86.9489533,34.6946348,52.2433152,50.3815018,54.9941472,56.2435947,87.5859292,52.4544559,95.5691058,69.0730715,55.0788917,91.1687548,64.8802108,85.3141566,0.0,61.4051699,58.3618702],"pa":93.9998965,"ma":73.359336,"ap":80.0573193},"steps":10500,"best":8000,"curve":[[2000,55.458],[4000,55.921],[6000,57.016],[8000,57.3374577],[10000,57.254000000000005],[10500,56.859]],"ep":null,"h":4.945566666666667,"lat":83.68,"train":6500,"init":"Cityscapes","lr":6e-05,"mult":10,"warm":1500,"seed":42,"loss":"CE","change":"Fine-tune trên BDD100K","weights":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},"zb":{"key":"zb","name":"Zero-shot","g":"bon","id":"segman_s__zeroshot__NAM__bonus_fn1","val":{"n":717,"m":50.955958,"pc":[89.3516796,51.8358949,76.9590225,39.3917206,42.1406797,34.2947325,26.6696192,35.0222029,76.2291781,34.6440224,89.732666,51.8990462,46.0367517,77.3786915,45.3738232,36.0424495,31.1016158,49.4506834,34.6087213],"pa":87.7227704,"ma":63.9835458,"ap":63.923022},"test":{"n":1996,"m":57.8520403,"pc":[91.9271289,55.2934974,79.8716065,31.7746625,40.7507428,45.0999648,53.2140003,38.2992038,78.7375929,44.4949278,86.0049562,54.2835174,56.2140535,83.9313661,45.0507237,54.8025125,57.0534635,50.9603901,51.4244545],"pa":88.9044915,"ma":70.3089557,"ap":73.6415855},"steps":0,"best":0,"curve":null,"ep":null,"h":null,"lat":null},"ce":{"key":"ce","name":"CE trước QC","g":"bon","id":"segman_s__colab_t4__NAM__bonus_fn1__4h","val":{"n":717,"m":60.976226,"pc":[91.9007344,58.7196594,81.0544043,45.3159633,50.4573651,36.1443467,29.5117123,43.2581416,81.1623541,44.3247677,93.1088831,58.3966765,54.620713,84.1619028,61.9544771,58.93076,72.1252125,62.4010432,50.9991763],"pa":90.7370741,"ma":71.0196507,"ap":78.5772612},"test":{"n":1996,"m":65.3877357,"pc":[93.7373362,61.6637849,84.5310418,42.4909714,47.0591977,46.8293574,59.0970243,43.3478304,85.4810848,50.5029646,93.8955897,60.4829093,63.0979722,89.1096042,60.1230127,78.2966879,68.3859265,57.0061434,57.228539],"pa":92.2931302,"ma":74.9359203,"ap":83.8823879},"steps":7000,"best":7000,"curve":[[2000,58.997],[4000,60.17],[6000,60.878],[7000,60.976226]],"ep":null,"h":3.43,"lat":87.91,"train":8017,"init":"Cityscapes","lr":6e-05,"mult":10.0,"warm":1500,"seed":42,"loss":"CE","change":"Thêm 1.517 ảnh bonus","weights":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},"zq":{"key":"zq","name":"Zero-shot","g":"qc","id":"segman_s__zeroshot__NAM__bonus_fn1__qc1211","val":{"m":50.96,"ap":63.92,"pa":87.72,"ma":63.98,"pc":[89.35,51.84,76.96,39.39,42.14,34.29,26.67,35.02,76.23,34.64,89.73,51.9,46.04,77.38,45.37,36.04,31.1,49.45,34.61],"n":717},"test":{"m":57.55,"ap":73.37,"pa":88.64,"ma":70.06,"pc":[91.9,55.11,79.38,31.61,40.64,44.36,52.1,37.84,77.95,44.42,85.36,54.19,56.19,83.8,45.04,54.6,56.67,50.92,51.3],"n":1996},"steps":0,"best":0,"curve":null,"ep":null,"h":null,"lat":77.08},"r1":{"key":"r1","name":"Run 1","g":"qc","id":"segman_s__colab_t4__NAM__bonus_fn1__4h__weighted_qc1211_0449a1a1e2","val":{"n":717,"m":59.6964853,"pc":[91.8501774,58.4401205,81.3869892,46.4960248,50.4866961,35.69713,31.4973344,42.6389606,81.1639188,43.0859791,93.1966208,57.6544811,51.5594823,84.7607738,63.8767633,57.0168891,54.6229546,62.4592334,46.3426903],"pa":90.7036453,"ma":72.557204,"ap":78.356287},"test":{"n":1996,"m":65.2234167,"pc":[94.1398339,64.6256836,84.5858926,41.2606771,47.9826787,46.0612725,57.512323,42.9669559,85.4727893,49.8560313,93.9686636,59.8938479,63.4450994,89.0931102,60.5956619,80.430543,67.7721106,55.9737872,53.6079551],"pa":92.3345876,"ma":76.7246586,"ap":84.0292534},"steps":7000,"best":7000,"curve":[[2000,58.553999999999995],[4000,59.28],[6000,58.98],[7000,59.6964853]],"ep":[[1152,0.6808,31.7],[2304,0.4341,31.5],[3456,0.4006,31.7],[4608,0.3795,31.7],[5760,0.3599,31.3],[6912,0.3455,31.7],[7000,0.3384,2.4]],"h":3.2,"lat":84.96,"train":9216,"init":"Cityscapes","lr":6e-05,"mult":10.0,"warm":1500,"seed":42,"loss":"CE có trọng số","change":"Tăng trọng số 5 lớp","weights":[1.0,1.0,1.0,1.0,1.0,1.0,2.5,1.0,1.0,1.0,1.0,1.0,2.0,1.0,1.0,1.0,3.0,1.5,2.0],"ttaVal":{"m":61.58164,"n":717,"pc":[92.089,59.481,81.669,46.293,50.968,40.294,33.095,44.301,81.685,44.136,93.468,59.875,54.494,85.241,64.634,57.547,67.343,64.476,48.961]},"ttaTest":{"m":67.13845,"n":1996,"pc":[94.454,65.769,85.301,42.433,49.107,51.55,59.994,45.554,86.052,51.481,94.279,62.035,65.315,89.647,61.435,82.47,72.837,58.442,57.475]}},"r2":{"key":"r2","name":"Run 2","g":"qc","id":"segman_s__colab_t4__NAM__qc1211_r2_9510676762","val":{"m":60.8084658,"ap":78.52,"pa":90.64,"ma":72.46,"pc":[91.893,58.632,81.029,43.461,49.809,38.11,31.676,43.016,80.852,43.451,93.241,59.756,51.947,84.568,61.223,60.199,71.354,62.257,48.887],"n":717},"test":null,"steps":8064,"best":8064,"curve":[[1152,57.03],[2304,58.31],[3456,60.22],[4608,60.37],[5760,60.62],[6912,60.49],[8064,60.8084658]],"ep":[[1152,0.6661,31.4],[2304,0.4418,31.5],[3456,0.4046,31.7],[4608,0.3888,31.8],[5760,0.3706,31.6],[6912,0.3584,31.7],[8064,0.3469,31.6]],"h":3.688,"lat":null,"train":9216,"init":"Cityscapes","lr":6e-05,"mult":10.0,"warm":1152,"seed":42,"loss":"CE có trọng số","change":"Cân lại trọng số, tăng lên 7 epoch","weights":[1.0,1.0,1.0,1.15,1.0,1.5,2.5,1.5,1.0,1.15,1.0,1.0,1.5,1.0,1.0,1.0,1.5,1.5,1.25],"byEpoch":null},"r3":{"key":"r3","name":"Run 3","g":"qc","id":"segman_s__colab_t4__NAM__qc1211_r3_181820c1de","val":{"m":61.4328283,"ap":78.88,"pa":90.72,"ma":72.86,"pc":[91.8684,59.1599,81.2686,42.735,50.4512,38.7505,32.0039,43.7585,81.1423,43.8301,93.2375,59.4237,55.1789,84.7146,61.6819,59.4096,73.3578,63.6753,51.576],"n":717,"sh":[{"n":51,"m":62.9639,"pc":[91.6857,57.3136,84.9116,58.5922,56.9561,51.2443,60.8825,40.0821,87.5285,65.3348,96.7132,62.9285,50.8409,87.1999,54.0625,87.2865,0.0,67.733,35.0187]},{"n":23,"m":66.2292,"pc":[96.0915,68.2879,89.5547,58.9953,64.3481,55.5965,70.3034,48.936,89.8784,55.7698,97.5962,69.9244,74.2327,64.8804,40.5225,0.0,91.706,51.9973,69.7343]},{"n":143,"m":51.7153,"pc":[93.0682,52.5324,76.7043,28.662,20.7221,34.5928,24.1449,35.1291,71.3583,32.1669,89.5589,36.4758,53.4156,79.9299,49.4478,41.7518,47.5872,64.7876,50.555]}]},"test":null,"steps":11520,"best":9216,"curve":[[1152,60.89],[2304,61.36],[3456,61.11],[4608,61.26],[5760,61.13],[6912,61.36],[8064,61.37],[9216,61.4328283],[10368,61.26],[11520,61.11]],"ep":[[1152,0.3575,31.9],[2304,0.3505,32.1],[3456,0.3411,31.9],[4608,0.3431,31.8],[5760,0.3366,31.8],[6912,0.3395,31.9],[8064,0.3299,31.9],[9216,0.3305,31.7],[10368,0.322,31.8],[11520,0.3282,31.9]],"h":5.312,"lat":null,"train":9216,"init":"Run 2 · 8.064","lr":1.5e-05,"mult":4.0,"warm":576,"seed":43,"loss":"CE có trọng số","change":"Giảm LR, tiếp tục từ Run 2","weights":[1.0,1.1,1.0,1.0,1.0,1.75,2.75,1.8,1.0,1.3,1.0,1.1,1.25,1.0,1.1,1.15,1.25,1.35,1.1],"byEpoch":[[61.84,65.7,50.81],[61.89,64.77,50.68],[62.22,65.46,51.25],[62.28,66.31,50.79],[62.41,66.03,51.59],[62.18,66.59,51.35],[62.36,66.16,51.58],[62.9639,66.2292,51.7153],[62.72,65.61,51.53],[63.0,66.26,51.1]],"ttaVal":{"n":717,"m":62.701877,"pa":90.9859939,"ma":73.6234654,"pc":[91.9360865,59.7478994,81.8185552,43.2339319,51.6166426,41.433797,33.8920204,45.4043287,81.5776316,44.0465039,93.5404855,61.0477888,55.9685327,85.3128964,61.2769057,62.5289482,80.261271,65.4869241,51.2045141],"sh":[{"n":51,"m":65.4661055,"pc":[93.2244108,65.6487293,85.7735799,57.2711084,57.4497528,57.0503025,65.2998209,43.1488095,88.7802029,68.3009798,97.0807601,67.7813156,55.8043582,89.1729829,61.4972351,87.715335,0.0,69.9618803,32.8944415]},{"n":23,"m":66.6589163,"pc":[92.9775628,49.6449611,91.1065383,63.4845586,68.0676326,57.5703566,73.1303284,52.4280953,90.6306805,59.5560524,97.6759635,63.0779581,74.2203559,65.4212007,40.9749732,4.3732646,92.9597393,56.9148266,72.3043618]},{"n":143,"m":52.2519206,"pc":[93.2047873,53.6571815,76.2858765,26.6547317,21.262896,35.663956,24.286242,35.2406234,70.9694173,31.5447816,89.7571675,35.8574832,53.3364307,80.5764004,49.5598582,44.9897337,54.395353,65.8890839,49.6544879]}]}},"r4":{"key":"r4","name":"Run 4","g":"qc","id":"segman_s__colab_t4__NAM__qc1211_run4","val":{"n":717,"m":61.9426,"pc":[91.938,58.7971,81.5113,42.5751,50.0993,39.1193,32.4651,43.6174,81.1786,44.3981,93.205,60.2481,54.5578,84.4931,60.9888,60.0588,77.2055,68.3825,52.0699],"sh":[{"n":51,"m":62.7538,"pc":[91.0257,55.4844,84.9997,58.2598,53.6938,51.1916,61.4146,40.1714,87.5542,66.9102,96.7646,63.4621,50.6572,86.4853,49.9669,87.9067,0.0,68.8812,37.4923]},{"n":23,"m":65.831,"pc":[96.9163,67.1481,89.8137,52.6397,59.5941,56.351,68.891,48.5488,89.9973,62.4133,97.5565,65.0816,74.6967,64.1051,41.0444,0.0,92.097,52.6372,71.2568]},{"n":143,"m":51.9105,"pc":[93.1365,52.2284,76.9038,29.4807,20.2063,34.5759,24.1249,35.2201,71.5181,30.6406,89.5059,35.9818,53.0532,79.9106,49.5226,41.9463,47.157,70.1468,51.0392]}]},"test":null,"steps":11520,"best":11520,"curve":[[1152,61.6],[2304,61.66],[3456,61.26],[4608,61.61],[5760,61.74],[6912,61.57],[8064,61.48],[9216,61.55],[10368,61.75],[11520,61.9426]],"ep":[[1152,0.3471,33.3],[2304,0.3354,33.3],[3456,0.3377,33.2],[4608,0.3368,33.2],[5760,0.3271,33.2],[6912,0.3352,33.2],[8064,0.3317,32.9],[9216,0.3297,33.0],[10368,0.3267,33.0],[11520,0.3306,32.6]],"h":5.515,"lat":null,"byEpoch":[[62.11,66.6,51.44],[62.82,66.11,51.72],[62.63,64.78,51.32],[62.87,66.4,51.5],[62.8,65.94,51.73],[62.81,64.96,51.53],[62.56,65.2,51.34],[62.48,66.73,51.45],[62.84,66.07,51.66],[62.7538,65.831,51.9105]],"ttaVal":{"n":717,"m":62.9991393,"pc":[92.0464014,59.2117906,82.0097492,43.5481403,51.4719066,41.7395713,34.0563814,44.6811444,81.6415277,44.3487447,93.5415498,61.0231511,56.3514218,85.3161924,61.7692398,62.6349103,81.2139554,68.9870337,51.3908352],"pa":91.0295209,"ma":73.9390228,"ap":null,"sh":[{"n":51,"m":64.5361968,"pc":[91.373091,56.9866478,85.7482918,58.9580052,54.7226649,56.1210409,64.5061105,43.5835394,88.5769587,70.7889177,97.074664,67.1381062,52.358589,87.9078585,53.845852,88.8067229,0.0,70.3554393,37.335239],"pa":92.458669,"ma":73.5320651,"ap":null},{"n":23,"m":66.1310263,"pc":[95.145896,56.9970416,90.7754041,54.2808884,60.4067005,58.8121055,72.1314868,50.2249396,90.6035068,63.3079717,97.7875522,63.3434015,75.0725616,65.2561037,41.5115771,0.0,92.987955,55.6506922,72.1937154],"pa":94.2085116,"ma":78.7931662,"ap":null},{"n":143,"m":52.7866572,"pc":[93.2495797,53.3613322,76.671557,29.3121074,21.4842071,36.0089465,25.3645193,35.0422456,71.3198716,30.727854,89.9035583,37.4059579,53.7688499,80.3621289,48.0181787,46.3804116,54.3939295,70.1674291,50.0038223],"pa":88.957679,"ma":64.5361364,"ap":null}]},"ttaTest":{"n":1996,"m":67.8395603,"pc":[94.6356111,67.1464378,85.6910177,41.9346794,49.5421098,53.039104,60.7250929,48.2422833,86.2643092,52.6921281,94.4161968,61.596082,63.5800904,90.0857573,62.8274476,81.2636923,76.8132181,59.9532284,58.5031586],"pa":92.8995372,"ma":78.6641231,"ap":null,"sh":[{"n":332,"m":69.151169,"pc":[93.6128318,66.5304425,87.6288478,46.6275766,47.0686557,56.6320009,70.3953581,49.0507435,88.1502338,58.3620824,96.6692488,52.4531683,62.2034906,91.8051948,66.9167389,87.699696,71.3114841,59.8443351,60.9100815],"pa":93.2608594,"ma":79.5339785,"ap":null},{"n":332,"m":71.9815434,"pc":[94.0485196,66.2741527,87.1461642,55.8115265,59.9726102,55.5537188,67.3817394,44.7573127,91.4310487,63.2128312,95.3792089,64.6703109,74.7694262,87.2448626,61.075116,75.5064192,79.1961099,68.4771664,75.7410799],"pa":93.3837785,"ma":82.2257208,"ap":null},{"n":332,"m":57.6564278,"pc":[93.154138,63.478112,78.1394746,37.8863386,38.1163108,39.1029622,44.575648,36.1118769,70.3199002,33.9910859,85.391742,46.7653175,52.0021818,81.5240548,52.3500495,65.7384886,80.3503612,53.3117707,43.1623148],"pa":88.0235909,"ma":69.3343335,"ap":null}]},"train":9216,"init":"Run 3 · 9.216","lr":7.5e-06,"mult":3,"warm":288,"seed":44,"loss":"CE có trọng số","change":"Crop lớp khó và gộp nhãn trùng","weights":[1,1.1,1,1,1,1.75,2.75,1.8,1,1.3,1,1.2,1.25,1,1.1,1.2,1.25,1.35,1.1]}},"sweep":[{"key":"r3","view":"s512","profile":"plain","m":61.4332966,"sh":[62.9660605,66.2274729,51.7157764],"worst":0.0,"pc":[91.8683899,59.1598779,81.2688565,42.7361678,50.4519963,38.751315,32.0040948,43.7584985,81.1424092,43.8309033,93.2375561,59.426305,55.1774457,84.7147101,61.682081,59.4095758,73.3603875,63.6763554,51.5757104],"ok":true},{"key":"r3","view":"s512","profile":"detail","m":61.4171027,"sh":[62.9852097,65.9954411,51.6800639],"worst":-0.39038,"pc":[91.8592881,59.104198,81.2144481,42.7813306,50.4402156,38.8501203,31.9721109,43.3681218,81.126882,43.9531852,93.2279034,59.3315451,55.1874748,84.72859,61.6872771,59.418146,73.377232,63.6948026,51.6020789],"ok":true},{"key":"r3","view":"s512","profile":"recall","m":61.3993673,"sh":[63.04626,65.8250576,51.5963189],"worst":-0.69859,"pc":[91.8634348,59.2720896,81.1827456,42.7922734,50.4205066,38.7887069,31.929439,43.059913,81.1120988,43.9788723,93.2179287,59.2930434,55.1929108,84.744242,61.7087947,59.379436,73.3021277,63.7095651,51.6398495],"ok":true},{"key":"r3","view":"flip640","profile":"plain","m":62.701877,"sh":[65.4661055,66.6589163,52.2519206],"worst":-0.40518,"pc":[91.9360865,59.7478994,81.8185552,43.2339319,51.6166426,41.433797,33.8920204,45.4043287,81.5776316,44.0465039,93.5404855,61.0477888,55.9685327,85.3128964,61.2769057,62.5289482,80.261271,65.4869241,51.2045141],"ok":true},{"key":"r3","view":"flip640","profile":"detail","m":62.6752181,"sh":[65.4911345,66.4802153,52.2005044],"worst":-0.40479,"pc":[91.9371239,59.7513647,81.8009934,43.2388245,51.5968103,41.460261,33.8570509,44.9028222,81.555421,44.1258225,93.539004,61.0359116,55.9798623,85.3314301,61.2772954,62.5413371,80.1689686,65.5145141,51.2143261],"ok":true},{"key":"r3","view":"flip640","profile":"recall","m":62.6330911,"sh":[65.5232049,66.3826802,52.0990671],"worst":-0.39967,"pc":[91.9344042,59.7532235,81.7858231,43.2051792,51.5505372,41.3656493,33.832926,44.6151938,81.5352343,44.1912767,93.5346736,61.0300497,55.9925663,85.3137774,61.2824144,62.2290126,80.0879294,65.5350276,51.2538327],"ok":true},{"key":"r3","view":"multi","profile":"plain","m":62.6951278,"sh":[64.9814601,67.016237,52.4905196],"worst":0.07165,"pc":[92.0140193,60.2681433,81.8545818,43.6917801,51.7301511,41.2322354,33.5460299,45.6750905,81.6321268,43.9025569,93.5397182,60.7002711,56.1867078,85.2838753,61.7584204,61.2984307,79.6038944,65.2408839,52.0485117],"ok":true},{"key":"r3","view":"multi","profile":"detail","m":62.6785569,"sh":[65.0088738,66.8327143,52.4680494],"worst":0.07741,"pc":[92.0087341,60.2568647,81.8329602,43.7243394,51.7046875,41.3163147,33.530943,45.1196988,81.6167739,43.9997967,93.5357315,60.6970321,56.1928824,85.2958391,61.7594957,61.2974352,79.6771423,65.2643124,52.0615985],"ok":true},{"key":"r3","view":"multi","profile":"recall","m":62.6488401,"sh":[65.0521292,66.612599,52.4360689],"worst":0.10075,"pc":[92.0052844,60.2767773,81.8171878,43.7162589,51.6717039,41.2341349,33.4867701,44.7464299,81.601201,44.0688755,93.529568,60.6926547,56.2000967,85.275,61.7828296,61.0264742,79.8172645,65.2793564,52.1000947],"ok":true},{"key":"r4","view":"s512","profile":"plain","m":61.942446,"sh":[62.7547146,65.8316488,51.9100519],"worst":-0.69269,"pc":[91.9379517,58.7968456,81.5111463,42.5746719,50.0986847,39.1191131,32.4650707,43.6169655,81.1785353,44.3974504,93.2049547,60.2483562,54.5582879,84.4932677,60.9893893,60.0575091,77.2046408,68.3829487,52.0706838],"ok":true},{"key":"r4","view":"s512","profile":"detail","m":61.9387258,"sh":[62.7835256,65.5761734,51.8898588],"worst":-0.68786,"pc":[91.9421867,58.7421559,81.4660751,42.6295817,50.1117777,39.2139564,32.403501,43.1639584,81.1566687,44.6811714,93.1976864,60.1320864,54.5722749,84.5010715,60.994218,60.0685328,77.3125871,68.4483713,52.0979292],"ok":true},{"key":"r4","view":"s512","profile":"recall","m":61.9348458,"sh":[62.8155616,65.3966461,51.8365512],"worst":-0.87512,"pc":[91.9555974,58.8467767,81.4385008,42.6652411,50.1144019,39.1462785,32.3481635,42.8833736,81.140577,44.7805493,93.188166,60.0649124,54.5840235,84.5121037,61.0160061,60.0950739,77.3611066,68.4796823,52.1415367],"ok":true},{"key":"r4","view":"flip640","profile":"plain","m":62.9544799,"sh":[65.038441,64.999961,52.6730782],"worst":-1.83874,"pc":[91.9007075,58.6309853,81.9896737,43.2835206,51.6236417,41.9665669,34.28417,44.9561263,81.6069898,43.870138,93.5590591,61.1640696,56.1609334,85.4531324,61.3880815,64.9132359,81.9094405,67.7376779,49.7369686],"ok":false},{"key":"r4","view":"flip640","profile":"detail","m":62.9489142,"sh":[65.0750972,64.8544746,52.6382005],"worst":-1.81683,"pc":[91.9036166,58.5862441,81.9576742,43.3040894,51.6227999,42.0154721,34.2417096,44.6879802,81.5834674,44.0944978,93.5568243,61.1561999,56.1704858,85.460979,61.3918135,64.9162821,81.8749294,67.7454251,49.7588797],"ok":false},{"key":"r4","view":"flip640","profile":"recall","m":62.9303224,"sh":[65.1295298,64.7020347,52.5548619],"worst":-1.76914,"pc":[91.9194829,58.7363425,81.933367,43.2947905,51.602256,41.9255346,34.2023843,44.5169472,81.5664382,44.1695994,93.5509339,61.1591635,56.1824726,85.4533859,61.4079541,64.7314991,81.7589626,67.7580393,49.8065714],"ok":false},{"key":"r4","view":"multi","profile":"plain","m":62.9951611,"sh":[64.4776343,66.2832082,52.8007299],"worst":-0.20651,"pc":[92.0440217,59.2628271,82.0369047,43.5083002,51.467622,41.6354603,34.0259966,45.0353636,81.6610208,44.1330751,93.5456356,61.0171016,56.340229,85.3094727,61.7652872,62.6334361,81.1482082,68.9688952,51.3692025],"ok":true},{"key":"r4","view":"multi","profile":"detail","m":62.9991393,"sh":[64.5361968,66.1310263,52.7866572],"worst":-0.18488,"pc":[92.0464014,59.2117906,82.0097492,43.5481403,51.4719066,41.7395713,34.0563814,44.6811444,81.6415277,44.3487447,93.5415498,61.0231511,56.3514218,85.3161924,61.7692398,62.6349103,81.2139554,68.9870337,51.3908352],"ok":true},{"key":"r4","view":"multi","profile":"recall","m":62.9649217,"sh":[64.5933254,65.8863148,52.6583154],"worst":-0.15296,"pc":[92.0495178,59.2972903,81.9874589,43.5518671,51.4432675,41.6634909,34.0163744,44.4620906,81.6254634,44.4099591,93.5339659,61.0319375,56.3506192,85.2963926,61.7900428,62.3477241,81.0526035,69.0006985,51.4227487],"ok":true}],"recipe":{"which":"run4","run_name":"segman_s__colab_t4__NAM__qc1211_run4","iter":11520,"ckpt":"best.pt","sha256":"3ee2af86dff538926d4780df61f802b45466407f69b9fe65c5693e36154d77db","view":"multi","profile":"detail","factors":{"pole":1.18,"traffic sign":1.22,"traffic light":1.18,"terrain":1.1,"person":1.08},"views":[[512,false],[512,true],[640,false],[640,true]],"precision":"fp16","aggregation":"mean logits then add ln(factors)","miou_minival":0.6299913931987094},"cm":[[403821714,4443219,260078,51961,220540,142795,2443,14501,547744,956241,202084,76875,69349,1774195,163959,85657,69478,163908,248014],[7860441,40921715,665582,156166,392526,249686,475,3269,379987,1182482,1253,92094,16096,229139,29599,5718,20521,62943,72445],[229268,682305,254017979,791746,1117405,2003111,446920,1063419,8597967,86867,2961597,210784,41714,530872,373234,98658,91076,25965,46263],[195406,513336,1292228,5539260,2085759,82748,1740,18904,770638,147945,4889,11950,5518,42851,26887,2188,13191,4332,3871],[513553,393729,2063470,1109172,11915301,285476,4769,90945,1756684,264162,83288,49686,19009,164816,34319,9738,62994,9615,24089],[112674,206675,2630782,40994,123868,15397987,241959,326580,1816538,43100,1274730,31902,7423,228498,13425,8439,90266,9085,25094],[1379,246,353338,1108,624,128725,3535741,100893,234043,434,73705,420,1594,4217,2809,2129,1081,0,483],[55638,13515,2076046,22011,113615,357020,184514,5299547,372342,4522,111264,15834,4930,32784,9658,7531,7940,15244,5531],[233017,341089,7943548,176721,534111,1647483,265814,245672,268643255,2436615,4311089,47179,108957,402021,58801,28046,26100,17607,37105],[869681,1693773,108261,46196,227816,86829,705,10213,1990784,11611710,10267,10045,5047,89482,2952,7929,7258,6716,15362],[514989,47348,2400724,3199,111102,1140649,213718,129582,6173594,11145,340171836,1839,12374,60123,10779,8206,15976,9176,424],[72063,83191,642664,1806,43358,64857,514,8483,128404,6539,15574,4192934,279904,107999,14631,9170,1435,27095,21179],[127400,6596,71092,1123,3734,10167,1246,9812,143167,6533,11876,384930,4923873,77564,43096,3115,8226,537021,230221],[1932545,102117,1215164,34368,126115,115267,5688,69147,651928,38610,93060,60746,36002,114612974,1456771,263064,33309,71296,28239],[182188,10564,709887,1511,14852,27181,3371,15038,125310,4145,42657,9039,15518,1906850,10026731,158938,724,31681,1133],[179680,3570,305405,69,6412,13907,2205,7747,74606,677,34605,6463,8532,351613,393173,9976364,75112,301,554],[33030,4575,170779,3917,48053,25194,2891,158847,63050,33828,19486,6352,845,91009,15186,135253,4440831,0,279],[126748,28798,55127,897,5385,8279,265,566,54639,4815,108,46330,356022,150623,20718,1387,1163,3305842,265481],[157762,27202,53454,2652,20765,11993,331,2170,33120,7211,1389,22876,154737,35454,1842,372,2082,88857,2326257]],"r5":[{"n":717,"m":61.4477777,"pc":[91.8436437,59.0953597,81.4564185,42.7541438,50.0326618,39.0964427,32.101808,43.0539561,81.2203192,45.0358656,93.1968485,59.0131872,54.4592283,84.6255027,61.7527107,59.5555624,74.3077164,64.3065578,50.5998436],"pa":90.7175323,"ma":73.4006286,"ap":null,"sh":[{"n":51,"m":62.5016271,"pc":[90.9363855,54.9018264,84.9805782,57.9393074,53.6369335,51.3803946,61.386982,40.5402013,87.4653764,65.2705219,96.6907691,62.9300353,51.1733317,87.021778,52.3689734,87.6614777,0.0,68.2285384,33.0175033],"pa":91.8684687,"ma":72.3495373,"ap":null},{"n":23,"m":66.3710483,"pc":[97.2719146,69.0060774,89.6681785,57.2082014,62.2905972,55.9020742,70.0888856,47.4786755,89.9928688,62.656907,97.5450963,70.0144937,74.3236368,64.4238221,40.716264,0.0,91.5745772,50.9616631,69.9259841],"pa":94.6594776,"ma":78.9452956,"ap":null},{"n":143,"m":51.1344808,"pc":[93.0669154,52.3117702,76.6507957,28.9634598,20.0831827,34.7644061,23.8893732,34.6178197,71.193804,30.7867985,89.4053307,35.1221377,52.3510015,79.8658543,48.3719736,40.9215196,43.0749266,66.283758,49.8303088],"pa":88.6741467,"ma":64.3301612,"ap":null}]},{"n":717,"m":61.7182872,"pc":[91.9071772,59.2272485,81.4475239,42.5373436,50.3509879,39.3121026,32.0465539,43.8903503,81.285548,44.5776378,93.2573843,59.0752137,55.1822836,84.3733309,60.7896958,59.7110243,75.6434856,66.6556305,51.3769345],"pa":90.7273301,"ma":73.3430389,"ap":null,"sh":[{"n":51,"m":62.7842002,"pc":[91.1639838,56.2373215,84.868897,59.4083679,53.5728947,51.5652993,61.3711788,39.3377892,87.4819299,67.158256,96.6960916,62.9353639,52.861509,86.3175463,49.3512929,87.9441882,0.0,68.7866705,35.8412236],"pa":91.9072821,"ma":72.6378566,"ap":null},{"n":23,"m":66.3655029,"pc":[97.2677761,68.8177711,89.7833558,57.6801688,61.1467229,56.0573805,70.680876,48.6963868,89.93174,62.6788219,97.5430344,65.2094201,73.9694257,64.6451151,41.2213962,0.0,91.8525031,54.0433979,69.7192627],"pa":94.6618034,"ma":78.8430889,"ap":null},{"n":143,"m":51.8007121,"pc":[93.1252695,51.4384939,76.8221816,28.5759728,21.4678072,34.4209457,23.7725898,35.317557,71.5529911,31.1275461,89.5490904,36.1767056,53.0546357,80.107631,50.2989882,41.1075698,47.6938903,68.2249504,50.3787128],"pa":88.7908071,"ma":64.6635845,"ap":null}]},{"n":717,"m":61.4664601,"pc":[91.9537633,59.9848656,81.4911818,42.4922376,50.2451321,39.1747144,32.00261,43.3818553,81.3346673,44.2344341,93.2932986,59.8814973,54.6281442,84.6190728,61.0045171,59.5095362,74.6944556,62.8379646,51.0987949],"pa":90.7375329,"ma":73.5934439,"ap":null,"sh":[{"n":51,"m":63.2662973,"pc":[92.4701018,62.4624133,84.9394429,59.259339,55.863068,51.5657101,61.3125159,40.1203774,87.5517234,65.0489534,96.7215618,63.3437432,53.0692754,86.5977204,49.9368707,86.9196736,0.0,68.8255206,36.0516373],"pa":92.2656924,"ma":73.07522,"ap":null},{"n":23,"m":66.5608139,"pc":[97.2051525,69.6818463,89.8361799,59.9202709,62.3176143,55.845232,70.3859171,48.4533937,89.8044465,61.5068503,97.449301,70.671205,74.6133909,64.7485023,41.1786843,0.0,91.9348054,49.7692007,69.3334704],"pa":94.632029,"ma":78.8076365,"ap":null},{"n":143,"m":51.3032704,"pc":[92.9328006,51.6118378,77.1100474,28.3464989,20.315345,34.3885316,24.0947787,35.4247045,71.8773432,33.4296808,89.5793766,35.8146645,53.0233323,80.0079771,47.0562855,39.9311093,46.0569802,63.7429573,50.0178871],"pa":88.750709,"ma":64.6892007,"ap":null}]},{"n":717,"m":61.6989327,"pc":[91.9360768,59.2176431,81.5096845,43.5539802,50.0258135,38.9978317,32.3174914,43.442109,81.1127294,44.9522607,93.2218226,60.2897802,54.0980466,84.3471466,60.7285864,59.5672267,75.7016375,65.9384759,51.321378],"pa":90.7091811,"ma":73.5099431,"ap":null,"sh":[{"n":51,"m":62.7639941,"pc":[91.2463878,55.753666,84.9174515,59.2600716,54.1317682,51.3703572,61.7501747,39.8652767,87.5135616,64.987579,96.7166258,63.1097467,53.6440016,86.5266153,50.0009134,87.5841003,0.0,69.0914585,35.046132],"pa":91.9225589,"ma":72.7758287,"ap":null},{"n":23,"m":67.1931848,"pc":[97.4268172,70.0640136,89.7224912,62.090309,63.2114349,56.2663401,70.924424,47.985099,89.9833736,63.7440662,97.5248991,73.3938221,75.9598962,64.3939732,41.2014327,0.0,91.8462808,51.0541948,69.8776431],"pa":94.7875143,"ma":79.1585681,"ap":null},{"n":143,"m":51.503088,"pc":[93.0965352,52.2631127,76.7842303,28.8078797,20.4108214,33.7365532,24.0577974,35.205126,71.3535515,33.4110117,89.7392603,37.3122668,52.2396761,80.1178359,47.7929741,41.5143318,43.3187893,67.17898,50.2179385],"pa":88.7417577,"ma":64.4699663,"ap":null}]},{"n":717,"m":61.8085529,"pc":[91.9943423,59.3488514,81.444055,42.7943619,50.3653347,39.4158755,32.3344791,44.2043486,81.1449017,44.6614466,93.3206759,60.3714496,54.513764,84.634895,61.1353668,59.4251844,75.2042772,67.0142567,51.0346383],"pa":90.7432401,"ma":73.5695954,"ap":null,"sh":[{"n":51,"m":62.8928012,"pc":[91.2201915,55.7607376,85.0105626,59.0009581,54.7919832,51.4036823,61.7472452,40.3343656,87.5261835,65.1737959,96.7962601,63.2475823,52.9875453,86.9149269,51.2163788,87.6341939,0.0,69.0935521,35.1030782],"pa":91.9633986,"ma":72.7992661,"ap":null},{"n":23,"m":66.7421147,"pc":[97.2556485,68.3615027,89.758433,56.1689967,63.3561759,56.2330482,70.0428574,48.4798144,89.703325,62.219661,97.500331,72.9438729,75.7284002,64.6034792,41.0948636,0.0,91.8664108,52.8903663,69.8929917],"pa":94.6448065,"ma":79.0690726,"ap":null},{"n":143,"m":51.6976766,"pc":[93.1042974,52.0010613,76.8597648,28.4195459,21.1424709,34.6800584,24.1304539,35.4221314,71.5097594,32.8779915,89.6091061,36.867682,52.7380486,80.2145681,48.2414357,40.8544574,45.446938,68.3234581,49.8126271],"pa":88.7624555,"ma":64.7929047,"ap":null}]}],"mask":[[2000,55.113],[4000,57.229],[6000,57.931999999999995]]};
+const NS="http://www.w3.org/2000/svg";
+function sv(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "style") Object.assign(e.style, v); else if (k === "text") e.textContent = v; else e.setAttribute(k, v);
+  }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function h(tag, attrs, parent) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "text") e.textContent = v; else if (k === "style") Object.assign(e.style, v); else e.setAttribute(k, v);
+  }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const isDark = () => {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+};
+
+
+const tip = document.getElementById("tip");
+function placeTip(x, y) {
+  const pad = 14, r = tip.getBoundingClientRect();
+  let left = x + pad, top = y + pad;
+  if (left + r.width > innerWidth - 8) left = x - r.width - pad;
+  if (top + r.height > innerHeight - 8) top = y - r.height - pad;
+  tip.style.left = Math.max(4, left) + "px"; tip.style.top = Math.max(4, top) + "px";
+}
+function fillTip(title, rows) {
+  tip.replaceChildren();
+  h("div", {class: "tip-title", text: title}, tip);
+  for (const r of rows) {
+    const row = h("div", {class: "tip-row"}, tip);
+    if (r.color) h("span", {class: "key", style: {background: r.color}}, row);
+    h("b", {text: r.value}, row);
+    if (r.label) h("span", {text: r.label}, row);
+  }
+  tip.hidden = false;
+}
+function bindTip(el, title, rows, lift) {
+  const show = e => { fillTip(title, typeof rows === "function" ? rows() : rows); placeTip(e.clientX, e.clientY); if (lift) lift(true); };
+  el.addEventListener("pointerenter", show);
+  el.addEventListener("pointermove", e => placeTip(e.clientX, e.clientY));
+  el.addEventListener("pointerleave", () => { tip.hidden = true; if (lift) lift(false); });
+  el.addEventListener("focus", () => {
+    const b = el.getBoundingClientRect();
+    fillTip(title, typeof rows === "function" ? rows() : rows); placeTip(b.right, b.top); if (lift) lift(true);
+  });
+  el.addEventListener("blur", () => { tip.hidden = true; if (lift) lift(false); });
+}
+function legend(host, items, line) {
+  host.replaceChildren();
+  for (const it of items) {
+    const s = h("span", {}, host);
+    h("span", {class: line ? "ln" : "sw", style: {background: it.color}}, s);
+    s.append(it.name);
+  }
+}
+
+
+function niceDomain(vals, pad = 1) {
+  const v = vals.filter(x => x != null);
+  const lo = Math.min(...v) - pad, hi = Math.max(...v) + pad, span = hi - lo;
+  const step = span <= 12 ? 2 : span <= 30 ? 5 : 10;
+  return [Math.floor(lo / step) * step, Math.ceil(hi / step) * step, step];
+}
+function xTicks(svg, d, x, y0, y1, fmtT) {
+  for (let t = d[0]; t <= d[1] + 1e-9; t += d[2]) {
+    sv("line", {x1: x(t), x2: x(t), y1: y0, y2: y1, style: {stroke: "var(--grid)", strokeWidth: 1}}, svg);
+    sv("text", {x: x(t), y: y1 + 15, "text-anchor": "middle", "font-size": 11, style: {fill: "var(--text-muted)"},
+                text: fmtT ? fmtT(t) : t}, svg);
+  }
+}
+
+
+function dotPlot(host, rows, series, dom) {
+  const W = Math.max(host.clientWidth, 280), labelW = Math.min(111, Math.round(W * 0.36)), rowH = 28;
+  const top = 4, bottom = 24, right = 18, H = top + rows.length * rowH + bottom;
+  const x = v => labelW + (v - dom[0]) / (dom[1] - dom[0]) * (W - labelW - right);
+  const svg = sv("svg", {width: W, height: H, role: "img", "aria-label": series.map(s => s.name).join(", ")});
+  xTicks(svg, dom, x, top, H - bottom);
+  rows.forEach((r, i) => {
+    const cy = top + i * rowH + rowH / 2;
+    if (r.header) {
+      sv("text", {x: 2, y: cy + 4, "font-size": 11, "font-weight": 600, style: {fill: "var(--text-muted)"}, text: r.header}, svg);
+      return;
+    }
+    const hit = sv("rect", {x: 0, y: cy - rowH / 2, width: W, height: rowH, rx: 4, tabindex: 0,
+                            style: {fill: "var(--grid)", fillOpacity: 0}}, svg);
+    sv("text", {x: labelW - 10, y: cy + 4, "text-anchor": "end", "font-size": 12.5, "font-weight": r.pick ? 600 : 400,
+                style: {fill: r.pick ? "var(--text-primary)" : "var(--text-secondary)", pointerEvents: "none"},
+                text: r.label}, svg);
+    const vs = r.vals.map((v, k) => [v, k]).filter(([v]) => v != null);
+    if (vs.length > 1) {
+      const xs = vs.map(([v]) => x(v));
+      sv("line", {x1: Math.min(...xs), x2: Math.max(...xs), y1: cy, y2: cy,
+                  style: {stroke: "var(--axis)", strokeWidth: 2, pointerEvents: "none"}}, svg);
+    }
+    for (const [v, k] of vs)
+      sv("circle", {cx: x(v), cy, r: 5, style: {fill: series[k].color, stroke: "var(--surface-1)", strokeWidth: 2,
+                                                  pointerEvents: "none"}}, svg);
+    bindTip(hit, r.label, series.map((s, k) => ({color: s.color, label: s.name, value: fmt(r.vals[k])})),
+            on => { hit.style.fillOpacity = on ? 0.45 : 0; });
+  });
+  host.replaceChildren(svg);
+}
+
+
+const SEQ = ["#cde2fb", "#b7d3f6", "#9ec5f4", "#86b6ef", "#6da7ec", "#5598e7", "#3987e5", "#2a78d6", "#256abf",
+             "#1c5cab", "#184f95", "#104281", "#0d366b"];
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const mix = (a, b, t) => "#" + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, "0")).join("");
+const lum = hex => {
+  const c = rgb(hex).map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const inkOn = hex => lum(hex) > 0.179 ? "#0b0b0b" : "#ffffff";
+function seqColor(v, lo, hi) {
+  const ramp = SEQ.slice(0,11);
+  const t = Math.max(0, Math.min(1, (v - lo) / Math.max(hi - lo, 1e-9)));
+  return ramp[Math.round(t * (ramp.length - 1))];
+}
+function divColor(d, lim) {
+  const dark = isDark();
+  const mid = dark ? "#383835" : "#f0efec", pos = dark ? "#3987e5" : "#256abf", neg = dark ? "#e66767" : "#c63c3b";
+  const t = Math.min(1, Math.abs(d) / lim);
+  return mix(mid, d >= 0 ? pos : neg, Math.round(t * 5) / 5);  // 5 steps per arm
+}
+function lineChart(host, series, xd, yd, byEpoch, loss) {
+  const W = Math.max(host.clientWidth, 300), H = 243, L = 44, R = 22, T = 10, B = 30;
+  const x = v => L + (v - xd[0]) / (xd[1] - xd[0]) * (W - L - R), y = v => H - B - (v - yd[0]) / (yd[1] - yd[0]) * (H - T - B);
+  const svg = sv("svg", {width: W, height: H, role: "img", "aria-label": loss?"Loss theo epoch":"mIoU mini-val theo mốc đánh giá"});
+  xTicks(svg, xd, x, T, H - B, t => byEpoch ? t : integer(t));
+  for (let t = yd[0]; t <= yd[1] + 1e-9; t += yd[2]) {
+    sv("line", {x1: L, x2: W - R, y1: y(t), y2: y(t), style: {stroke: "var(--grid)", strokeWidth: 1}}, svg);
+    sv("text", {x: L - 8, y: y(t) + 4, "text-anchor": "end", "font-size": 11, style: {fill: "var(--text-muted)"}, text: String(+t.toFixed(2)).replace(".",",")}, svg);
+  }
+  for (const s of series)
+    sv("path", {d: s.pts.map((p, i) => (i ? "L" : "M") + x(p[0]) + " " + y(p[1])).join(" "),
+                style: {fill: "none", stroke: s.color, strokeWidth: 2, strokeLinejoin: "round", strokeLinecap: "round"}}, svg);
+  for(const item of series) for(const p of item.pts) sv("circle",{cx:x(p[0]),cy:y(p[1]),r:3.6,style:{fill:item.color,stroke:"var(--surface-1)",strokeWidth:1.2}},svg);
+  const iters = [...new Set(series.flatMap(s => s.pts.map(p => p[0])))].sort((a, b) => a - b);
+  const vline = sv("line", {y1: T, y2: H - B, style: {stroke: "var(--axis)", strokeWidth: 1, visibility: "hidden"}}, svg);
+  const dots = series.map(s => sv("circle", {r: 4, style: {fill: s.color, stroke: "var(--surface-1)", strokeWidth: 2, visibility: "hidden"}}, svg));
+  const ov = sv("rect", {x: L, y: T, width: W - L - R, height: H - T - B, tabindex: 0, style: {fill: "transparent"}}, svg);
+  let cur = iters.length - 1;
+  const show = (k, cx, cy) => {
+    cur = k; const it = iters[k];
+    vline.setAttribute("x1", x(it)); vline.setAttribute("x2", x(it)); vline.style.visibility = "visible";
+    series.forEach((s, j) => {
+      const p = s.pts.find(q => q[0] === it);
+      dots[j].style.visibility = p ? "visible" : "hidden";
+      if (p) { dots[j].setAttribute("cx", x(p[0])); dots[j].setAttribute("cy", y(p[1])); }
+    });
+    fillTip((byEpoch?"Epoch ":"Bước ")+integer(it), series.map(s => { const p = s.pts.find(q => q[0] === it); return {color: s.color, label: s.name, value: p ? fmt(p[1],loss?4:2) : "—"}; }));
+    placeTip(cx, cy);
+  };
+  const hide = () => { tip.hidden = true; vline.style.visibility = "hidden"; dots.forEach(d => d.style.visibility = "hidden"); };
+  ov.addEventListener("pointermove", e => {
+    const b = ov.getBoundingClientRect(), v = xd[0] + (e.clientX - b.left) / b.width * (xd[1] - xd[0]);
+    let k = 0; iters.forEach((it, i) => { if (Math.abs(it - v) < Math.abs(iters[k] - v)) k = i; });
+    show(k, e.clientX, e.clientY);
+  });
+  ov.addEventListener("pointerleave", hide);
+  ov.addEventListener("focus", () => { const b = ov.getBoundingClientRect(); show(cur, b.right - 160, b.top); });
+  ov.addEventListener("blur", hide);
+  ov.addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault(); const b = ov.getBoundingClientRect();
+    show(Math.max(0, Math.min(iters.length - 1, cur + (e.key === "ArrowRight" ? 1 : -1))), b.right - 160, b.top);
+  });
+  host.replaceChildren(svg);
+}
+
+
+
+
+const $=id=>document.getElementById(id), {cl,r:R,sweep,cm}=DATA, {r1,r2,r3,r4,zq}=R;
+const colors=['var(--series-1)','var(--series-2)','var(--series-3)'], groups={v0:'BDD100K',bon:'Trước QC',qc:'QC1211'};
+const runs=Object.values(R),done=runs.filter(r=>r.steps), times=['Sáng','Chiều','Tối'], test4=r4.ttaTest, val4=r4.ttaVal;
+const fmt=(v,n=2)=>v==null?'—':v.toLocaleString('vi-VN',{minimumFractionDigits:n,maximumFractionDigits:n}),integer=x=>fmt(x,0),sign=(x,n=2)=>x==null?'—':(x>0?'+':'')+fmt(x,n),delta=(x,n=2)=>x==null?'—':'<span class="'+(x>=0?'up':'down')+'">'+sign(x,n)+'</span>';
+const fullName=r=>r.steps?r.name:'Zero-shot · '+groups[r.g];
+function table(id,headers,rows,options={}){
+ const left=options.left??[0],host=$(id);host.replaceChildren();
+ const tb=h('table',{'aria-label':options.title||host.closest('section').querySelector('h2').textContent},host);
+ const head=h('tr',{},h('thead',{},tb));
+ headers.forEach((s,j)=>h('th',{class:left.includes(j)?'l':'',scope:'col',text:s},head));
+ const body=h('tbody',{},tb);
+ rows.forEach((row,i)=>{
+ const tr=h('tr',{class:options.pick?.(i)?'pick':''},body);
+ row.forEach((v,j)=>{let td=h('td',{class:left.includes(j)?'l':''},tr);td.innerHTML=v??'—'});
+ });return tb;
+}
+function optionsOf(id,opts,pref){
+ const el=$(id);el.replaceChildren();
+ for(const [k,v] of opts)h('option',{value:k,text:v},el);
+ if(pref!=null&&opts.some(o=>o[0]==pref))el.value=pref;
+}
+const tileData=[
+ ['mIoU test',test4.m,delta(test4.m-r1.ttaTest.m)+' điểm so với Run 1'],
+ ['mIoU mini-val',val4.m,delta(val4.m-r1.ttaVal.m)+' điểm so với Run 1'],
+ ...times.map((t,i)=>[t+' · test',test4.sh[i].m,'332 ảnh'])];
+$('tiles').innerHTML=tileData.map(([name,v,sub])=>'<div class="tile"><div class="lab">'+name+'</div><div class="val">'+fmt(v)+'%</div><div class="delta">'+sub+'</div></div>').join('');
+table('summary',['Lượt train','Dữ liệu','Bước','Bước tốt nhất','Mini-val gốc','Mini-val tối ưu','Test gốc','Test tối ưu','Giờ train'],done.map(r=>['<b>'+r.name+'</b>',groups[r.g],integer(r.steps),integer(r.best),fmt(r.val.m),fmt(r.ttaVal?.m),fmt(r.test?.m),fmt(r.ttaTest?.m),fmt(r.h)]),{left:[0,1],pick:i=>i===5});
+table('datasets',['Phiên bản','Train','Mini-val','Test','Lượt train'],[['BDD100K · data_v0','6.500','500','1.000','SegMAN-S v1'],['BDD100K + bonus trước QC','8.017','717','1.996','CE trước QC'],['BDD100K + bonus QC1211','9.216','717','1.996','Run 1–4']],{left:[0,4]});
+const series=[{name:'Gốc',color:colors[0]},{name:'Tối ưu suy luận',color:colors[1]}];
+legend($('legend'),series,false);
+function plot(){
+ const mk=(r,val=true)=>({label:r.name,vals:val?[r.val.m,r.ttaVal?.m]:[r.test?.m,r.ttaTest?.m],pick:r===r4});
+ dotPlot($('valDots'),[R.ce,r1,r2,r3,r4].map(r=>mk(r)),series,[59,64,1]);
+ dotPlot($('testDots'),[zq,r1,r4].map(r=>mk(r,false)),series,[56,70,2]);
+}
+function heat(id,cs,rows,conf={}){
+ const tb=table(id,cs,rows.map(r=>[r[0],...r.slice(1).map(v=>fmt(v))]),conf);tb.className='heat';
+ [...tb.tBodies[0].rows].forEach((tr,i)=>rows[i].slice(1).forEach((v,k)=>{
+ const cell=tr.cells[k+1]; cell.textContent=(conf.fmt||fmt)(v);
+ if(v==null)return;
+ const col=conf.color?conf.color(v):seqColor(v,0,100);
+ cell.style.backgroundColor=col;cell.style.color=inkOn(col);
+ bindTip(cell,rows[i][0]+' · '+cs[k+1],[{value:conf.w?fmt(v):conf.diff?sign(v,3)+' điểm':fmt(v,3)+'%'}])
+ }));return tb
+}
+function heatStatics(){
+ const dr=[['Run 3 · mini-val gốc',r3.val],['Run 3 · mini-val flip640',r3.ttaVal],['Run 4 · mini-val gốc',r4.val],['Run 4 · mini-val tối ưu',val4],['Run 4 · test tối ưu',test4]];
+ heat('day',['Tập và cấu hình','Chung','Sáng','Chiều','Tối'],dr.map(([n,d])=>[n,d.m,...d.sh.map(x=>x.m)]),{color:v=>seqColor(v,48,74)});
+ heat('weights',['Lớp','CE · v1 và trước QC','Run 1','Run 2','Run 3','Run 4'],cl.map((s,i)=>[s,...done.slice(1).map(r=>r.weights[i])]),{w:true,color:v=>seqColor(v,1,2.8)});
+ const rows=cm.map((r,i)=>[cl[i],...r.map(v=>v*100/r.reduce((a,b)=>a+b))]);
+ heat('matrix',['Thật ↓ / Dự đoán →',...cl],rows,{fmt:v=>v===0?'·':v<.05?'<0,1':fmt(v,1),color:v=>seqColor(Math.sqrt(v),0,9.8)});
+}
+const timeCols=d=>[['Chung',d],...d.sh.map((s,i)=>[times[i],s])];
+const splits={
+ test:['Test QC1211 · 1.996 ảnh',[['Zero-shot',zq.test],['Run 1 gốc',r1.test],['Run 1 tối ưu',r1.ttaTest],['Run 4 tối ưu',test4]],2,'15 lớp tăng so với Run 1 tối ưu. Bốn lớp giảm là rider (−1,73), bus (−1,21), wall (−0,50) và person (−0,44 điểm).'],
+ val:['Mini-val chung · 717 ảnh',[['Zero-shot',R.zb.val],['CE trước QC',R.ce.val],['Run 1',r1.val],['Run 2',r2.val],['Run 3',r3.val],['Run 4',r4.val]],4,'Điểm gốc tại checkpoint tốt nhất của từng lượt. Cả hai phiên bản dùng chung 717 ảnh mini-val.'],
+ sel:['Mini-val · Tối ưu suy luận',[['Run 1 gốc',r1.val],['Run 1 tối ưu',r1.ttaVal],['Run 3 gốc',r3.val],['Run 3 flip640',r3.ttaVal],['Run 4 gốc',r4.val],['Run 4 tối ưu',val4]],4,'Run 3 dùng flip640 khi chấm lại. Run 1 và Run 4 còn hiệu chỉnh điểm theo lớp.'],
+ tod:['Run 4 · Test theo buổi',timeCols(test4),0,'Test có 332 ảnh mỗi buổi. Cột chung bao gồm thêm 1.000 ảnh BDD100K.'],
+ tot:['Run 4 · Mini-val tối ưu theo buổi',timeCols(val4),0,'Mini-val có 51 ảnh sáng, 23 ảnh chiều và 143 ảnh tối có nhãn buổi.'],
+ tor:['Run 4 · Mini-val gốc theo buổi',timeCols(r4.val),0,'Số đo gốc tại bước 11.520, trước tối ưu suy luận.'],
+ tf3:['Run 3 · Mini-val flip640 theo buổi',timeCols(r3.ttaVal),0,'Chấm lại ở đợt chọn cấu hình Run 4 với ảnh 640 px và bản lật ngang.'],
+ to3:['Run 3 · Mini-val theo buổi',timeCols(r3.val),0,'Điểm của checkpoint tốt nhất ở epoch 8. Các nhóm buổi có số lượng và phân bố lớp khác nhau.'],
+ bt:['Test trước QC · 1.996 ảnh',[['Zero-shot',R.zb.test],['CE trước QC',R.ce.test]],0,'Đánh giá trên phiên bản mask test trước QC1211.'],
+ vt:['BDD100K · Test 1.000 ảnh',[['Zero-shot',R.z0.test],['SegMAN-S v1',R.v1.test]],0,'Đánh giá trên bộ BDD100K ban đầu.'],
+ vv:['BDD100K · Mini-val 500 ảnh',[['Zero-shot',R.z0.val],['SegMAN-S v1',R.v1.val]],0,'Mini-val gốc chưa có ảnh bonus.']
+};
+optionsOf('split',Object.entries(splits).map(([k,s])=>[k,s[0]]));
+let csvCurrent=[];
+function classesView(reset=false){
+ const [label,cs,ref,foot]=splits[$('split').value],diff=$('view').value==='diff';
+ if(reset)optionsOf('ref',cs.map(([name],i)=>[String(i),name]),ref);
+ $('refWrap').style.display=diff?'flex':'none';$('refWrap').hidden=!diff;
+ const j=Number($('ref').value);
+ const row=(i)=>{const v=cs.map(([n,d])=>i<0?d.m:d.pc[i]);return [i<0?'mIoU':cl[i],...v.map(x=>x==null?null:diff?x-v[j]:x)]};
+ const rows=cl.map((_,i)=>row(i)),last=cs.length;
+ if($('sort').value!=='id')rows.sort((a,b)=>(a[last]-b[last])*($('sort').value==='asc'?1:-1));
+ rows.push(row(-1));
+ const labels=[diff?'Lớp · điểm %':'Lớp · %',...cs.map(s=>s[0])];
+ csvCurrent=[labels,...rows];
+ heat('classTable',labels,rows,{diff,color:v=>diff?divColor(v,5):seqColor(v,0,100),fmt:v=>diff?sign(v):fmt(v)});
+ $('classNote').textContent=diff?'Chênh lệch so với '+cs[j][0]+'. Màu đậm nhất từ ±5 điểm.':'Màu đậm biểu thị IoU cao hơn. Khi chọn tăng hoặc giảm, bảng xếp theo cột '+cs.at(-1)[0]+'.';
+ $('classFoot').textContent=foot;
+ const ramp=Array.from({length:11},(_,i)=>diff?divColor(i-5,5):seqColor(i,0,10));
+ $('key').innerHTML=(diff?'−5':'0')+'<span class="ramp" style="background:linear-gradient(90deg,'+ramp.join(',')+')"></span>'+(diff?'+5':'100%');
+}
+$('split').onchange=()=>classesView(true);
+['view','sort','ref'].forEach(id=>$(id).onchange=()=>classesView());
+const mistakes=cm.flatMap((row,i)=>row.map((v,j)=>[cl[i],cl[j],i===j?0:100*v/row.reduce((a,b)=>a+b)])).sort((a,b)=>b[2]-a[2]).slice(0,8);
+table('mistakes',['Lớp thật','Dự đoán nhầm','Tỉ lệ pixel của lớp thật'],mistakes.map(([a,b,v])=>[a,b,'<span class="miniplot"><i style="width:'+v*4+'%"></i></span>'+fmt(v)+'%']),{left:[0,1]});
+const choices={late:[r2,r3,r4],early:[R.ce,r1],base:[R.v1],day:[r3,r4]};
+function curveOptions(){
+ let v=$('curveSet').value;
+ optionsOf('curveView',v==='day'?times.map((n,i)=>[String(i),n]):[['m','mIoU mini-val (%)'],...(v==='late'?[['loss','Loss trung bình']]:[])]);
+ learn();
+}
+function learn(){
+ let g=$('curveSet').value,mode=$('curveView').value,ep=['late','day'].includes(g),loss=mode==='loss',rows=[];
+ const ss=choices[g].map((r,i)=>{
+ const pts=r.curve.map(([step,miou],k)=>{
+ const val=g==='day'?r.byEpoch[k][Number(mode)]:loss?r.ep[k][1]:miou;
+ const e=ep?r.ep?.find(row=>row[0]===step):null;
+ rows.push([r.name,ep?k+1:'—',integer(step),fmt(miou),...(g==='day'?r.byEpoch[k].map(n=>fmt(n)):[]),fmt(e?.[1],4),fmt(e?.[2],1),step===r.best?'Tốt nhất':'']);
+ return [ep?k+1:step,val];
+ });
+ return {name:r.name,color:colors[g==='day'?i+1:i],pts}
+ });
+ const values=ss.flatMap(s=>s.pts.map(p=>p[1])),lo=Math.min(...values),hi=Math.max(...values);
+ const tick=loss ? .1 : hi-lo<1 ? .25 : hi-lo<3 ? .5 : 1;
+ const yd=[Math.floor((lo-tick*.15)/tick)*tick,Math.ceil((hi+tick*.15)/tick)*tick,tick];
+ const xd=ep?[1,10,1]:g==='base'?[0,11000,innerWidth<580?3000:2000]:[0,7500,innerWidth<580?2000:1000];
+ $('curveNote').textContent=({late:'Mỗi epoch có 1.152 bước. Run 2 kết thúc ở epoch 7. Run 3 đạt đỉnh ở epoch 8, còn Run 4 ở epoch 10.',early:'Điểm gốc trên 717 ảnh mini-val tại bốn mốc đánh giá. Cả dữ liệu train và trọng số loss đều thay đổi.',base:'Mini-val BDD100K gồm 500 ảnh. Checkpoint tốt nhất ở bước 8.000, trước khi kết thúc ở bước 10.500.',day:'mIoU trên các ảnh mini-val có nhãn buổi, đo sau từng epoch ở cấu hình gốc.'})[g];
+ if(loss)$('curveNote').textContent='Loss trung bình theo epoch. Trọng số từng lớp thay đổi theo lượt, nên dùng đường này để xem diễn biến trong từng lượt.';
+ legend($('curveLegend'),ss,true);
+ lineChart($('line'),ss,xd,yd,ep,loss);
+ if(ep)table('epochTable',['Lượt','Epoch','Bước','Mini-val (%)',...(g==='day'?times:[]),'Loss','Phút','Checkpoint'],rows,{pick:i=>!!rows[i].at(-1)});
+ else table('epochTable',['Lượt','Bước','Mini-val (%)','Checkpoint'],rows.map(row=>[row[0],row[2],row[3],row.at(-1)]),{pick:i=>!!rows[i].at(-1)});
+ $('epochTable').parentElement.querySelector('summary').textContent=ep?'Điểm đo từng mốc và loss mỗi epoch':'Điểm đo từng mốc';
+}
+$('curveSet').onchange=curveOptions;$('curveView').onchange=learn;
+const winners=['r3','r4'].flatMap(k=>['s512','flip640','multi'].map(v=>sweep.filter(s=>s.key===k&&s.view===v&&s.ok).sort((a,b)=>b.m-a.m)[0]||{key:k,view:v,profile:'Không đạt'}));
+function isPick(d){return d.key==='r4'&&d.view==='multi'&&d.profile==='detail'}
+function sweepTable(id,arr){
+ const all=id==='sweepAll';
+ table(id,['Checkpoint','Ảnh','Hệ số','mIoU (%)','Sáng','Chiều','Tối',...(all?['Δ lớp thấp nhất','Điều kiện']:[])],arr.map(d=>[R[d.key].name,d.view,d.profile,fmt(d.m,4),...[0,1,2].map(i=>fmt(d.sh?.[i])),...(all?[delta(d.worst),d.ok?'Đạt':'Loại']:[])]),{left:[0,1,2],pick:i=>isPick(arr[i])});
+}
+sweepTable('sweep',winners);sweepTable('sweepAll',sweep);
+$('factors').textContent=Object.entries(DATA.recipe.factors).map(([k,v])=>k+' × '+fmt(v)).join('  ·  ');
+$('hash').textContent=DATA.recipe.sha256;
+table('config',['Lượt','Khởi tạo','Ảnh train','Loss','LR gốc','Head','Warmup','Seed','Điều chỉnh'],done.map(r=>[r.name,r.init,integer(r.train),r.loss,fmt(r.lr,r===r4?7:6),'×'+r.mult,integer(r.warm),r.seed,r.change]),{left:[0,1,3,8],pick:i=>i===5});
+table('speed',['Mô hình','Bộ dữ liệu','Gốc (ms/ảnh)','Gốc (FPS)','Lật (ms/ảnh)','Lật (FPS)'],[[R.z0,11.88,167.82,5.96],[R.v1,11.95,170.36,5.87],[R.ce,1000/87.91,169.96,1000/169.96],[zq,12.97,165.37,6.05],[r1,11.77,162.30,6.16]].map(([r,f,ms,ff])=>[r.name,groups[r.g],fmt(r.lat),fmt(f),fmt(ms),fmt(ff)]),{left:[0,1]});
+const evals=runs.flatMap(r=>[['val','Mini-val','Gốc'],['ttaVal','Mini-val','Tối ưu'],['test','Test','Gốc'],['ttaTest','Test','Tối ưu']].filter(e=>r[e[0]]).map(([k,s,n])=>({r,s,n,d:r[k],k})));
+const mLabels=['Lượt','Dữ liệu','Tập','Suy luận','Ảnh','mIoU','mAP','Pixel acc.','mAcc',...times];
+const mRows=evals.map(({r,s,n,d})=>[r.name,groups[r.g],s,n,d.n,d.m,d.ap,d.pa,d.ma,...[0,1,2].map(i=>d.sh?.[i].m)]);
+table('metrics',mLabels,mRows.map(row=>row.map((v,j)=>j<4?v:j===4?integer(v):fmt(v))),{left:[0,1,2,3],pick:i=>evals[i].d===test4});
+table('ids',['Lượt','Dữ liệu','Thư mục kết quả'],runs.map(r=>[r.name,groups[r.g],'<code>'+r.id+'</code>']),{left:[0,1,2]});
+table('other',['Lượt thử','Bước có trong log','Bước dự kiến','Kết quả đã ghi nhận'],[
+ ['Run 5','6.100','11.520','Mini-val cao nhất 61,81% ở epoch 5/10. Chưa có kết quả test.'],
+ ['Run 3 · ab8c83a656','150','11.520','Lần chạy trước khi khởi động lại. Bản hoàn tất có mã 181820c1de.'],
+ ['Pilot · 825ce3c571','750','1.200','Chưa đến mốc đánh giá cuối.'],
+ ['Pilot · 20170097c2','—','—','Thư mục trống khi kiểm tra.'],
+ ['Mask2Former Swin-S','6.400','14.000','Mini-val cao nhất đã ghi nhận 57,93% ở bước 6.000.']
+],{left:[0,3]});
+table('r5',['Epoch','Bước','Mini-val (%)',...times],DATA.r5.map((v,i)=>[i+1,integer(1152*(i+1)),fmt(v.m),...v.sh.map(s=>fmt(s.m))]),{pick:i=>i===4});
+function csvFile(name,rows){
+ const comma=(1.1).toLocaleString().includes(','),sep=comma?';':',';
+ const cell=v=>{
+ if(typeof v==='number')return String(+v.toFixed(5)).replace('.',comma?',':'.');
+ return '"'+String(v??'').replaceAll('"','""')+'"'
+ };
+ const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(sep)).join('\r\n')],{type:'text/csv;charset=utf-8'});
+ const a=h('a',{href:URL.createObjectURL(blob),download:name+'.csv'},document.body);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('save').onclick=()=>csvFile('M33_SegMAN_S',[[...mLabels,'Bước train','Bước chọn','Giờ train','Mã lượt',...cl],...mRows.map((row,i)=>{const {r,d}=evals[i];return [...row,r.steps,r.best,r.h,r.id,...d.pc]})]);
+$('classCsv').onclick=()=>csvFile('M33_IoU_'+$('split').value+'_'+$('view').value,csvCurrent);
+$('print').onclick=()=>window.print();
+let timer,oldTheme;
+function repaint(){
+ $('mode').textContent=isDark()?'Chế độ sáng':'Chế độ tối';classesView();heatStatics();plot();learn();
+}
+$('mode').onclick=()=>{document.documentElement.dataset.theme=isDark()?'light':'dark';repaint()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',repaint);
+addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{plot();learn()},135)});
+addEventListener('beforeprint',()=>{oldTheme=document.documentElement.dataset.theme;document.documentElement.dataset.theme='light';repaint()});
+addEventListener('afterprint',()=>{if(oldTheme)document.documentElement.dataset.theme=oldTheme;else delete document.documentElement.dataset.theme;repaint()});
+addEventListener('keydown',e=>{if(e.key==='Escape')tip.hidden=true});
+document.querySelectorAll('a[href^="https"]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
+classesView(true);curveOptions();repaint();
+
+
+</script></body></html>

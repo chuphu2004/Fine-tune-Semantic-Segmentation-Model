@@ -1,0 +1,15 @@
+{
+  "run_name": "segman_s__colab_t4__NAM__bonus_fn1__4h__weighted_qc1211_0449a1a1e2",
+  "ckpt": "best.pt",
+  "iter": 7000,
+  "sha256": "9f44c68ba51830d0ea1943513da8a680b2f8567cb19df17669c5fbdf65594b1e",
+  "view": "multi",
+  "profile": "detail",
+  "views": [[512, false], [512, true], [640, false], [640, true]],
+  "factors": {
+    "train": 0.5, "bicycle": 0.625, "rider": 0.75, "pole": 1.55,
+    "traffic sign": 1.5, "traffic light": 1.25, "wall": 1.2, "terrain": 1.15
+  },
+  "aggregation": "mean logits then add ln(factors)",
+  "precision": "fp16"
+}

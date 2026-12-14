@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M33 · Mục lục dự án</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8f4;color:#103534;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#0b292a;color:#fff}
+main,.inside,footer{max-width:1170px;padding:0 5%;margin:auto}
+.inside{padding-block:42px 38px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.13em;color:#84e8c0;text-transform:uppercase}
+h1{font-size:clamp(29px,4vw,47px);letter-spacing:-.043em;line-height:1.18;margin:15px 0 28px;max-width:980px}
+nav{display:flex;gap:12px 36px;align-items:center;flex-wrap:wrap}
+a{color:inherit;text-decoration:none;font-weight:600}
+a:focus-visible{outline:3px solid #fa975c;outline-offset:3px}
+nav a{padding:10px 0;border-bottom:1px solid #63988d}
+nav a:first-child{background:#84e8c0;color:#0b292a;padding:11px 20px;border:0;border-radius:5px}
+nav a:hover{color:#84e8c0}
+nav a:first-child:hover{background:#baffdd;color:#0b292a}
+nav a:after{content:" ↗";margin-left:9px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 65px;padding-block:34px 44px}
+h2{font-size:21px;letter-spacing:-.025em;margin:0 0 12px}
+h2 span{font-size:14px;color:#00765d;font-weight:700;margin-right:13px}
+section a{border-top:1px solid #d3ded6;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0}
+section a:hover{color:#006a57;text-decoration:underline}
+small{color:#526765;font-weight:400;text-align:right;font-size:14px}
+footer{font-size:14px;color:#526765;padding-bottom:32px}
+footer p{margin:0;border-top:1px solid #becfc7;padding-top:16px}
+@media(max-width:740px){main{grid-template-columns:1fr}.inside{padding-block:30px}nav{gap:14px 22px}nav a:first-child{margin-right:18%}}
+</style>
+</head>
+<body>
+<header><div class="inside">
+<div class="eyebrow">Nhóm NPC　 /　 M33</div>
+<h1>Fine-tune Semantic Segmentation Model</h1>
+<nav aria-label="Mở nhanh">
+<a href="docs/demo/M33_Thuyet_trinh.html">Trình chiếu M33</a>
+<a href="progress/nam/model_report_nam.html">Báo cáo SegMAN-S</a>
+<a href="progress/nam/data_report.html">Báo cáo dữ liệu</a>
+</nav>
+</div></header>
+<main>
+<section>
+<h2><span>01</span>Dữ liệu và phân tích</h2>
+<a href="splits/qc1211/README.md">Bộ QC1211 <small>11.929 cặp</small></a>
+<a href="splits/qc1211/dataset_pairs.csv">Danh sách ảnh và mask <small>CSV</small></a>
+<a href="progress/nam/analysis/baseline/baseline_minival.png">Baseline B1 <small>500 ảnh mini-val</small></a>
+<a href="progress/nam/analysis/bonus/data_bonus_class_distribution.png">Phân bố lớp bổ sung <small>Biểu đồ</small></a>
+<a href="progress/nam/analysis/time_of_day/class_by_capture_time.png">Sáng, chiều và tối <small>Biểu đồ</small></a>
+</section>
+<section>
+<h2><span>02</span>Huấn luyện và đánh giá</h2>
+<a href="progress/nam/runs/run5/Run5.ipynb">SegMAN-S Run 5 <small>Notebook Colab</small></a>
+<a href="progress/nam/runs/run5/metrics_test.json">Kết quả Run 5 <small>1.996 ảnh test</small></a>
+<a href="progress/nam/runs/run5/per_class_test.csv">IoU từng lớp <small>19 lớp</small></a>
+<a href="progress/nam/runs/run5/test_by_time.csv">mIoU theo buổi <small>996 ảnh bổ sung</small></a>
+<a href="notebooks/benchmark/M33_Nam_benchmark_ms_anh.ipynb">Đo tốc độ suy luận <small>Notebook Colab</small></a>
+</section>
+<section>
+<h2><span>03</span>Báo cáo và demo</h2>
+<a href="docs/demo/M33_Mo_ta_chi_tiet_Demo_Day.md">Mô tả Demo Day <small>Markdown</small></a>
+<a href="progress/nam/model_report_nam.md">Báo cáo kỹ thuật <small>Markdown</small></a>
+<a href="progress/nam/runs/history_from_report.csv">Lịch sử các lượt train <small>SegMAN-S</small></a>
+<a href="progress/nam/archive/model_report_run4.html">Báo cáo đến Run 4 <small>Lưu trữ</small></a>
+</section>
+<section>
+<h2><span>04</span>Thư mục làm việc</h2>
+<a href="notebooks/">Notebook <small>notebooks/</small></a>
+<a href="progress/nam/runs/">Hồ sơ thực nghiệm <small>progress/nam/runs/</small></a>
+<a href="results/">Kết quả và ảnh so sánh <small>results/</small></a>
+<a href="src/">Mã nguồn <small>src/</small></a>
+</section>
+</main>
+<footer><p>QC1211 dùng mask đã đồng bộ theo Phú. Danh sách ảnh và mask ghi đường dẫn bên trong ZIP dùng cho Run 5.</p></footer>
+</body>
+</html>

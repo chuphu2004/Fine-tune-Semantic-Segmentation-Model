@@ -1,0 +1,21 @@
+{
+ "road": 0.1295,
+ "sidewalk": 0.739,
+ "building": 0.1925,
+ "wall": 1.2683,
+ "fence": 1.0089,
+ "pole": 1.0558,
+ "traffic light": 1.4793,
+ "traffic sign": 1.3592,
+ "vegetation": 0.1934,
+ "terrain": 1.0103,
+ "sky": 0.1547,
+ "person": 1.4202,
+ "rider": 1.6156,
+ "car": 0.2849,
+ "truck": 1.043,
+ "bus": 1.2267,
+ "train": 1.6223,
+ "motorcycle": 1.612,
+ "bicycle": 1.5846
+}

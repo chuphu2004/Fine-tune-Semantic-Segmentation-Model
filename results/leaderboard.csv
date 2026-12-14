@@ -1,0 +1,6 @@
+run_name,model,init,hw,total_iters,train_hours,miou_minival,miou_test,miou_test_tta,map_test,delta_vs_baseline,owner
+segformer_b1__gpu_12g__PHU,segformer_b1,cityscapes,gpu_12g,20000,2.0,0.5497,0.6066,0.6159,0.7584,0.1389,PHU
+segformer_b1__gpu_12g__PHUW,segformer_b1,cityscapes,gpu_12g,20000,1.94,0.5235,0.5861,0.5972,0.7569,0.1184,PHUW
+segformer_b1__zeroshot,segformer_b1,cityscapes,-,0,0,0.4099,0.4677,,0.6081,0.0,
+segman_s__colab_t4__NAM,segman_s,cityscapes,colab_t4,10500,4.95,0.5734,0.6425,,0.8006,0.1748,NAM
+segman_s__zeroshot__NAM,segman_s,cityscapes,-,0,0,0.4937,0.5615,,0.7117,0.0938,NAM

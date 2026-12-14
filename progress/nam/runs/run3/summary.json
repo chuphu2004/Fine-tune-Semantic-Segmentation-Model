@@ -1,0 +1,31 @@
+{
+  "run": "segman_s__colab_t4__NAM__qc1211_r3_181820c1de",
+  "epochs": 10,
+  "total_steps": 11520,
+  "split": "minival",
+  "best_step": 9216,
+  "miou": 0.6143282832609726,
+  "delta_pp_vs_r2": 0.6243625176230894,
+  "per_class_delta_pp": {
+    "road": -0.0248,
+    "sidewalk": 0.5282,
+    "building": 0.2393,
+    "wall": -0.7257,
+    "fence": 0.6426,
+    "pole": 0.6401,
+    "traffic light": 0.3277,
+    "traffic sign": 0.7422,
+    "vegetation": 0.2898,
+    "terrain": 0.3795,
+    "sky": -0.0035,
+    "person": -0.3324,
+    "rider": 3.232,
+    "car": 0.1469,
+    "truck": 0.4587,
+    "bus": -0.7897,
+    "train": 2.004,
+    "motorcycle": 1.4186,
+    "bicycle": 2.6894
+  },
+  "notebook_sha256": "3e9ede0bbc0de7495ae3cd97c93f76a63e344db836e515a6ddcc413558a30878"
+}

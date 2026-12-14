@@ -1,0 +1,36 @@
+{
+  "run": "segman_s__colab_t4__NAM",
+  "baseline": "segman_s__zeroshot__NAM",
+  "checkpoints": {
+    "best.pt": {
+      "drive_path": "checkpoints/segman_s__colab_t4__NAM/best.pt",
+      "bytes": 117944036,
+      "modified_utc": "2026-12-06T13:28:40+00:00"
+    },
+    "last.pt": {
+      "drive_path": "checkpoints/segman_s__colab_t4__NAM/last.pt",
+      "bytes": 353722575,
+      "modified_utc": "2026-12-06T14:42:14+00:00"
+    }
+  },
+  "result_files": {
+    "segman_s__colab_t4__NAM": [
+      "ap_hist_minival.npy",
+      "config.yaml",
+      "confusion_minival.npy",
+      "env.txt",
+      "metrics_minival.json",
+      "per_class_minival.csv",
+      "train_log.csv"
+    ],
+    "segman_s__zeroshot__NAM": [
+      "ap_hist_minival.npy",
+      "config.yaml",
+      "confusion_minival.npy",
+      "env.txt",
+      "metrics_minival.json",
+      "per_class_minival.csv"
+    ]
+  },
+  "code_revision": "7f16f9e39119789af496110f1a0e1cb730f9b6c7"
+}

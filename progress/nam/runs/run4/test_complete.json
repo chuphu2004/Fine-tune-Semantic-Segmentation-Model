@@ -1,0 +1,40 @@
+{
+  "recipe": {
+    "which": "run4",
+    "run_name": "segman_s__colab_t4__NAM__qc1211_run4",
+    "iter": 11520,
+    "ckpt": "best.pt",
+    "sha256": "3ee2af86dff538926d4780df61f802b45466407f69b9fe65c5693e36154d77db",
+    "view": "multi",
+    "profile": "detail",
+    "factors": {
+      "pole": 1.18,
+      "traffic sign": 1.22,
+      "traffic light": 1.18,
+      "terrain": 1.1,
+      "person": 1.08
+    },
+    "views": [
+      [
+        512,
+        false
+      ],
+      [
+        512,
+        true
+      ],
+      [
+        640,
+        false
+      ],
+      [
+        640,
+        true
+      ]
+    ],
+    "precision": "fp16",
+    "aggregation": "mean logits then add ln(factors)",
+    "miou_minival": 0.6299913931987094
+  },
+  "miou": 0.6783956025506133
+}

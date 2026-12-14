@@ -1,0 +1,3 @@
+# Keep archive bytes intact for SHA-256 verification, including on Windows.
+dataset_manifest.json -text
+dataset_pairs.csv -text
