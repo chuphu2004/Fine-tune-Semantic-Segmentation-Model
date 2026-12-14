@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kết quả các model</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface-1: #fcfcfb; --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --up: #006300; --down: #c63c3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --up: #0ca30c; --down: #e66767;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --up: #0ca30c; --down: #e66767;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--page); color: var(--text-primary);
+       font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px }
+h1 { font-size: 22px; margin: 0 0 4px } h2 { font-size: 16px; margin: 0 0 2px }
+.sub { color: var(--text-secondary); margin: 0 0 10px; font-size: 13px }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin: 16px 0 }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 8px }
+.tile { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px }
+.tile .lab { color: var(--text-secondary); font-size: 13px }
+.tile .val { font-size: 26px; font-weight: 600; line-height: 1.25 }
+.tile .delta { font-size: 12.5px; color: var(--text-secondary) }
+.delta .up { color: var(--up); font-weight: 600 } .delta .down { color: var(--down); font-weight: 600 }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-secondary); margin: 6px 0 4px }
+.legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px }
+.legend .ln { display: inline-block; width: 14px; height: 2px; border-radius: 1px; margin-right: 6px; vertical-align: 3px }
+.multi { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 4px 28px }
+.panel-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 8px 0 0 }
+.scroll { overflow-x: auto }
+.chart { min-width: 0 }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap }
+th.l, td.l { text-align: left }
+th { color: var(--text-secondary); font-weight: 600; vertical-align: bottom }
+tr.pick td { font-weight: 600 }
+td.grp { color: var(--text-muted); font-size: 12px; font-weight: 600; padding-top: 12px }
+details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; margin-top: 8px }
+.controls { display: flex; gap: 16px; flex-wrap: wrap; margin: 6px 0 10px; font-size: 13px; color: var(--text-secondary) }
+select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--axis);
+         background: var(--surface-1); color: var(--text-primary) }
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+       box-shadow: 0 4px 14px rgba(0,0,0,.18); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; max-width: 300px }
+.tip-title { color: var(--text-secondary); margin-bottom: 4px }
+.tip-row { display: flex; align-items: center; gap: 6px }
+.tip-row .key { width: 12px; height: 2px; border-radius: 1px; flex: none }
+.tip-row b { color: var(--text-primary); font-variant-numeric: tabular-nums }
+.tip-row span { color: var(--text-secondary) }
+.notes li { margin: 4px 0; color: var(--text-secondary) }
+.status td:first-child { font-weight: 600 }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px }
+svg { display: block } svg text { font-family: inherit }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kết quả các model</h1>
+  <p class="sub" id="gen"></p>
+
+  <section class="card">
+    <h2>Model chọn: B2 REAL ★</h2>
+    <p class="sub">SegFormer-B2 + 1517 ảnh bonus + 380 ảnh đêm thật, loss ohem, 20k iter. Chọn theo trung bình mIoU của BDD minival và bonus_val (không chọn trên test). Chênh lệch so với B2 PHU (chỉ BDD).</p>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="card">
+    <h2>Đã chạy qua tập test chưa?</h2>
+    <p class="sub" id="coverage"></p>
+  </section>
+
+  <section class="card">
+    <h2>BDD test, mọi model</h2>
+    <p class="sub">mIoU (%) trên 1000 ảnh BDD test, không TTA và có TTA (lật ngang). Trục không bắt đầu từ 0.</p>
+    <div class="legend" id="lgA"></div>
+    <div class="chart" id="chA"></div>
+  </section>
+
+  <section class="card">
+    <h2>Model B2: tập chọn model và tập test</h2>
+    <p class="sub">Trái: hai tập dùng để chọn model. Phải: hai tập test. bonus_test có 996 ảnh của team (sáng/chiều/tối).</p>
+    <div class="multi">
+      <div><div class="panel-title">Chọn model</div><div class="legend" id="lgB1"></div><div class="chart" id="chB1"></div></div>
+      <div><div class="panel-title">Test</div><div class="legend" id="lgB2"></div><div class="chart" id="chB2"></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Theo ca: sáng, chiều, tối</h2>
+    <div class="controls">
+      <label>Tập <select id="selShiftSplit"><option value="bonus_test">bonus_test (test)</option><option value="bonus_val">bonus_val (validation)</option></select></label>
+    </div>
+    <p class="sub" id="subC"></p>
+    <div class="multi" id="chC"></div>
+  </section>
+
+  <section class="card">
+    <h2>Theo ca và nguồn ảnh</h2>
+    <div class="controls">
+      <label>Tập <select id="selSrcSplit"><option value="bonus_test">bonus_test (test)</option><option value="bonus_val">bonus_val (validation)</option></select></label>
+      <label>Ca <select id="selSrcShift"><option value="sang">Sáng</option><option value="chieu">Chiều</option><option value="toi" selected>Tối</option></select></label>
+    </div>
+    <p class="sub">mIoU (%) theo nguồn ảnh trong ca đã chọn, số trong ngoặc là số ảnh. Mapillary, ACDC, IDD-AW, NightCity là ảnh thật; "(AI)" là ảnh tổng hợp. GT của m33 làm từ dự đoán của B2 PHU nên thiên vị PHU. Nhóm dưới 30 ảnh dao động mạnh. <span class="shade"></span></p>
+    <div class="scroll"><div class="chart" id="chD"></div></div>
+    <div class="panel-title">Tách theo ảnh Mapillary (cả 3 ca)</div>
+    <p class="sub">Mapillary gán nhãn traffic sign dày hơn BDD; bỏ ảnh mapillary khỏi train làm giảm điểm trên chính các ảnh này.</p>
+    <div class="scroll"><div class="chart" id="chD2"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>IoU từng lớp</h2>
+    <div class="controls">
+      <label>Tập <select id="selSplit">
+        <optgroup label="Test"><option value="test">BDD test</option><option value="bonus_test">bonus_test</option><option value="pool_test">Gộp: BDD test + bonus_test</option></optgroup>
+        <optgroup label="Validation"><option value="minival">BDD minival</option><option value="bonus_val">bonus_val</option><option value="pool_val">Gộp: BDD minival + bonus_val</option></optgroup>
+      </select></label>
+      <label>Hiển thị <select id="selView"><option value="iou">IoU (%)</option><option value="delta">Chênh lệch so với B2 PHU</option></select></label>
+    </div>
+    <p class="sub" id="subE"></p>
+    <div class="scroll"><div class="chart" id="chE"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Tốc độ và độ chính xác</h2>
+    <p class="sub">Thời gian suy luận trung bình (RTX 3060, batch 1, bf16, không TTA) so với mIoU BDD test. Các run B2 cùng kiến trúc: chênh lệch 45–55 ms giữa chúng là sai số đo, không phải khác biệt thật.</p>
+    <div class="legend" id="lgF"></div>
+    <div class="chart" id="chF"></div>
+  </section>
+
+  <section class="card">
+    <h2>Đường học trên minival</h2>
+    <p class="sub">mIoU minival (%) đo mỗi 2000 iter, cùng lịch learning rate 20k iter. B2 dẫn B1 ngay từ iter 2000.</p>
+    <div class="legend" id="lgG"></div>
+    <div class="chart" id="chG"></div>
+  </section>
+
+  <section class="card">
+    <h2>Bảng đầy đủ</h2>
+    <p class="sub">mIoU / mAP (%). "—" = chưa chấm trên tập đó. Điểm chọn = (minival + bonus_val) / 2.</p>
+    <div class="scroll"><table id="tbl"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Lưu ý khi đọc</h2>
+    <ul class="notes">
+      <li>Mỗi cấu hình mới chạy một seed: chênh lệch dưới khoảng 1 điểm chưa tách được khỏi nhiễu.</li>
+      <li>bonus_val (217 ảnh) không có ảnh ACDC/NightCity nên không đo được đêm thật khi chọn model.</li>
+      <li>Ensemble dùng trọng số tuned trên 200 ảnh minival (0.6/0.4), suy luận chậm gấp đôi model đơn.</li>
+      <li>Ảnh ACDC trong train và test cùng camera, cùng thành phố (khác recording), nên mức tăng trên ACDC có thể lạc quan.</li>
+      <li>Lớp train trên BDD test luôn 0: rất ít pixel GT.</li>
+    </ul>
+  </section>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+const DATA = {"runs": [{"id": "segformer_b1__zeroshot", "label": "B1 zero-shot", "family": "Zero-shot", "note": "weights Cityscapes, chưa fine-tune", "minival": 40.99, "test": 46.77, "test_tta": null, "bonus_val": 43.64, "bonus_test": 47.62, "pool_val": 43.07, "pool_test": 47.85, "map_test": 60.81, "map_bonus": 64.7, "per_class": {"minival": {"road": 85.4, "sidewalk": 40.6, "building": 70.3, "wall": 19.1, "fence": 31.7, "pole": 25.4, "traffic light": 17.6, "traffic sign": 25.5, "vegetation": 75.3, "terrain": 30.7, "sky": 90.3, "person": 45.3, "rider": 24.0, "car": 77.3, "truck": 35.6, "bus": 19.7, "train": 0.1, "motorcycle": 33.4, "bicycle": 31.8}, "bonus_val": {"road": 85.9, "sidewalk": 45.2, "building": 63.3, "wall": 26.4, "fence": 28.6, "pole": 32.9, "traffic light": 32.3, "traffic sign": 20.4, "vegetation": 71.1, "terrain": 36.4, "sky": 75.9, "person": 30.1, "rider": 40.2, "car": 61.9, "truck": 33.0, "bus": 33.8, "train": 42.5, "motorcycle": 41.6, "bicycle": 27.6}, "test": {"road": 90.3, "sidewalk": 49.7, "building": 76.5, "wall": 12.6, "fence": 28.1, "pole": 36.0, "traffic light": 37.7, "traffic sign": 36.0, "vegetation": 81.8, "terrain": 37.8, "sky": 90.5, "person": 56.2, "rider": 35.8, "car": 83.4, "truck": 23.7, "bus": 26.8, "train": 0.0, "motorcycle": 46.0, "bicycle": 39.5}, "bonus_test": {"road": 88.2, "sidewalk": 42.0, "building": 63.8, "wall": 25.0, "fence": 30.3, "pole": 36.5, "traffic light": 45.3, "traffic sign": 28.9, "vegetation": 74.3, "terrain": 39.8, "sky": 73.3, "person": 37.1, "rider": 43.4, "car": 72.5, "truck": 29.1, "bus": 39.7, "train": 53.2, "motorcycle": 38.8, "bicycle": 43.6}, "pool_val": {"road": 85.5, "sidewalk": 42.0, "building": 67.7, "wall": 21.5, "fence": 31.0, "pole": 27.8, "traffic light": 22.8, "traffic sign": 23.4, "vegetation": 74.1, "terrain": 32.1, "sky": 85.6, "person": 40.1, "rider": 39.3, "car": 72.9, "truck": 35.1, "bus": 23.3, "train": 24.9, "motorcycle": 41.2, "bicycle": 28.1}, "pool_test": {"road": 89.2, "sidewalk": 44.9, "building": 69.7, "wall": 21.2, "fence": 29.4, "pole": 36.3, "traffic light": 43.0, "traffic sign": 30.8, "vegetation": 77.9, "terrain": 38.9, "sky": 81.4, "person": 43.7, "rider": 43.3, "car": 79.8, "truck": 25.4, "bus": 33.1, "train": 38.7, "motorcycle": 39.2, "bicycle": 43.4}}, "latency": 20.57, "fps": 48.62, "params": 13.68, "train_h": 0, "groups": {"bonus_val": {"sang": {"all": 50.87, "Mapillary": 50.87}, "chieu": {"all": 57.03, "BDD-like": 42.58, "Mapillary": 61.9, "add_B": 53.01, "m33 (AI)": 64.91}, "toi": {"all": 34.05, "m33 (AI)": 42.2, "phu_dark (AI)": 27.28, "phu_night (AI)": 30.78}, "mapillary": {"mapillary": 51.6, "non_mapillary": 38.59}}, "bonus_test": {"sang": {"all": 52.04, "ACDC": 54.43, "IDD-AW": 33.47, "Mapillary": 56.25}, "chieu": {"all": 56.85, "ACDC": 46.05, "BDD-like": 50.22, "IDD-AW": 29.69, "Mapillary": 57.66, "add_B": 48.52, "m33 (AI)": 52.56}, "toi": {"all": 33.72, "ACDC": 31.93, "IDD-AW": 31.23, "NightCity": 26.47, "m33 (AI)": 45.4, "phu_dark (AI)": 25.83, "phu_night (AI)": 31.29}, "mapillary": {"mapillary": 57.14, "non_mapillary": 43.2}}}, "bdd_dark": 21.13, "curve": []}, {"id": "segformer_b2__zeroshot", "label": "B2 zero-shot", "family": "Zero-shot", "note": "weights Cityscapes, chưa fine-tune", "minival": 44.03, "test": 50.48, "test_tta": null, "bonus_val": 46.81, "bonus_test": 51.27, "pool_val": 46.2, "pool_test": 51.72, "map_test": 65.06, "map_bonus": 68.41, "per_class": {"minival": {"road": 86.0, "sidewalk": 45.4, "building": 74.0, "wall": 26.5, "fence": 35.4, "pole": 25.9, "traffic light": 18.0, "traffic sign": 35.5, "vegetation": 75.5, "terrain": 30.2, "sky": 90.6, "person": 49.3, "rider": 25.3, "car": 77.8, "truck": 38.8, "bus": 32.4, "train": 0.2, "motorcycle": 35.4, "bicycle": 34.3}, "bonus_val": {"road": 87.2, "sidewalk": 47.1, "building": 66.5, "wall": 38.1, "fence": 29.7, "pole": 33.9, "traffic light": 34.6, "traffic sign": 24.4, "vegetation": 70.7, "terrain": 39.0, "sky": 75.9, "person": 32.3, "rider": 42.3, "car": 63.1, "truck": 31.5, "bus": 46.8, "train": 49.3, "motorcycle": 43.6, "bicycle": 33.1}, "test": {"road": 91.7, "sidewalk": 54.0, "building": 79.2, "wall": 24.1, "fence": 30.4, "pole": 38.0, "traffic light": 42.3, "traffic sign": 42.2, "vegetation": 81.8, "terrain": 41.2, "sky": 90.4, "person": 57.4, "rider": 37.5, "car": 84.9, "truck": 36.3, "bus": 30.5, "train": 0.0, "motorcycle": 51.4, "bicycle": 45.7}, "bonus_test": {"road": 88.9, "sidewalk": 45.6, "building": 67.2, "wall": 29.1, "fence": 35.2, "pole": 38.4, "traffic light": 50.9, "traffic sign": 31.3, "vegetation": 75.1, "terrain": 41.0, "sky": 74.8, "person": 39.3, "rider": 50.2, "car": 75.0, "truck": 34.0, "bus": 51.7, "train": 57.7, "motorcycle": 41.2, "bicycle": 47.4}, "pool_val": {"road": 86.5, "sidewalk": 45.9, "building": 71.2, "wall": 30.3, "fence": 34.0, "pole": 28.6, "traffic light": 23.8, "traffic sign": 30.7, "vegetation": 74.1, "terrain": 32.3, "sky": 85.9, "person": 43.5, "rider": 41.3, "car": 73.7, "truck": 37.7, "bus": 36.0, "train": 26.0, "motorcycle": 43.2, "bicycle": 33.3}, "pool_test": {"road": 90.2, "sidewalk": 48.8, "building": 72.8, "wall": 27.6, "fence": 33.3, "pole": 38.2, "traffic light": 48.3, "traffic sign": 34.1, "vegetation": 78.3, "terrain": 41.1, "sky": 82.2, "person": 45.6, "rider": 50.0, "car": 81.6, "truck": 35.6, "bus": 41.4, "train": 44.7, "motorcycle": 41.8, "bicycle": 47.3}}, "latency": null, "fps": null, "params": null, "train_h": null, "groups": {"bonus_val": {"sang": {"all": 57.03, "Mapillary": 57.03}, "chieu": {"all": 58.8, "BDD-like": 45.29, "Mapillary": 55.32, "add_B": 51.87, "m33 (AI)": 62.74}, "toi": {"all": 35.67, "m33 (AI)": 45.6, "phu_dark (AI)": 27.18, "phu_night (AI)": 32.19}, "mapillary": {"mapillary": 57.84, "non_mapillary": 40.77}}, "bonus_test": {"sang": {"all": 55.46, "ACDC": 59.97, "IDD-AW": 36.07, "Mapillary": 59.02}, "chieu": {"all": 61.39, "ACDC": 53.79, "BDD-like": 52.94, "IDD-AW": 36.03, "Mapillary": 62.04, "add_B": 54.3, "m33 (AI)": 56.45}, "toi": {"all": 37.07, "ACDC": 36.44, "IDD-AW": 32.4, "NightCity": 30.06, "m33 (AI)": 50.23, "phu_dark (AI)": 27.21, "phu_night (AI)": 32.5}, "mapillary": {"mapillary": 60.37, "non_mapillary": 47.25}}}, "bdd_dark": 23.27, "curve": []}, {"id": "segformer_b1__gpu_12g__PHU", "label": "B1 PHU", "family": "B1", "note": "loss ce, 512 px, 20k iter", "minival": 54.97, "test": 60.66, "test_tta": 61.59, "bonus_val": 50.79, "bonus_test": 53.36, "pool_val": 54.97, "pool_test": 56.85, "map_test": 75.84, "map_bonus": 72.11, "per_class": {"minival": {"road": 90.7, "sidewalk": 58.1, "building": 80.7, "wall": 38.3, "fence": 48.4, "pole": 31.1, "traffic light": 22.6, "traffic sign": 45.0, "vegetation": 81.3, "terrain": 42.1, "sky": 93.1, "person": 56.3, "rider": 43.5, "car": 85.8, "truck": 64.0, "bus": 68.5, "train": 13.6, "motorcycle": 38.9, "bicycle": 42.4}, "bonus_val": {"road": 91.3, "sidewalk": 53.4, "building": 77.2, "wall": 34.7, "fence": 31.4, "pole": 37.4, "traffic light": 29.3, "traffic sign": 28.2, "vegetation": 75.1, "terrain": 45.6, "sky": 91.1, "person": 31.3, "rider": 38.8, "car": 73.3, "truck": 43.6, "bus": 51.8, "train": 54.5, "motorcycle": 48.0, "bicycle": 29.2}, "test": {"road": 94.8, "sidewalk": 65.6, "building": 85.6, "wall": 33.5, "fence": 47.5, "pole": 44.4, "traffic light": 50.5, "traffic sign": 49.4, "vegetation": 86.2, "terrain": 50.3, "sky": 95.3, "person": 62.3, "rider": 45.3, "car": 89.2, "truck": 53.7, "bus": 83.3, "train": 0.0, "motorcycle": 59.9, "bicycle": 55.7}, "bonus_test": {"road": 90.0, "sidewalk": 47.3, "building": 77.4, "wall": 32.0, "fence": 38.6, "pole": 39.9, "traffic light": 51.4, "traffic sign": 31.5, "vegetation": 80.5, "terrain": 42.7, "sky": 89.9, "person": 39.7, "rider": 44.8, "car": 79.4, "truck": 42.3, "bus": 57.6, "train": 42.5, "motorcycle": 40.2, "bicycle": 46.2}, "pool_val": {"road": 90.9, "sidewalk": 56.5, "building": 79.5, "wall": 37.1, "fence": 44.2, "pole": 33.2, "traffic light": 25.1, "traffic sign": 37.9, "vegetation": 79.5, "terrain": 42.9, "sky": 92.5, "person": 47.5, "rider": 39.0, "car": 82.5, "truck": 60.8, "bus": 64.3, "train": 53.2, "motorcycle": 47.6, "bicycle": 30.3}, "pool_test": {"road": 92.3, "sidewalk": 53.8, "building": 81.4, "wall": 32.5, "fence": 42.1, "pole": 41.7, "traffic light": 51.1, "traffic sign": 35.9, "vegetation": 83.3, "terrain": 46.3, "sky": 92.4, "person": 47.5, "rider": 44.8, "car": 86.0, "truck": 49.6, "bus": 69.9, "train": 41.6, "motorcycle": 41.2, "bicycle": 46.7}}, "latency": 21.26, "fps": 47.03, "params": 13.68, "train_h": 2.0, "groups": {"bonus_val": {"sang": {"all": 55.23, "Mapillary": 55.23}, "chieu": {"all": 61.81, "BDD-like": 58.89, "Mapillary": 55.16, "add_B": 58.49, "m33 (AI)": 63.15}, "toi": {"all": 41.93, "m33 (AI)": 48.67, "phu_dark (AI)": 36.69, "phu_night (AI)": 39.36}, "mapillary": {"mapillary": 55.84, "non_mapillary": 46.98}}, "bonus_test": {"sang": {"all": 57.35, "ACDC": 61.89, "IDD-AW": 40.97, "Mapillary": 60.44}, "chieu": {"all": 60.92, "ACDC": 54.15, "BDD-like": 55.86, "IDD-AW": 41.27, "Mapillary": 59.44, "add_B": 57.52, "m33 (AI)": 62.26}, "toi": {"all": 41.75, "ACDC": 41.5, "IDD-AW": 34.39, "NightCity": 39.01, "m33 (AI)": 47.59, "phu_dark (AI)": 36.57, "phu_night (AI)": 37.21}, "mapillary": {"mapillary": 60.02, "non_mapillary": 50.32}}}, "bdd_dark": 42.29, "curve": [[2000, 50.33], [4000, 52.16], [6000, 52.51], [8000, 51.09], [10000, 52.78], [12000, 53.72], [14000, 52.97], [16000, 54.47], [18000, 54.84], [20000, 54.97]]}, {"id": "segformer_b1__gpu_12g__PHUHR", "label": "B1 PHUHR", "family": "B1", "note": "ảnh 720 px", "minival": 54.6, "test": 60.82, "test_tta": 61.18, "bonus_val": 49.68, "bonus_test": 53.56, "pool_val": 54.7, "pool_test": 57.17, "map_test": 77.17, "map_bonus": 73.22, "per_class": {"minival": {"road": 90.0, "sidewalk": 56.1, "building": 80.9, "wall": 36.2, "fence": 50.1, "pole": 37.0, "traffic light": 24.3, "traffic sign": 48.3, "vegetation": 82.0, "terrain": 39.6, "sky": 94.1, "person": 56.3, "rider": 39.9, "car": 84.8, "truck": 62.8, "bus": 68.1, "train": 0.8, "motorcycle": 40.0, "bicycle": 46.1}, "bonus_val": {"road": 90.5, "sidewalk": 51.6, "building": 76.0, "wall": 27.8, "fence": 32.7, "pole": 40.8, "traffic light": 35.5, "traffic sign": 31.1, "vegetation": 74.6, "terrain": 41.5, "sky": 91.2, "person": 34.0, "rider": 33.8, "car": 71.3, "truck": 29.3, "bus": 48.9, "train": 55.2, "motorcycle": 47.0, "bicycle": 30.9}, "test": {"road": 93.8, "sidewalk": 61.7, "building": 86.3, "wall": 38.1, "fence": 50.4, "pole": 51.9, "traffic light": 54.7, "traffic sign": 54.4, "vegetation": 87.0, "terrain": 49.2, "sky": 95.5, "person": 65.1, "rider": 44.7, "car": 88.5, "truck": 50.5, "bus": 80.2, "train": 0.0, "motorcycle": 54.7, "bicycle": 48.8}, "bonus_test": {"road": 88.4, "sidewalk": 43.3, "building": 76.3, "wall": 33.2, "fence": 37.9, "pole": 44.1, "traffic light": 52.6, "traffic sign": 32.0, "vegetation": 81.2, "terrain": 43.4, "sky": 90.1, "person": 41.6, "rider": 41.8, "car": 78.5, "truck": 42.0, "bus": 58.9, "train": 42.8, "motorcycle": 41.1, "bicycle": 48.7}, "pool_val": {"road": 90.2, "sidewalk": 54.6, "building": 79.2, "wall": 33.5, "fence": 45.8, "pole": 38.2, "traffic light": 28.2, "traffic sign": 41.2, "vegetation": 79.8, "terrain": 40.0, "sky": 93.1, "person": 48.2, "rider": 34.1, "car": 81.3, "truck": 56.0, "bus": 63.5, "train": 53.5, "motorcycle": 46.7, "bicycle": 32.3}, "pool_test": {"road": 90.9, "sidewalk": 49.8, "building": 81.1, "wall": 34.9, "fence": 42.9, "pole": 47.2, "traffic light": 53.3, "traffic sign": 37.5, "vegetation": 84.0, "terrain": 46.2, "sky": 92.5, "person": 49.7, "rider": 41.8, "car": 85.3, "truck": 47.4, "bus": 69.1, "train": 41.9, "motorcycle": 41.7, "bicycle": 48.7}}, "latency": 35.45, "fps": 28.21, "params": 13.68, "train_h": 1.87, "groups": {"bonus_val": {"sang": {"all": 56.12, "Mapillary": 56.12}, "chieu": {"all": 63.8, "BDD-like": 59.12, "Mapillary": 65.38, "add_B": 60.79, "m33 (AI)": 66.9}, "toi": {"all": 40.38, "m33 (AI)": 45.78, "phu_dark (AI)": 36.29, "phu_night (AI)": 35.61}, "mapillary": {"mapillary": 56.81, "non_mapillary": 45.26}}, "bonus_test": {"sang": {"all": 57.37, "ACDC": 61.76, "IDD-AW": 37.98, "Mapillary": 62.52}, "chieu": {"all": 61.47, "ACDC": 54.09, "BDD-like": 58.27, "IDD-AW": 41.24, "Mapillary": 60.37, "add_B": 56.06, "m33 (AI)": 61.28}, "toi": {"all": 41.29, "ACDC": 40.11, "IDD-AW": 32.17, "NightCity": 42.58, "m33 (AI)": 46.16, "phu_dark (AI)": 35.56, "phu_night (AI)": 39.43}, "mapillary": {"mapillary": 61.62, "non_mapillary": 49.53}}}, "bdd_dark": 40.34, "curve": [[2000, 52.13], [4000, 52.03], [6000, 53.52], [8000, 51.96], [10000, 52.15], [12000, 54.34], [14000, 53.1], [16000, 54.6], [18000, 54.18], [20000, 54.42]]}, {"id": "segformer_b1__gpu_12g__PHULONG", "label": "B1 PHULONG", "family": "B1", "note": "40k iter", "minival": 54.9, "test": 60.52, "test_tta": 61.63, "bonus_val": 49.84, "bonus_test": 53.38, "pool_val": 54.31, "pool_test": 56.65, "map_test": 75.06, "map_bonus": 70.98, "per_class": {"minival": {"road": 90.7, "sidewalk": 59.3, "building": 81.1, "wall": 40.1, "fence": 49.9, "pole": 32.5, "traffic light": 23.5, "traffic sign": 48.0, "vegetation": 81.5, "terrain": 41.2, "sky": 93.5, "person": 55.9, "rider": 41.7, "car": 85.5, "truck": 63.0, "bus": 67.2, "train": 0.0, "motorcycle": 46.3, "bicycle": 42.5}, "bonus_val": {"road": 91.8, "sidewalk": 52.8, "building": 77.2, "wall": 30.1, "fence": 29.7, "pole": 37.6, "traffic light": 29.4, "traffic sign": 30.1, "vegetation": 75.3, "terrain": 43.9, "sky": 91.1, "person": 30.2, "rider": 36.5, "car": 73.7, "truck": 45.8, "bus": 53.5, "train": 40.9, "motorcycle": 47.9, "bicycle": 29.6}, "test": {"road": 94.9, "sidewalk": 66.4, "building": 85.9, "wall": 30.3, "fence": 48.6, "pole": 45.6, "traffic light": 53.6, "traffic sign": 52.2, "vegetation": 86.3, "terrain": 49.2, "sky": 95.2, "person": 62.9, "rider": 40.9, "car": 89.5, "truck": 54.8, "bus": 82.3, "train": 0.0, "motorcycle": 54.9, "bicycle": 56.2}, "bonus_test": {"road": 90.5, "sidewalk": 51.7, "building": 77.8, "wall": 33.7, "fence": 37.5, "pole": 40.6, "traffic light": 50.5, "traffic sign": 31.7, "vegetation": 81.2, "terrain": 43.4, "sky": 90.7, "person": 38.6, "rider": 42.6, "car": 79.7, "truck": 46.6, "bus": 58.5, "train": 36.0, "motorcycle": 36.8, "bicycle": 46.2}, "pool_val": {"road": 91.0, "sidewalk": 57.1, "building": 79.7, "wall": 36.7, "fence": 44.8, "pole": 34.2, "traffic light": 25.8, "traffic sign": 40.4, "vegetation": 79.7, "terrain": 41.8, "sky": 92.7, "person": 46.4, "rider": 36.7, "car": 82.4, "truck": 60.4, "bus": 63.8, "train": 39.6, "motorcycle": 47.8, "bicycle": 30.8}, "pool_test": {"road": 92.6, "sidewalk": 56.9, "building": 81.8, "wall": 32.5, "fence": 42.0, "pole": 42.6, "traffic light": 51.4, "traffic sign": 36.7, "vegetation": 83.7, "terrain": 46.1, "sky": 92.8, "person": 46.8, "rider": 42.6, "car": 86.3, "truck": 52.1, "bus": 69.8, "train": 35.2, "motorcycle": 37.7, "bicycle": 46.7}}, "latency": 21.05, "fps": 47.5, "params": 13.68, "train_h": 4.35, "groups": {"bonus_val": {"sang": {"all": 54.98, "Mapillary": 54.98}, "chieu": {"all": 59.53, "BDD-like": 51.68, "Mapillary": 55.18, "add_B": 56.9, "m33 (AI)": 69.74}, "toi": {"all": 41.61, "m33 (AI)": 47.33, "phu_dark (AI)": 34.31, "phu_night (AI)": 37.67}, "mapillary": {"mapillary": 55.58, "non_mapillary": 45.79}}, "bonus_test": {"sang": {"all": 57.53, "ACDC": 62.03, "IDD-AW": 40.94, "Mapillary": 61.03}, "chieu": {"all": 60.0, "ACDC": 56.77, "BDD-like": 54.79, "IDD-AW": 36.88, "Mapillary": 59.0, "add_B": 54.95, "m33 (AI)": 64.57}, "toi": {"all": 42.54, "ACDC": 41.93, "IDD-AW": 33.36, "NightCity": 39.97, "m33 (AI)": 48.75, "phu_dark (AI)": 38.17, "phu_night (AI)": 38.32}, "mapillary": {"mapillary": 60.09, "non_mapillary": 50.28}}}, "bdd_dark": 37.3, "curve": [[2000, 50.68], [4000, 52.24], [6000, 52.51], [8000, 51.67], [10000, 52.58], [12000, 53.0], [14000, 52.96], [16000, 53.82], [18000, 54.16], [20000, 54.85], [22000, 53.03], [24000, 52.77], [26000, 53.23], [28000, 53.69], [30000, 54.08], [32000, 54.77], [34000, 54.12], [36000, 54.9], [38000, 54.49], [40000, 54.61]]}, {"id": "segformer_b1__gpu_12g__PHUOH", "label": "B1 PHUOH", "family": "B1", "note": "loss ohem", "minival": 55.06, "test": 60.42, "test_tta": 61.57, "bonus_val": 50.9, "bonus_test": 54.24, "pool_val": 54.93, "pool_test": 57.33, "map_test": 74.33, "map_bonus": 72.16, "per_class": {"minival": {"road": 90.6, "sidewalk": 58.3, "building": 80.8, "wall": 37.0, "fence": 48.0, "pole": 31.2, "traffic light": 22.4, "traffic sign": 46.8, "vegetation": 81.4, "terrain": 40.7, "sky": 93.3, "person": 54.9, "rider": 37.9, "car": 85.7, "truck": 64.7, "bus": 70.2, "train": 15.7, "motorcycle": 42.9, "bicycle": 43.3}, "bonus_val": {"road": 91.7, "sidewalk": 54.6, "building": 76.6, "wall": 32.5, "fence": 29.2, "pole": 37.4, "traffic light": 31.1, "traffic sign": 28.1, "vegetation": 75.3, "terrain": 48.8, "sky": 90.6, "person": 30.4, "rider": 39.1, "car": 73.6, "truck": 47.5, "bus": 49.3, "train": 53.0, "motorcycle": 48.3, "bicycle": 29.8}, "test": {"road": 95.0, "sidewalk": 66.0, "building": 85.5, "wall": 30.8, "fence": 47.7, "pole": 45.0, "traffic light": 51.3, "traffic sign": 50.1, "vegetation": 86.2, "terrain": 50.5, "sky": 95.3, "person": 62.3, "rider": 46.2, "car": 89.0, "truck": 52.5, "bus": 81.5, "train": 0.0, "motorcycle": 56.5, "bicycle": 56.6}, "bonus_test": {"road": 90.4, "sidewalk": 49.7, "building": 77.3, "wall": 32.5, "fence": 38.1, "pole": 40.1, "traffic light": 50.9, "traffic sign": 30.9, "vegetation": 81.1, "terrain": 46.7, "sky": 90.2, "person": 40.3, "rider": 45.8, "car": 80.2, "truck": 45.4, "bus": 56.8, "train": 41.3, "motorcycle": 44.4, "bicycle": 48.5}, "pool_val": {"road": 91.0, "sidewalk": 57.1, "building": 79.3, "wall": 35.4, "fence": 43.3, "pole": 33.2, "traffic light": 25.6, "traffic sign": 39.0, "vegetation": 79.6, "terrain": 42.6, "sky": 92.4, "person": 46.1, "rider": 39.0, "car": 82.5, "truck": 62.0, "bus": 64.5, "train": 51.9, "motorcycle": 48.1, "bicycle": 31.0}, "pool_test": {"road": 92.6, "sidewalk": 55.6, "building": 81.3, "wall": 31.9, "fence": 41.9, "pole": 42.0, "traffic light": 51.0, "traffic sign": 35.6, "vegetation": 83.6, "terrain": 48.5, "sky": 92.6, "person": 48.0, "rider": 45.8, "car": 86.2, "truck": 50.1, "bus": 68.5, "train": 40.5, "motorcycle": 45.0, "bicycle": 48.9}}, "latency": 19.63, "fps": 50.93, "params": 13.68, "train_h": 2.02, "groups": {"bonus_val": {"sang": {"all": 55.3, "Mapillary": 55.3}, "chieu": {"all": 62.92, "BDD-like": 61.92, "Mapillary": 56.51, "add_B": 58.22, "m33 (AI)": 67.41}, "toi": {"all": 41.84, "m33 (AI)": 48.02, "phu_dark (AI)": 36.17, "phu_night (AI)": 39.59}, "mapillary": {"mapillary": 55.96, "non_mapillary": 46.93}}, "bonus_test": {"sang": {"all": 58.07, "ACDC": 62.99, "IDD-AW": 41.61, "Mapillary": 60.12}, "chieu": {"all": 61.3, "ACDC": 54.05, "BDD-like": 55.43, "IDD-AW": 42.23, "Mapillary": 60.52, "add_B": 56.19, "m33 (AI)": 65.29}, "toi": {"all": 42.83, "ACDC": 42.18, "IDD-AW": 34.19, "NightCity": 40.74, "m33 (AI)": 48.73, "phu_dark (AI)": 37.5, "phu_night (AI)": 38.48}, "mapillary": {"mapillary": 60.33, "non_mapillary": 51.37}}}, "bdd_dark": 39.78, "curve": [[2000, 50.69], [4000, 52.25], [6000, 52.95], [8000, 51.8], [10000, 53.08], [12000, 54.04], [14000, 54.09], [16000, 55.02], [18000, 55.06], [20000, 54.66]]}, {"id": "segformer_b1__gpu_12g__PHUW", "label": "B1 PHUW", "family": "B1", "note": "trọng số lớp đầy đủ", "minival": 52.35, "test": 58.61, "test_tta": 59.72, "bonus_val": 48.05, "bonus_test": 53.05, "pool_val": 52.03, "pool_test": 56.12, "map_test": 75.69, "map_bonus": 72.06, "per_class": {"minival": {"road": 89.3, "sidewalk": 54.3, "building": 79.1, "wall": 35.6, "fence": 47.9, "pole": 31.5, "traffic light": 23.9, "traffic sign": 43.2, "vegetation": 79.8, "terrain": 39.4, "sky": 92.8, "person": 51.6, "rider": 33.6, "car": 84.6, "truck": 62.0, "bus": 62.2, "train": 26.5, "motorcycle": 26.1, "bicycle": 31.5}, "bonus_val": {"road": 89.3, "sidewalk": 49.6, "building": 75.2, "wall": 34.5, "fence": 29.6, "pole": 32.3, "traffic light": 31.7, "traffic sign": 31.2, "vegetation": 74.2, "terrain": 43.1, "sky": 90.2, "person": 26.4, "rider": 33.6, "car": 72.7, "truck": 39.7, "bus": 49.1, "train": 41.0, "motorcycle": 41.9, "bicycle": 27.8}, "test": {"road": 93.2, "sidewalk": 60.9, "building": 83.9, "wall": 35.6, "fence": 45.0, "pole": 41.2, "traffic light": 46.7, "traffic sign": 45.6, "vegetation": 85.1, "terrain": 47.7, "sky": 94.8, "person": 58.6, "rider": 46.2, "car": 88.4, "truck": 54.0, "bus": 77.4, "train": 0.0, "motorcycle": 55.8, "bicycle": 53.6}, "bonus_test": {"road": 88.8, "sidewalk": 49.7, "building": 76.8, "wall": 30.8, "fence": 36.8, "pole": 38.8, "traffic light": 51.1, "traffic sign": 33.2, "vegetation": 80.0, "terrain": 39.8, "sky": 89.8, "person": 39.2, "rider": 47.2, "car": 79.0, "truck": 39.3, "bus": 56.5, "train": 44.2, "motorcycle": 43.9, "bicycle": 43.2}, "pool_val": {"road": 89.3, "sidewalk": 52.7, "building": 77.7, "wall": 35.3, "fence": 43.0, "pole": 31.8, "traffic light": 26.8, "traffic sign": 38.3, "vegetation": 78.2, "terrain": 40.2, "sky": 92.0, "person": 42.0, "rider": 33.6, "car": 81.4, "truck": 58.0, "bus": 58.6, "train": 40.5, "motorcycle": 40.9, "bicycle": 28.2}, "pool_test": {"road": 90.9, "sidewalk": 53.7, "building": 80.2, "wall": 32.5, "fence": 40.1, "pole": 39.8, "traffic light": 49.6, "traffic sign": 36.6, "vegetation": 82.5, "terrain": 43.5, "sky": 92.1, "person": 46.1, "rider": 47.2, "car": 85.4, "truck": 48.5, "bus": 66.4, "train": 43.2, "motorcycle": 44.5, "bicycle": 43.7}}, "latency": 22.63, "fps": 44.18, "params": 13.68, "train_h": 1.94, "groups": {"bonus_val": {"sang": {"all": 54.29, "Mapillary": 54.29}, "chieu": {"all": 56.72, "BDD-like": 43.85, "Mapillary": 56.35, "add_B": 52.25, "m33 (AI)": 58.94}, "toi": {"all": 40.35, "m33 (AI)": 42.82, "phu_dark (AI)": 34.78, "phu_night (AI)": 36.93}, "mapillary": {"mapillary": 54.97, "non_mapillary": 43.81}}, "bonus_test": {"sang": {"all": 57.22, "ACDC": 59.0, "IDD-AW": 40.21, "Mapillary": 60.08}, "chieu": {"all": 59.22, "ACDC": 51.57, "BDD-like": 49.19, "IDD-AW": 39.14, "Mapillary": 59.53, "add_B": 55.58, "m33 (AI)": 58.14}, "toi": {"all": 42.33, "ACDC": 42.11, "IDD-AW": 34.06, "NightCity": 38.48, "m33 (AI)": 47.85, "phu_dark (AI)": 35.85, "phu_night (AI)": 37.39}, "mapillary": {"mapillary": 59.96, "non_mapillary": 49.62}}}, "bdd_dark": 36.77, "curve": [[2000, 47.61], [4000, 49.24], [6000, 49.96], [8000, 48.52], [10000, 49.74], [12000, 51.42], [14000, 49.69], [16000, 51.3], [18000, 51.35], [20000, 52.35]]}, {"id": "segformer_b2__gpu_12g__PHU", "label": "B2 PHU", "family": "B2", "note": "B2, chỉ BDD, loss ohem", "minival": 56.92, "test": 63.27, "test_tta": 64.1, "bonus_val": 55.24, "bonus_test": 58.06, "pool_val": 58.34, "pool_test": 60.84, "map_test": 77.99, "map_bonus": 74.63, "per_class": {"minival": {"road": 91.3, "sidewalk": 60.2, "building": 82.5, "wall": 47.4, "fence": 55.1, "pole": 34.0, "traffic light": 24.6, "traffic sign": 49.8, "vegetation": 82.4, "terrain": 42.6, "sky": 93.7, "person": 58.6, "rider": 38.9, "car": 86.4, "truck": 67.3, "bus": 69.6, "train": 0.0, "motorcycle": 49.3, "bicycle": 47.8}, "bonus_val": {"road": 92.9, "sidewalk": 57.5, "building": 80.7, "wall": 51.9, "fence": 36.1, "pole": 42.5, "traffic light": 38.3, "traffic sign": 32.6, "vegetation": 77.1, "terrain": 52.2, "sky": 94.2, "person": 35.4, "rider": 43.9, "car": 78.3, "truck": 38.9, "bus": 55.9, "train": 57.6, "motorcycle": 49.5, "bicycle": 34.0}, "test": {"road": 95.3, "sidewalk": 67.9, "building": 86.8, "wall": 44.4, "fence": 53.8, "pole": 48.9, "traffic light": 55.8, "traffic sign": 55.8, "vegetation": 86.9, "terrain": 51.3, "sky": 95.5, "person": 65.3, "rider": 51.0, "car": 90.3, "truck": 57.0, "bus": 82.9, "train": 0.0, "motorcycle": 56.7, "bicycle": 56.3}, "bonus_test": {"road": 91.7, "sidewalk": 54.8, "building": 80.2, "wall": 37.7, "fence": 40.4, "pole": 44.9, "traffic light": 55.0, "traffic sign": 32.5, "vegetation": 82.8, "terrain": 47.8, "sky": 91.4, "person": 42.3, "rider": 50.7, "car": 82.1, "truck": 54.8, "bus": 66.4, "train": 46.9, "motorcycle": 48.1, "bicycle": 52.8}, "pool_val": {"road": 91.9, "sidewalk": 59.3, "building": 81.9, "wall": 48.9, "fence": 50.5, "pole": 36.8, "traffic light": 29.3, "traffic sign": 42.6, "vegetation": 80.8, "terrain": 44.8, "sky": 93.8, "person": 50.7, "rider": 43.7, "car": 84.4, "truck": 63.0, "bus": 66.0, "train": 55.3, "motorcycle": 49.5, "bicycle": 35.2}, "pool_test": {"road": 93.4, "sidewalk": 59.6, "building": 83.4, "wall": 40.0, "fence": 45.6, "pole": 46.5, "traffic light": 55.2, "traffic sign": 38.1, "vegetation": 84.8, "terrain": 49.4, "sky": 93.3, "person": 50.2, "rider": 50.7, "car": 87.6, "truck": 56.3, "bus": 74.3, "train": 45.8, "motorcycle": 48.5, "bicycle": 53.0}}, "latency": 54.78, "fps": 18.25, "params": 27.36, "train_h": 4.53, "groups": {"bonus_val": {"sang": {"all": 58.38, "Mapillary": 58.38}, "chieu": {"all": 62.75, "BDD-like": 51.41, "Mapillary": 64.28, "add_B": 60.24, "m33 (AI)": 80.82}, "toi": {"all": 48.05, "m33 (AI)": 65.83, "phu_dark (AI)": 39.46, "phu_night (AI)": 40.75}, "mapillary": {"mapillary": 59.11, "non_mapillary": 51.91}}, "bonus_test": {"sang": {"all": 61.45, "ACDC": 64.99, "IDD-AW": 43.2, "Mapillary": 64.01}, "chieu": {"all": 63.93, "ACDC": 57.0, "BDD-like": 55.58, "IDD-AW": 40.16, "Mapillary": 62.95, "add_B": 57.5, "m33 (AI)": 74.73}, "toi": {"all": 48.55, "ACDC": 46.64, "IDD-AW": 37.1, "NightCity": 48.48, "m33 (AI)": 70.78, "phu_dark (AI)": 39.2, "phu_night (AI)": 42.66}, "mapillary": {"mapillary": 63.43, "non_mapillary": 55.33}}}, "bdd_dark": 43.2, "curve": [[2000, 53.68], [4000, 55.84], [6000, 54.76], [8000, 55.26], [10000, 55.61], [12000, 56.34], [14000, 56.21], [16000, 56.68], [18000, 56.44], [20000, 56.92]]}, {"id": "segformer_b2__gpu_12g__PHUBN1", "label": "B2 BN1", "family": "B2", "note": "+1517 ảnh bonus, loss ce", "minival": 55.92, "test": 61.99, "test_tta": 63.2, "bonus_val": 60.64, "bonus_test": 61.64, "pool_val": 61.83, "pool_test": 63.44, "map_test": 77.88, "map_bonus": 80.89, "per_class": {"minival": {"road": 91.0, "sidewalk": 58.6, "building": 82.2, "wall": 50.2, "fence": 54.9, "pole": 33.2, "traffic light": 23.1, "traffic sign": 45.0, "vegetation": 82.2, "terrain": 41.9, "sky": 93.8, "person": 58.0, "rider": 39.7, "car": 86.6, "truck": 62.5, "bus": 64.9, "train": 0.0, "motorcycle": 50.3, "bicycle": 44.6}, "bonus_val": {"road": 93.1, "sidewalk": 55.9, "building": 80.0, "wall": 53.5, "fence": 36.6, "pole": 41.2, "traffic light": 41.3, "traffic sign": 37.4, "vegetation": 77.4, "terrain": 51.1, "sky": 93.6, "person": 48.2, "rider": 56.6, "car": 80.2, "truck": 43.9, "bus": 61.4, "train": 79.8, "motorcycle": 66.2, "bicycle": 54.7}, "test": {"road": 94.8, "sidewalk": 67.5, "building": 86.3, "wall": 44.8, "fence": 50.9, "pole": 47.6, "traffic light": 53.6, "traffic sign": 50.0, "vegetation": 86.8, "terrain": 50.7, "sky": 95.4, "person": 64.4, "rider": 48.8, "car": 89.6, "truck": 55.0, "bus": 79.1, "train": 0.0, "motorcycle": 53.8, "bicycle": 58.8}, "bonus_test": {"road": 90.9, "sidewalk": 54.3, "building": 79.8, "wall": 45.3, "fence": 43.5, "pole": 44.2, "traffic light": 56.8, "traffic sign": 43.5, "vegetation": 82.3, "terrain": 49.4, "sky": 90.7, "person": 51.6, "rider": 60.9, "car": 83.2, "truck": 53.9, "bus": 67.4, "train": 60.1, "motorcycle": 56.7, "bicycle": 56.8}, "pool_val": {"road": 91.8, "sidewalk": 57.7, "building": 81.4, "wall": 51.3, "fence": 50.5, "pole": 35.7, "traffic light": 29.4, "traffic sign": 41.9, "vegetation": 80.8, "terrain": 43.9, "sky": 93.7, "person": 55.4, "rider": 56.0, "car": 85.0, "truck": 59.8, "bus": 64.1, "train": 77.1, "motorcycle": 65.5, "bicycle": 53.9}, "pool_test": {"road": 92.8, "sidewalk": 59.1, "building": 83.0, "wall": 45.1, "fence": 46.4, "pole": 45.6, "traffic light": 55.8, "traffic sign": 45.1, "vegetation": 84.5, "terrain": 50.0, "sky": 92.9, "person": 56.9, "rider": 60.7, "car": 87.5, "truck": 54.7, "bus": 73.2, "train": 58.7, "motorcycle": 56.6, "bicycle": 56.9}}, "latency": 49.48, "fps": 20.21, "params": 27.36, "train_h": 4.14, "groups": {"bonus_val": {"sang": {"all": 61.63, "Mapillary": 61.63}, "chieu": {"all": 65.77, "BDD-like": 52.33, "Mapillary": 60.66, "add_B": 63.77, "m33 (AI)": 70.44}, "toi": {"all": 52.12, "m33 (AI)": 59.11, "phu_dark (AI)": 45.77, "phu_night (AI)": 43.25}, "mapillary": {"mapillary": 62.51, "non_mapillary": 55.93}}, "bonus_test": {"sang": {"all": 66.63, "ACDC": 65.21, "IDD-AW": 47.27, "Mapillary": 69.25}, "chieu": {"all": 68.75, "ACDC": 56.17, "BDD-like": 58.54, "IDD-AW": 49.84, "Mapillary": 65.55, "add_B": 60.02, "m33 (AI)": 66.89}, "toi": {"all": 48.84, "ACDC": 44.39, "IDD-AW": 43.05, "NightCity": 46.24, "m33 (AI)": 57.6, "phu_dark (AI)": 41.25, "phu_night (AI)": 41.98}, "mapillary": {"mapillary": 67.63, "non_mapillary": 57.79}}}, "bdd_dark": 40.8, "curve": [[2000, 52.99], [4000, 53.4], [6000, 55.24], [8000, 55.2], [10000, 55.92], [12000, 55.23], [14000, 55.45], [16000, 55.58], [18000, 55.79], [20000, 55.72]]}, {"id": "segformer_b2__gpu_12g__PHUBN1OH", "label": "B2 BN1OH", "family": "B2", "note": "+1517 ảnh bonus, loss ohem", "minival": 56.02, "test": 62.35, "test_tta": 63.38, "bonus_val": 61.35, "bonus_test": 61.78, "pool_val": 62.1, "pool_test": 63.66, "map_test": 77.11, "map_bonus": 80.06, "per_class": {"minival": {"road": 91.0, "sidewalk": 58.6, "building": 82.4, "wall": 47.6, "fence": 56.1, "pole": 33.3, "traffic light": 24.0, "traffic sign": 47.5, "vegetation": 82.3, "terrain": 43.0, "sky": 93.5, "person": 58.1, "rider": 40.5, "car": 86.5, "truck": 60.2, "bus": 63.8, "train": 0.0, "motorcycle": 49.6, "bicycle": 46.3}, "bonus_val": {"road": 93.2, "sidewalk": 56.0, "building": 80.4, "wall": 52.7, "fence": 34.4, "pole": 41.0, "traffic light": 41.0, "traffic sign": 37.3, "vegetation": 77.8, "terrain": 51.6, "sky": 93.8, "person": 48.1, "rider": 56.7, "car": 80.7, "truck": 48.6, "bus": 66.4, "train": 83.0, "motorcycle": 67.2, "bicycle": 55.8}, "test": {"road": 95.1, "sidewalk": 67.4, "building": 86.4, "wall": 46.2, "fence": 50.8, "pole": 47.7, "traffic light": 54.4, "traffic sign": 52.6, "vegetation": 87.0, "terrain": 50.7, "sky": 95.6, "person": 65.3, "rider": 52.6, "car": 89.5, "truck": 51.8, "bus": 78.8, "train": 0.0, "motorcycle": 53.7, "bicycle": 58.9}, "bonus_test": {"road": 91.6, "sidewalk": 54.4, "building": 80.4, "wall": 45.4, "fence": 43.6, "pole": 44.6, "traffic light": 57.7, "traffic sign": 41.7, "vegetation": 82.7, "terrain": 49.1, "sky": 92.0, "person": 52.1, "rider": 61.6, "car": 83.1, "truck": 48.4, "bus": 66.8, "train": 63.6, "motorcycle": 57.0, "bicycle": 57.8}, "pool_val": {"road": 91.8, "sidewalk": 57.8, "building": 81.7, "wall": 49.3, "fence": 50.8, "pole": 35.8, "traffic light": 29.9, "traffic sign": 43.3, "vegetation": 81.0, "terrain": 44.9, "sky": 93.6, "person": 55.3, "rider": 56.1, "car": 85.0, "truck": 58.6, "bus": 64.4, "train": 79.2, "motorcycle": 66.4, "bicycle": 55.0}, "pool_test": {"road": 93.3, "sidewalk": 59.2, "building": 83.3, "wall": 45.7, "fence": 46.5, "pole": 45.8, "traffic light": 56.7, "traffic sign": 44.3, "vegetation": 84.8, "terrain": 49.9, "sky": 93.7, "person": 57.5, "rider": 61.4, "car": 87.5, "truck": 50.7, "bus": 72.8, "train": 61.8, "motorcycle": 56.8, "bicycle": 57.8}}, "latency": 45.03, "fps": 22.2, "params": 27.36, "train_h": 4.46, "groups": {"bonus_val": {"sang": {"all": 61.55, "Mapillary": 61.55}, "chieu": {"all": 66.31, "BDD-like": 52.04, "Mapillary": 64.61, "add_B": 64.88, "m33 (AI)": 71.58}, "toi": {"all": 52.92, "m33 (AI)": 64.01, "phu_dark (AI)": 41.85, "phu_night (AI)": 45.02}, "mapillary": {"mapillary": 62.33, "non_mapillary": 56.79}}, "bonus_test": {"sang": {"all": 66.03, "ACDC": 64.6, "IDD-AW": 47.58, "Mapillary": 68.06}, "chieu": {"all": 68.69, "ACDC": 56.77, "BDD-like": 58.95, "IDD-AW": 48.51, "Mapillary": 65.62, "add_B": 60.05, "m33 (AI)": 68.09}, "toi": {"all": 49.71, "ACDC": 45.94, "IDD-AW": 42.42, "NightCity": 48.59, "m33 (AI)": 60.88, "phu_dark (AI)": 40.24, "phu_night (AI)": 44.15}, "mapillary": {"mapillary": 67.09, "non_mapillary": 58.05}}}, "bdd_dark": 39.8, "curve": [[2000, 53.21], [4000, 53.6], [6000, 55.72], [8000, 55.06], [10000, 56.02], [12000, 55.61], [14000, 55.91], [16000, 55.29], [18000, 55.99], [20000, 55.88]]}, {"id": "segformer_b2__gpu_12g__PHUBNNOMAP", "label": "B2 NOMAP", "family": "B2", "note": "BN1OH bỏ 372 ảnh mapillary", "minival": 55.61, "test": 63.31, "test_tta": 64.09, "bonus_val": 60.7, "bonus_test": 59.85, "pool_val": 61.88, "pool_test": 62.58, "map_test": 77.56, "map_bonus": 76.94, "per_class": {"minival": {"road": 90.9, "sidewalk": 59.4, "building": 81.9, "wall": 43.0, "fence": 53.7, "pole": 38.0, "traffic light": 23.2, "traffic sign": 49.2, "vegetation": 82.2, "terrain": 41.4, "sky": 93.5, "person": 58.3, "rider": 38.8, "car": 86.2, "truck": 61.6, "bus": 65.4, "train": 0.0, "motorcycle": 48.8, "bicycle": 41.1}, "bonus_val": {"road": 93.3, "sidewalk": 56.4, "building": 80.4, "wall": 44.8, "fence": 33.9, "pole": 39.7, "traffic light": 40.6, "traffic sign": 31.7, "vegetation": 77.9, "terrain": 51.0, "sky": 94.0, "person": 49.3, "rider": 58.0, "car": 82.1, "truck": 47.2, "bus": 66.8, "train": 81.5, "motorcycle": 68.6, "bicycle": 56.2}, "test": {"road": 95.1, "sidewalk": 67.5, "building": 86.4, "wall": 46.9, "fence": 54.1, "pole": 47.9, "traffic light": 54.3, "traffic sign": 55.3, "vegetation": 86.7, "terrain": 52.8, "sky": 95.5, "person": 65.1, "rider": 52.1, "car": 90.1, "truck": 55.6, "bus": 84.4, "train": 0.0, "motorcycle": 55.3, "bicycle": 57.8}, "bonus_test": {"road": 91.6, "sidewalk": 54.6, "building": 79.5, "wall": 31.6, "fence": 40.5, "pole": 44.0, "traffic light": 54.7, "traffic sign": 33.7, "vegetation": 82.5, "terrain": 47.4, "sky": 91.7, "person": 47.8, "rider": 57.8, "car": 83.6, "truck": 52.3, "bus": 69.4, "train": 59.7, "motorcycle": 56.8, "bicycle": 58.0}, "pool_val": {"road": 91.7, "sidewalk": 58.4, "building": 81.3, "wall": 43.6, "fence": 49.0, "pole": 38.5, "traffic light": 29.0, "traffic sign": 42.0, "vegetation": 80.9, "terrain": 43.6, "sky": 93.6, "person": 55.8, "rider": 57.3, "car": 85.2, "truck": 59.7, "bus": 65.7, "train": 77.6, "motorcycle": 67.7, "bicycle": 54.8}, "pool_test": {"road": 93.2, "sidewalk": 59.3, "building": 82.9, "wall": 36.6, "fence": 45.8, "pole": 45.6, "traffic light": 54.6, "traffic sign": 39.0, "vegetation": 84.6, "terrain": 50.0, "sky": 93.4, "person": 54.5, "rider": 57.7, "car": 88.0, "truck": 54.5, "bus": 76.9, "train": 57.6, "motorcycle": 56.7, "bicycle": 58.0}}, "latency": 45.52, "fps": 21.97, "params": 27.36, "train_h": 4.3, "groups": {"bonus_val": {"sang": {"all": 59.49, "Mapillary": 59.49}, "chieu": {"all": 64.96, "BDD-like": 51.37, "Mapillary": 59.27, "add_B": 65.41, "m33 (AI)": 72.28}, "toi": {"all": 54.0, "m33 (AI)": 61.72, "phu_dark (AI)": 46.47, "phu_night (AI)": 47.65}, "mapillary": {"mapillary": 60.34, "non_mapillary": 57.34}}, "bonus_test": {"sang": {"all": 62.84, "ACDC": 67.15, "IDD-AW": 45.15, "Mapillary": 64.38}, "chieu": {"all": 66.62, "ACDC": 55.96, "BDD-like": 56.67, "IDD-AW": 40.95, "Mapillary": 65.58, "add_B": 59.39, "m33 (AI)": 65.82}, "toi": {"all": 49.93, "ACDC": 45.36, "IDD-AW": 40.36, "NightCity": 51.05, "m33 (AI)": 61.4, "phu_dark (AI)": 43.01, "phu_night (AI)": 44.66}, "mapillary": {"mapillary": 64.89, "non_mapillary": 57.28}}}, "bdd_dark": 37.41, "curve": [[2000, 52.67], [4000, 53.82], [6000, 54.55], [8000, 53.52], [10000, 54.6], [12000, 53.72], [14000, 55.19], [16000, 55.61], [18000, 55.46], [20000, 55.42]]}, {"id": "segformer_b2__gpu_12g__PHUBNREAL", "label": "B2 REAL", "family": "B2", "note": "BN1OH + 380 ảnh đêm thật (model chọn)", "minival": 56.04, "test": 63.11, "test_tta": 64.03, "bonus_val": 61.78, "bonus_test": 64.32, "pool_val": 62.38, "pool_test": 65.5, "map_test": 77.43, "map_bonus": 81.42, "per_class": {"minival": {"road": 90.8, "sidewalk": 59.0, "building": 82.7, "wall": 47.0, "fence": 56.0, "pole": 34.5, "traffic light": 24.5, "traffic sign": 48.5, "vegetation": 82.3, "terrain": 41.1, "sky": 93.5, "person": 58.8, "rider": 39.6, "car": 85.2, "truck": 59.6, "bus": 68.0, "train": 0.0, "motorcycle": 48.0, "bicycle": 45.5}, "bonus_val": {"road": 93.5, "sidewalk": 58.1, "building": 80.9, "wall": 49.2, "fence": 37.6, "pole": 41.6, "traffic light": 42.6, "traffic sign": 43.3, "vegetation": 78.1, "terrain": 51.1, "sky": 93.8, "person": 50.1, "rider": 58.2, "car": 81.2, "truck": 47.7, "bus": 59.0, "train": 81.0, "motorcycle": 70.1, "bicycle": 56.5}, "test": {"road": 95.4, "sidewalk": 68.7, "building": 86.8, "wall": 38.0, "fence": 50.9, "pole": 48.8, "traffic light": 56.4, "traffic sign": 53.4, "vegetation": 87.0, "terrain": 50.5, "sky": 95.7, "person": 65.3, "rider": 55.8, "car": 90.1, "truck": 55.1, "bus": 83.5, "train": 0.0, "motorcycle": 56.9, "bicycle": 60.9}, "bonus_test": {"road": 93.5, "sidewalk": 64.8, "building": 82.6, "wall": 42.1, "fence": 45.7, "pole": 46.0, "traffic light": 58.0, "traffic sign": 44.5, "vegetation": 83.9, "terrain": 52.6, "sky": 93.0, "person": 50.7, "rider": 61.4, "car": 84.0, "truck": 56.8, "bus": 71.2, "train": 71.1, "motorcycle": 59.9, "bicycle": 60.2}, "pool_val": {"road": 91.8, "sidewalk": 58.7, "building": 82.1, "wall": 47.8, "fence": 51.6, "pole": 36.8, "traffic light": 30.7, "traffic sign": 46.3, "vegetation": 81.1, "terrain": 43.3, "sky": 93.6, "person": 56.4, "rider": 57.5, "car": 84.3, "truck": 58.0, "bus": 65.7, "train": 75.0, "motorcycle": 69.0, "bicycle": 55.6}, "pool_test": {"road": 94.4, "sidewalk": 66.2, "building": 84.7, "wall": 40.8, "fence": 47.7, "pole": 47.1, "traffic light": 57.5, "traffic sign": 46.7, "vegetation": 85.4, "terrain": 51.5, "sky": 94.2, "person": 56.4, "rider": 61.4, "car": 88.1, "truck": 55.6, "bus": 77.3, "train": 69.6, "motorcycle": 59.7, "bicycle": 60.2}}, "latency": 45.46, "fps": 22.0, "params": 27.36, "train_h": 4.26, "groups": {"bonus_val": {"sang": {"all": 63.34, "Mapillary": 63.34}, "chieu": {"all": 65.79, "BDD-like": 52.42, "Mapillary": 68.26, "add_B": 63.84, "m33 (AI)": 72.46}, "toi": {"all": 52.38, "m33 (AI)": 61.54, "phu_dark (AI)": 41.87, "phu_night (AI)": 47.05}, "mapillary": {"mapillary": 64.16, "non_mapillary": 56.04}}, "bonus_test": {"sang": {"all": 66.68, "ACDC": 67.93, "IDD-AW": 46.93, "Mapillary": 68.06}, "chieu": {"all": 70.28, "ACDC": 59.38, "BDD-like": 55.56, "IDD-AW": 48.65, "Mapillary": 68.34, "add_B": 61.23, "m33 (AI)": 68.15}, "toi": {"all": 55.08, "ACDC": 53.12, "IDD-AW": 44.33, "NightCity": 52.63, "m33 (AI)": 61.45, "phu_dark (AI)": 42.81, "phu_night (AI)": 45.1}, "mapillary": {"mapillary": 68.36, "non_mapillary": 61.48}}}, "bdd_dark": 43.72, "curve": [[2000, 52.98], [4000, 54.0], [6000, 53.76], [8000, 54.88], [10000, 55.5], [12000, 55.03], [14000, 55.4], [16000, 55.26], [18000, 56.02], [20000, 56.04]]}, {"id": "segformer_b2__gpu_12g__PHUBNREALW", "label": "B2 REALW", "family": "B2", "note": "REAL + trọng số lớp sqrt", "minival": 55.68, "test": 62.69, "test_tta": 63.68, "bonus_val": 61.64, "bonus_test": 64.13, "pool_val": 62.14, "pool_test": 65.37, "map_test": 77.69, "map_bonus": 81.57, "per_class": {"minival": {"road": 90.7, "sidewalk": 58.1, "building": 82.1, "wall": 45.2, "fence": 55.7, "pole": 36.1, "traffic light": 26.1, "traffic sign": 47.4, "vegetation": 82.1, "terrain": 42.9, "sky": 93.3, "person": 57.8, "rider": 39.8, "car": 85.6, "truck": 61.6, "bus": 64.9, "train": 0.0, "motorcycle": 44.3, "bicycle": 44.1}, "bonus_val": {"road": 93.0, "sidewalk": 56.7, "building": 80.6, "wall": 50.8, "fence": 36.5, "pole": 42.6, "traffic light": 42.4, "traffic sign": 48.3, "vegetation": 77.6, "terrain": 50.8, "sky": 93.7, "person": 49.2, "rider": 56.6, "car": 80.5, "truck": 44.8, "bus": 63.5, "train": 80.1, "motorcycle": 68.5, "bicycle": 54.9}, "test": {"road": 94.9, "sidewalk": 67.4, "building": 86.5, "wall": 43.0, "fence": 51.2, "pole": 48.7, "traffic light": 55.6, "traffic sign": 49.0, "vegetation": 86.9, "terrain": 51.9, "sky": 95.6, "person": 64.1, "rider": 55.5, "car": 89.9, "truck": 56.6, "bus": 81.9, "train": 0.0, "motorcycle": 54.4, "bicycle": 57.9}, "bonus_test": {"road": 93.0, "sidewalk": 63.9, "building": 82.3, "wall": 42.9, "fence": 45.3, "pole": 46.4, "traffic light": 57.9, "traffic sign": 46.1, "vegetation": 83.6, "terrain": 51.6, "sky": 92.7, "person": 50.3, "rider": 61.4, "car": 84.1, "truck": 56.3, "bus": 71.1, "train": 71.0, "motorcycle": 59.1, "bicycle": 59.4}, "pool_val": {"road": 91.5, "sidewalk": 57.6, "building": 81.6, "wall": 47.1, "fence": 50.9, "pole": 38.2, "traffic light": 31.9, "traffic sign": 47.8, "vegetation": 80.8, "terrain": 44.7, "sky": 93.4, "person": 55.3, "rider": 56.0, "car": 84.4, "truck": 59.2, "bus": 64.6, "train": 74.4, "motorcycle": 67.2, "bicycle": 53.9}, "pool_test": {"road": 93.9, "sidewalk": 65.1, "building": 84.4, "wall": 42.9, "fence": 47.6, "pole": 47.3, "traffic light": 57.2, "traffic sign": 46.8, "vegetation": 85.2, "terrain": 51.8, "sky": 94.1, "person": 55.7, "rider": 61.3, "car": 88.1, "truck": 56.5, "bus": 76.4, "train": 69.5, "motorcycle": 58.9, "bicycle": 59.3}}, "latency": 53.37, "fps": 18.74, "params": 27.36, "train_h": 4.39, "groups": {"bonus_val": {"sang": {"all": 63.08, "Mapillary": 63.08}, "chieu": {"all": 64.12, "BDD-like": 51.06, "Mapillary": 69.09, "add_B": 63.51, "m33 (AI)": 69.47}, "toi": {"all": 53.35, "m33 (AI)": 59.92, "phu_dark (AI)": 46.29, "phu_night (AI)": 47.95}, "mapillary": {"mapillary": 63.89, "non_mapillary": 56.48}}, "bonus_test": {"sang": {"all": 66.66, "ACDC": 66.55, "IDD-AW": 48.01, "Mapillary": 68.05}, "chieu": {"all": 69.82, "ACDC": 57.78, "BDD-like": 55.78, "IDD-AW": 48.11, "Mapillary": 67.66, "add_B": 61.33, "m33 (AI)": 63.68}, "toi": {"all": 55.12, "ACDC": 53.11, "IDD-AW": 42.28, "NightCity": 51.39, "m33 (AI)": 60.98, "phu_dark (AI)": 43.75, "phu_night (AI)": 45.55}, "mapillary": {"mapillary": 68.12, "non_mapillary": 61.19}}}, "bdd_dark": 45.23, "curve": [[2000, 51.75], [4000, 53.08], [6000, 53.42], [8000, 53.66], [10000, 55.14], [12000, 55.67], [14000, 54.87], [16000, 54.02], [18000, 55.68], [20000, 55.58]]}, {"id": "segformer_b2__gpu_12g__PHUBNREALMSI", "label": "B2 REALMSI", "family": "B2", "note": "REAL, pixel sign của mask mapillary = ignore", "minival": 56.18, "test": 63.01, "test_tta": 63.86, "bonus_val": 59.84, "bonus_test": 62.95, "pool_val": 61.53, "pool_test": 64.6, "map_test": 78.05, "map_bonus": 80.38, "per_class": {"minival": {"road": 91.0, "sidewalk": 58.3, "building": 82.6, "wall": 47.6, "fence": 55.9, "pole": 33.9, "traffic light": 23.6, "traffic sign": 48.1, "vegetation": 82.4, "terrain": 40.7, "sky": 93.5, "person": 58.8, "rider": 39.6, "car": 85.5, "truck": 64.1, "bus": 65.5, "train": 0.0, "motorcycle": 49.0, "bicycle": 47.4}, "bonus_val": {"road": 93.2, "sidewalk": 55.6, "building": 80.6, "wall": 51.3, "fence": 38.6, "pole": 41.8, "traffic light": 40.6, "traffic sign": 32.0, "vegetation": 78.0, "terrain": 47.4, "sky": 93.8, "person": 47.1, "rider": 57.1, "car": 80.4, "truck": 40.6, "bus": 60.4, "train": 78.7, "motorcycle": 64.6, "bicycle": 55.2}, "test": {"road": 95.3, "sidewalk": 68.5, "building": 86.6, "wall": 39.9, "fence": 50.4, "pole": 49.0, "traffic light": 55.2, "traffic sign": 54.6, "vegetation": 87.0, "terrain": 52.0, "sky": 95.7, "person": 65.0, "rider": 52.4, "car": 88.9, "truck": 53.6, "bus": 84.4, "train": 0.0, "motorcycle": 58.3, "bicycle": 60.4}, "bonus_test": {"road": 93.2, "sidewalk": 62.9, "building": 82.2, "wall": 41.6, "fence": 44.9, "pole": 46.1, "traffic light": 57.8, "traffic sign": 33.9, "vegetation": 83.6, "terrain": 50.4, "sky": 92.8, "person": 50.5, "rider": 62.2, "car": 83.1, "truck": 53.1, "bus": 71.8, "train": 70.5, "motorcycle": 57.3, "bicycle": 58.1}, "pool_val": {"road": 91.8, "sidewalk": 57.4, "building": 81.9, "wall": 48.8, "fence": 51.7, "pole": 36.5, "traffic light": 29.4, "traffic sign": 41.5, "vegetation": 81.1, "terrain": 42.2, "sky": 93.6, "person": 55.5, "rider": 56.5, "car": 84.2, "truck": 60.7, "bus": 64.3, "train": 73.5, "motorcycle": 63.9, "bicycle": 54.5}, "pool_test": {"road": 94.2, "sidewalk": 64.9, "building": 84.3, "wall": 41.0, "fence": 47.1, "pole": 47.3, "traffic light": 57.0, "traffic sign": 39.1, "vegetation": 85.3, "terrain": 51.2, "sky": 94.2, "person": 56.3, "rider": 62.1, "car": 87.1, "truck": 53.4, "bus": 78.1, "train": 69.3, "motorcycle": 57.3, "bicycle": 58.2}}, "latency": 45.84, "fps": 21.81, "params": 27.36, "train_h": 4.28, "groups": {"bonus_val": {"sang": {"all": 60.78, "Mapillary": 60.78}, "chieu": {"all": 65.13, "BDD-like": 52.19, "Mapillary": 60.67, "add_B": 62.94, "m33 (AI)": 78.36}, "toi": {"all": 51.34, "m33 (AI)": 61.54, "phu_dark (AI)": 40.48, "phu_night (AI)": 46.15}, "mapillary": {"mapillary": 61.58, "non_mapillary": 55.03}}, "bonus_test": {"sang": {"all": 64.48, "ACDC": 68.19, "IDD-AW": 46.02, "Mapillary": 65.49}, "chieu": {"all": 69.91, "ACDC": 58.86, "BDD-like": 59.28, "IDD-AW": 47.39, "Mapillary": 68.65, "add_B": 61.05, "m33 (AI)": 62.89}, "toi": {"all": 53.95, "ACDC": 50.56, "IDD-AW": 43.76, "NightCity": 52.22, "m33 (AI)": 58.43, "phu_dark (AI)": 42.48, "phu_night (AI)": 45.36}, "mapillary": {"mapillary": 66.93, "non_mapillary": 60.76}}}, "bdd_dark": 42.81, "curve": [[2000, 52.2], [4000, 54.04], [6000, 53.25], [8000, 55.74], [10000, 55.14], [12000, 56.18], [14000, 55.5], [16000, 54.85], [18000, 56.05], [20000, 55.48]]}, {"id": "segformer_b2__gpu_12g__PHUBNREALNOSYN", "label": "B2 REALNOSYN", "family": "B2", "note": "REAL bỏ 1046 ảnh tổng hợp khỏi bonus train", "minival": 56.52, "test": 63.54, "test_tta": 64.21, "bonus_val": 56.47, "bonus_test": 63.87, "pool_val": 59.39, "pool_test": 65.38, "map_test": 77.71, "map_bonus": 81.04, "per_class": {"minival": {"road": 91.1, "sidewalk": 60.2, "building": 82.4, "wall": 46.7, "fence": 55.5, "pole": 34.9, "traffic light": 25.0, "traffic sign": 49.0, "vegetation": 82.1, "terrain": 42.7, "sky": 93.6, "person": 59.1, "rider": 38.9, "car": 86.3, "truck": 64.5, "bus": 72.6, "train": 0.0, "motorcycle": 49.8, "bicycle": 39.4}, "bonus_val": {"road": 92.6, "sidewalk": 56.2, "building": 79.3, "wall": 48.9, "fence": 36.9, "pole": 42.4, "traffic light": 41.1, "traffic sign": 41.5, "vegetation": 75.6, "terrain": 51.4, "sky": 93.0, "person": 37.1, "rider": 45.8, "car": 76.8, "truck": 37.1, "bus": 59.8, "train": 79.2, "motorcycle": 46.7, "bicycle": 31.5}, "test": {"road": 95.4, "sidewalk": 68.6, "building": 86.8, "wall": 44.0, "fence": 53.4, "pole": 48.9, "traffic light": 56.6, "traffic sign": 52.6, "vegetation": 87.1, "terrain": 51.8, "sky": 95.7, "person": 65.2, "rider": 54.0, "car": 90.2, "truck": 56.9, "bus": 85.4, "train": 0.0, "motorcycle": 56.5, "bicycle": 58.4}, "bonus_test": {"road": 93.4, "sidewalk": 64.9, "building": 82.4, "wall": 44.3, "fence": 45.4, "pole": 46.9, "traffic light": 58.1, "traffic sign": 44.2, "vegetation": 83.5, "terrain": 51.4, "sky": 93.0, "person": 51.8, "rider": 62.6, "car": 83.4, "truck": 58.6, "bus": 68.2, "train": 67.4, "motorcycle": 57.8, "bicycle": 56.2}, "pool_val": {"road": 91.6, "sidewalk": 58.9, "building": 81.3, "wall": 47.5, "fence": 50.9, "pole": 37.4, "traffic light": 30.5, "traffic sign": 45.7, "vegetation": 80.2, "terrain": 44.7, "sky": 93.4, "person": 51.9, "rider": 45.5, "car": 83.9, "truck": 60.1, "bus": 69.3, "train": 76.2, "motorcycle": 46.8, "bicycle": 32.4}, "pool_test": {"road": 94.4, "sidewalk": 66.2, "building": 84.6, "wall": 44.2, "fence": 48.4, "pole": 47.6, "traffic light": 57.6, "traffic sign": 46.2, "vegetation": 85.3, "terrain": 51.6, "sky": 94.2, "person": 57.2, "rider": 62.5, "car": 88.0, "truck": 57.4, "bus": 76.7, "train": 66.2, "motorcycle": 57.7, "bicycle": 56.3}}, "latency": 44.44, "fps": 22.5, "params": 27.36, "train_h": 4.25, "groups": {"bonus_val": {"sang": {"all": 62.78, "Mapillary": 62.78}, "chieu": {"all": 66.12, "BDD-like": 51.16, "Mapillary": 66.1, "add_B": 63.95, "m33 (AI)": 70.09}, "toi": {"all": 46.03, "m33 (AI)": 57.76, "phu_dark (AI)": 35.84, "phu_night (AI)": 37.92}, "mapillary": {"mapillary": 63.46, "non_mapillary": 50.7}}, "bonus_test": {"sang": {"all": 67.89, "ACDC": 68.51, "IDD-AW": 48.17, "Mapillary": 68.94}, "chieu": {"all": 69.9, "ACDC": 59.24, "BDD-like": 57.28, "IDD-AW": 45.36, "Mapillary": 68.47, "add_B": 62.27, "m33 (AI)": 59.35}, "toi": {"all": 52.93, "ACDC": 51.97, "IDD-AW": 44.95, "NightCity": 52.12, "m33 (AI)": 59.8, "phu_dark (AI)": 39.95, "phu_night (AI)": 41.17}, "mapillary": {"mapillary": 68.92, "non_mapillary": 60.37}}}, "bdd_dark": 43.57, "curve": [[2000, 53.97], [4000, 54.19], [6000, 54.34], [8000, 53.77], [10000, 55.86], [12000, 56.13], [14000, 55.45], [16000, 56.05], [18000, 56.52], [20000, 55.75]]}, {"id": "segformer_b2__gpu_12g__PHUBNREALS2", "label": "B2 REAL seed 2", "family": "B2", "note": "REAL, seed 2", "minival": 55.55, "test": 62.23, "test_tta": 62.99, "bonus_val": 60.85, "bonus_test": 62.68, "pool_val": 61.51, "pool_test": 64.21, "map_test": 76.86, "map_bonus": 80.71, "per_class": {"minival": {"road": 90.9, "sidewalk": 58.3, "building": 82.4, "wall": 41.9, "fence": 54.1, "pole": 33.1, "traffic light": 24.3, "traffic sign": 47.6, "vegetation": 81.9, "terrain": 39.8, "sky": 93.4, "person": 58.7, "rider": 34.2, "car": 86.2, "truck": 62.6, "bus": 68.7, "train": 0.0, "motorcycle": 51.7, "bicycle": 45.8}, "bonus_val": {"road": 93.2, "sidewalk": 56.3, "building": 79.6, "wall": 49.2, "fence": 39.6, "pole": 40.8, "traffic light": 41.4, "traffic sign": 37.5, "vegetation": 77.5, "terrain": 50.4, "sky": 93.3, "person": 44.3, "rider": 53.7, "car": 80.4, "truck": 47.9, "bus": 67.1, "train": 83.0, "motorcycle": 66.6, "bicycle": 54.4}, "test": {"road": 95.1, "sidewalk": 66.7, "building": 86.6, "wall": 43.0, "fence": 50.9, "pole": 47.5, "traffic light": 55.3, "traffic sign": 52.3, "vegetation": 87.0, "terrain": 47.5, "sky": 95.6, "person": 64.4, "rider": 51.0, "car": 89.7, "truck": 51.7, "bus": 84.4, "train": 0.0, "motorcycle": 55.7, "bicycle": 58.2}, "bonus_test": {"road": 93.2, "sidewalk": 63.7, "building": 81.9, "wall": 42.9, "fence": 44.2, "pole": 45.1, "traffic light": 58.3, "traffic sign": 42.5, "vegetation": 82.9, "terrain": 49.7, "sky": 92.0, "person": 47.4, "rider": 56.1, "car": 83.6, "truck": 52.2, "bus": 66.6, "train": 71.5, "motorcycle": 57.8, "bicycle": 59.4}, "pool_val": {"road": 91.7, "sidewalk": 57.6, "building": 81.4, "wall": 44.3, "fence": 50.7, "pole": 35.6, "traffic light": 30.2, "traffic sign": 43.5, "vegetation": 80.6, "terrain": 42.2, "sky": 93.4, "person": 54.4, "rider": 53.1, "car": 84.8, "truck": 60.6, "bus": 68.3, "train": 76.8, "motorcycle": 65.9, "bicycle": 53.7}, "pool_test": {"road": 94.2, "sidewalk": 64.8, "building": 84.2, "wall": 42.9, "fence": 46.9, "pole": 46.1, "traffic light": 57.4, "traffic sign": 44.9, "vegetation": 84.9, "terrain": 48.6, "sky": 93.7, "person": 53.7, "rider": 56.0, "car": 87.7, "truck": 51.9, "bus": 75.4, "train": 69.9, "motorcycle": 57.7, "bicycle": 59.3}}, "latency": 43.08, "fps": 23.21, "params": 27.36, "train_h": 4.48, "groups": {"bonus_val": {"sang": {"all": 60.98, "Mapillary": 60.98}, "chieu": {"all": 64.88, "BDD-like": 49.57, "Mapillary": 66.14, "add_B": 64.34, "m33 (AI)": 71.6}, "toi": {"all": 53.56, "m33 (AI)": 63.69, "phu_dark (AI)": 44.29, "phu_night (AI)": 46.61}, "mapillary": {"mapillary": 61.82, "non_mapillary": 56.55}}, "bonus_test": {"sang": {"all": 65.06, "ACDC": 67.37, "IDD-AW": 46.8, "Mapillary": 66.34}, "chieu": {"all": 68.51, "ACDC": 54.86, "BDD-like": 58.73, "IDD-AW": 45.44, "Mapillary": 67.53, "add_B": 59.3, "m33 (AI)": 67.72}, "toi": {"all": 53.63, "ACDC": 52.29, "IDD-AW": 41.84, "NightCity": 50.5, "m33 (AI)": 57.75, "phu_dark (AI)": 41.46, "phu_night (AI)": 43.98}, "mapillary": {"mapillary": 66.91, "non_mapillary": 59.99}}}, "bdd_dark": 41.99, "curve": [[2000, 51.89], [4000, 53.92], [6000, 54.46], [8000, 55.11], [10000, 55.55], [12000, 55.5], [14000, 55.11], [16000, 55.08], [18000, 55.23], [20000, 55.46]]}, {"id": "segformer_b2__gpu_12g__PHUBNREALS3", "label": "B2 REAL seed 3", "family": "B2", "note": "REAL, seed 3", "minival": 56.26, "test": 61.37, "test_tta": 62.24, "bonus_val": 58.81, "bonus_test": 62.07, "pool_val": 60.46, "pool_test": 63.5, "map_test": 76.1, "map_bonus": 80.02, "per_class": {"minival": {"road": 90.7, "sidewalk": 58.3, "building": 81.3, "wall": 43.0, "fence": 52.3, "pole": 33.1, "traffic light": 24.6, "traffic sign": 46.0, "vegetation": 82.0, "terrain": 42.4, "sky": 93.4, "person": 59.5, "rider": 43.4, "car": 85.5, "truck": 60.3, "bus": 72.8, "train": 0.0, "motorcycle": 54.1, "bicycle": 46.2}, "bonus_val": {"road": 93.0, "sidewalk": 55.4, "building": 80.2, "wall": 50.5, "fence": 35.9, "pole": 41.1, "traffic light": 40.7, "traffic sign": 42.0, "vegetation": 77.7, "terrain": 47.9, "sky": 93.7, "person": 48.2, "rider": 54.1, "car": 80.0, "truck": 45.1, "bus": 51.0, "train": 68.2, "motorcycle": 60.0, "bicycle": 52.4}, "test": {"road": 95.1, "sidewalk": 66.7, "building": 86.0, "wall": 39.2, "fence": 48.8, "pole": 46.9, "traffic light": 55.2, "traffic sign": 47.2, "vegetation": 86.6, "terrain": 50.4, "sky": 95.5, "person": 64.5, "rider": 50.4, "car": 89.3, "truck": 48.7, "bus": 79.8, "train": 0.0, "motorcycle": 54.6, "bicycle": 61.2}, "bonus_test": {"road": 92.7, "sidewalk": 60.2, "building": 81.7, "wall": 45.7, "fence": 42.1, "pole": 44.5, "traffic light": 57.2, "traffic sign": 46.2, "vegetation": 82.9, "terrain": 49.6, "sky": 92.6, "person": 48.8, "rider": 60.3, "car": 83.3, "truck": 49.4, "bus": 62.0, "train": 66.7, "motorcycle": 56.0, "bicycle": 57.5}, "pool_val": {"road": 91.5, "sidewalk": 57.4, "building": 80.9, "wall": 45.3, "fence": 48.4, "pole": 35.6, "traffic light": 30.1, "traffic sign": 44.3, "vegetation": 80.7, "terrain": 43.7, "sky": 93.5, "person": 56.4, "rider": 53.8, "car": 84.1, "truck": 57.9, "bus": 67.2, "train": 66.1, "motorcycle": 59.8, "bicycle": 51.9}, "pool_test": {"road": 93.8, "sidewalk": 62.5, "building": 83.8, "wall": 43.5, "fence": 44.7, "pole": 45.5, "traffic light": 56.6, "traffic sign": 46.4, "vegetation": 84.8, "terrain": 50.0, "sky": 93.9, "person": 55.0, "rider": 60.1, "car": 87.4, "truck": 48.9, "bus": 70.6, "train": 65.4, "motorcycle": 55.9, "bicycle": 57.6}}, "latency": 49.13, "fps": 20.35, "params": 27.36, "train_h": 4.3, "groups": {"bonus_val": {"sang": {"all": 62.3, "Mapillary": 62.3}, "chieu": {"all": 65.46, "BDD-like": 49.63, "Mapillary": 61.25, "add_B": 63.98, "m33 (AI)": 68.15}, "toi": {"all": 49.89, "m33 (AI)": 57.49, "phu_dark (AI)": 42.83, "phu_night (AI)": 44.7}, "mapillary": {"mapillary": 63.08, "non_mapillary": 53.43}}, "bonus_test": {"sang": {"all": 64.93, "ACDC": 62.78, "IDD-AW": 45.79, "Mapillary": 68.08}, "chieu": {"all": 68.19, "ACDC": 53.72, "BDD-like": 59.09, "IDD-AW": 45.02, "Mapillary": 65.24, "add_B": 61.94, "m33 (AI)": 67.14}, "toi": {"all": 52.11, "ACDC": 51.62, "IDD-AW": 42.22, "NightCity": 46.25, "m33 (AI)": 58.45, "phu_dark (AI)": 40.45, "phu_night (AI)": 41.27}, "mapillary": {"mapillary": 66.94, "non_mapillary": 58.44}}}, "bdd_dark": 41.75, "curve": [[2000, 54.2], [4000, 54.24], [6000, 55.28], [8000, 56.26], [10000, 55.12], [12000, 55.34], [14000, 55.83], [16000, 55.48], [18000, 55.62], [20000, 55.75]]}, {"id": "ensemble__b2_hr", "label": "Ens. B2 PHU + B1 PHUHR", "family": "Ensemble", "note": "trọng số tuned 0.6/0.4", "minival": 58.12, "test": 64.23, "test_tta": null, "bonus_val": null, "bonus_test": null, "pool_val": null, "pool_test": null, "map_test": null, "map_bonus": null, "per_class": {"minival": {"road": 91.4, "sidewalk": 60.4, "building": 82.8, "wall": 47.1, "fence": 54.9, "pole": 37.2, "traffic light": 25.4, "traffic sign": 51.3, "vegetation": 83.0, "terrain": 43.6, "sky": 94.1, "person": 61.0, "rider": 45.4, "car": 87.0, "truck": 66.9, "bus": 73.6, "train": 0.0, "motorcycle": 49.5, "bicycle": 49.8}, "test": {"road": 95.4, "sidewalk": 67.8, "building": 87.7, "wall": 43.7, "fence": 54.5, "pole": 53.6, "traffic light": 57.9, "traffic sign": 57.5, "vegetation": 87.7, "terrain": 51.6, "sky": 96.0, "person": 67.1, "rider": 49.5, "car": 90.7, "truck": 57.2, "bus": 85.3, "train": 0.0, "motorcycle": 57.8, "bicycle": 59.5}}, "latency": null, "fps": null, "params": null, "train_h": null, "groups": {}, "bdd_dark": null, "curve": []}, {"id": "ensemble__b2_phu_real", "label": "Ens. B2 PHU + REAL", "family": "Ensemble", "note": "trọng số tuned 0.6/0.4", "minival": 56.93, "test": 63.82, "test_tta": null, "bonus_val": null, "bonus_test": 61.38, "pool_val": null, "pool_test": 63.35, "map_test": null, "map_bonus": null, "per_class": {"minival": {"road": 91.1, "sidewalk": 60.0, "building": 82.8, "wall": 48.4, "fence": 56.0, "pole": 34.6, "traffic light": 24.7, "traffic sign": 50.2, "vegetation": 82.5, "terrain": 42.5, "sky": 93.6, "person": 58.8, "rider": 39.7, "car": 86.2, "truck": 63.5, "bus": 66.1, "train": 0.0, "motorcycle": 50.7, "bicycle": 50.1}, "test": {"road": 95.5, "sidewalk": 68.8, "building": 87.0, "wall": 41.8, "fence": 53.3, "pole": 49.4, "traffic light": 56.5, "traffic sign": 56.0, "vegetation": 87.0, "terrain": 51.3, "sky": 95.8, "person": 65.6, "rider": 55.3, "car": 90.4, "truck": 57.1, "bus": 83.9, "train": 0.0, "motorcycle": 57.4, "bicycle": 60.4}, "bonus_test": {"road": 92.8, "sidewalk": 60.6, "building": 81.4, "wall": 40.3, "fence": 43.5, "pole": 46.0, "traffic light": 57.4, "traffic sign": 35.8, "vegetation": 83.6, "terrain": 51.2, "sky": 92.4, "person": 45.1, "rider": 54.6, "car": 83.2, "truck": 58.3, "bus": 70.9, "train": 57.8, "motorcycle": 55.2, "bicycle": 55.9}, "pool_test": {"road": 94.1, "sidewalk": 63.6, "building": 84.1, "wall": 40.8, "fence": 47.4, "pole": 47.3, "traffic light": 57.1, "traffic sign": 40.6, "vegetation": 85.3, "terrain": 51.3, "sky": 94.0, "person": 52.4, "rider": 54.6, "car": 88.1, "truck": 57.5, "bus": 77.3, "train": 56.6, "motorcycle": 55.3, "bicycle": 56.2}}, "latency": null, "fps": null, "params": null, "train_h": null, "groups": {}, "bdd_dark": null, "curve": []}, {"id": "ensemble__b2_real_seeds", "label": "Ens. REAL 3 seed", "family": "Ensemble", "note": "REAL seed 42 + 2 + 3, trọng số tuned", "minival": 56.81, "test": 63.48, "test_tta": null, "bonus_val": null, "bonus_test": 64.5, "pool_val": null, "pool_test": 65.73, "map_test": null, "map_bonus": null, "per_class": {"minival": {"road": 91.0, "sidewalk": 59.5, "building": 82.9, "wall": 47.1, "fence": 57.1, "pole": 34.2, "traffic light": 24.7, "traffic sign": 48.8, "vegetation": 82.4, "terrain": 42.0, "sky": 93.5, "person": 59.4, "rider": 41.5, "car": 86.1, "truck": 60.9, "bus": 67.9, "train": 0.0, "motorcycle": 52.4, "bicycle": 47.9}, "test": {"road": 95.4, "sidewalk": 68.5, "building": 86.9, "wall": 40.5, "fence": 51.5, "pole": 48.6, "traffic light": 56.3, "traffic sign": 53.5, "vegetation": 87.1, "terrain": 50.4, "sky": 95.7, "person": 65.4, "rider": 57.5, "car": 90.0, "truck": 53.7, "bus": 85.5, "train": 0.0, "motorcycle": 57.3, "bicycle": 62.0}, "bonus_test": {"road": 93.6, "sidewalk": 64.7, "building": 82.9, "wall": 43.7, "fence": 45.7, "pole": 46.1, "traffic light": 58.7, "traffic sign": 45.6, "vegetation": 83.9, "terrain": 52.8, "sky": 92.8, "person": 50.4, "rider": 60.8, "car": 84.2, "truck": 56.3, "bus": 70.7, "train": 72.1, "motorcycle": 60.3, "bicycle": 60.4}, "pool_test": {"road": 94.4, "sidewalk": 66.0, "building": 84.9, "wall": 42.7, "fence": 48.0, "pole": 47.1, "traffic light": 58.0, "traffic sign": 47.5, "vegetation": 85.5, "terrain": 51.6, "sky": 94.2, "person": 56.2, "rider": 60.8, "car": 88.2, "truck": 54.4, "bus": 78.0, "train": 70.7, "motorcycle": 60.1, "bicycle": 60.5}}, "latency": null, "fps": null, "params": null, "train_h": null, "groups": {}, "bdd_dark": null, "curve": []}], "pending": [], "counts": {"bonus_val": {"sang": {"Mapillary": 51}, "chieu": {"BDD-like": 6, "add_B": 12, "m33 (AI)": 4, "Mapillary": 1}, "toi": {"m33 (AI)": 31, "phu_dark (AI)": 52, "phu_night (AI)": 60}}, "bonus_test": {"sang": {"ACDC": 103, "IDD-AW": 50, "Mapillary": 179}, "chieu": {"BDD-like": 28, "ACDC": 18, "add_B": 58, "IDD-AW": 36, "m33 (AI)": 44, "Mapillary": 148}, "toi": {"ACDC": 152, "IDD-AW": 16, "NightCity": 34, "m33 (AI)": 22, "phu_dark (AI)": 64, "phu_night (AI)": 44}}}, "generated": "2026-12-13 11:13"};
+const runs = DATA.runs;
+const byId = Object.fromEntries(runs.map(r => [r.id, r]));
+const PICK = "segformer_b2__gpu_12g__PHUBNREAL", REF = "segformer_b2__gpu_12g__PHU";
+const NS = "http://www.w3.org/2000/svg";
+const S1 = "var(--series-1)", S2 = "var(--series-2)", S3 = "var(--series-3)";
+const fmt = (v, d = 2) => v == null ? "—" : v.toFixed(d);
+const sel = r => r.minival != null && r.bonus_val != null ? (r.minival + r.bonus_val) / 2 : null;
+const shiftOf = (r, split, sh) => r.groups[split] ? r.groups[split][sh].all : null;
+const nameOf = r => r.label + (r.id === PICK ? " ★" : "");
+
+function sv(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "style") Object.assign(e.style, v); else if (k === "text") e.textContent = v; else e.setAttribute(k, v);
+  }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function h(tag, attrs, parent) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "text") e.textContent = v; else if (k === "style") Object.assign(e.style, v); else e.setAttribute(k, v);
+  }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const isDark = () => {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+};
+
+// ---- tooltip -------------------------------------------------------------------------------------------------
+const tip = document.getElementById("tip");
+function placeTip(x, y) {
+  const pad = 14, r = tip.getBoundingClientRect();
+  let left = x + pad, top = y + pad;
+  if (left + r.width > innerWidth - 8) left = x - r.width - pad;
+  if (top + r.height > innerHeight - 8) top = y - r.height - pad;
+  tip.style.left = Math.max(4, left) + "px"; tip.style.top = Math.max(4, top) + "px";
+}
+function fillTip(title, rows) {
+  tip.replaceChildren();
+  h("div", {class: "tip-title", text: title}, tip);
+  for (const r of rows) {
+    const row = h("div", {class: "tip-row"}, tip);
+    if (r.color) h("span", {class: "key", style: {background: r.color}}, row);
+    h("b", {text: r.value}, row);
+    if (r.label) h("span", {text: r.label}, row);
+  }
+  tip.hidden = false;
+}
+function bindTip(el, title, rows, lift) {
+  const show = e => { fillTip(title, typeof rows === "function" ? rows() : rows); placeTip(e.clientX, e.clientY); if (lift) lift(true); };
+  el.addEventListener("pointerenter", show);
+  el.addEventListener("pointermove", e => placeTip(e.clientX, e.clientY));
+  el.addEventListener("pointerleave", () => { tip.hidden = true; if (lift) lift(false); });
+  el.addEventListener("focus", () => {
+    const b = el.getBoundingClientRect();
+    fillTip(title, typeof rows === "function" ? rows() : rows); placeTip(b.right, b.top); if (lift) lift(true);
+  });
+  el.addEventListener("blur", () => { tip.hidden = true; if (lift) lift(false); });
+}
+function legend(host, items, line) {
+  host.replaceChildren();
+  for (const it of items) {
+    const s = h("span", {}, host);
+    h("span", {class: line ? "ln" : "sw", style: {background: it.color}}, s);
+    s.append(it.name);
+  }
+}
+
+// ---- scales --------------------------------------------------------------------------------------------------
+function niceDomain(vals, pad = 1) {
+  const v = vals.filter(x => x != null);
+  const lo = Math.min(...v) - pad, hi = Math.max(...v) + pad, span = hi - lo;
+  const step = span <= 12 ? 2 : span <= 30 ? 5 : 10;
+  return [Math.floor(lo / step) * step, Math.ceil(hi / step) * step, step];
+}
+function xTicks(svg, d, x, y0, y1, fmtT) {
+  for (let t = d[0]; t <= d[1] + 1e-9; t += d[2]) {
+    sv("line", {x1: x(t), x2: x(t), y1: y0, y2: y1, style: {stroke: "var(--grid)", strokeWidth: 1}}, svg);
+    sv("text", {x: x(t), y: y1 + 15, "text-anchor": "middle", "font-size": 11, style: {fill: "var(--text-muted)"},
+                text: fmtT ? fmtT(t) : t}, svg);
+  }
+}
+
+// ---- dot plot (rows x 1-2 series) ----------------------------------------------------------------------------
+function dotPlot(host, rows, series, dom) {
+  const W = Math.max(host.clientWidth, 280), labelW = Math.min(180, Math.round(W * 0.4)), rowH = 24;
+  const top = 4, bottom = 24, right = 14, H = top + rows.length * rowH + bottom;
+  const x = v => labelW + (v - dom[0]) / (dom[1] - dom[0]) * (W - labelW - right);
+  const svg = sv("svg", {width: W, height: H, role: "img", "aria-label": series.map(s => s.name).join(", ")});
+  xTicks(svg, dom, x, top, H - bottom);
+  rows.forEach((r, i) => {
+    const cy = top + i * rowH + rowH / 2;
+    if (r.header) {
+      sv("text", {x: 2, y: cy + 4, "font-size": 11, "font-weight": 600, style: {fill: "var(--text-muted)"}, text: r.header}, svg);
+      return;
+    }
+    const hit = sv("rect", {x: 0, y: cy - rowH / 2, width: W, height: rowH, rx: 4, tabindex: 0,
+                            style: {fill: "var(--grid)", fillOpacity: 0}}, svg);
+    sv("text", {x: labelW - 10, y: cy + 4, "text-anchor": "end", "font-size": 12.5, "font-weight": r.pick ? 600 : 400,
+                style: {fill: r.pick ? "var(--text-primary)" : "var(--text-secondary)", pointerEvents: "none"},
+                text: r.label}, svg);
+    const vs = r.vals.map((v, k) => [v, k]).filter(([v]) => v != null);
+    if (vs.length > 1) {
+      const xs = vs.map(([v]) => x(v));
+      sv("line", {x1: Math.min(...xs), x2: Math.max(...xs), y1: cy, y2: cy,
+                  style: {stroke: "var(--axis)", strokeWidth: 2, pointerEvents: "none"}}, svg);
+    }
+    for (const [v, k] of vs)
+      sv("circle", {cx: x(v), cy, r: 5, style: {fill: series[k].color, stroke: "var(--surface-1)", strokeWidth: 2,
+                                                  pointerEvents: "none"}}, svg);
+    bindTip(hit, r.label, series.map((s, k) => ({color: s.color, label: s.name, value: fmt(r.vals[k])})),
+            on => { hit.style.fillOpacity = on ? 0.45 : 0; });
+  });
+  host.replaceChildren(svg);
+}
+
+// ---- heatmap ---------------------------------------------------------------------------------------------------
+const SEQ = ["#cde2fb", "#b7d3f6", "#9ec5f4", "#86b6ef", "#6da7ec", "#5598e7", "#3987e5", "#2a78d6", "#256abf",
+             "#1c5cab", "#184f95", "#104281", "#0d366b"];
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const mix = (a, b, t) => "#" + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, "0")).join("");
+const lum = hex => {
+  const c = rgb(hex).map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const inkOn = hex => lum(hex) > 0.179 ? "#0b0b0b" : "#ffffff";
+function seqColor(v, lo, hi) {
+  const ramp = isDark() ? [...SEQ].reverse().slice(0, 11) : SEQ.slice(0, 11);
+  const t = Math.max(0, Math.min(1, (v - lo) / Math.max(hi - lo, 1e-9)));
+  return ramp[Math.round(t * (ramp.length - 1))];
+}
+function divColor(d, lim) {
+  const dark = isDark();
+  const mid = dark ? "#383835" : "#f0efec", pos = dark ? "#3987e5" : "#256abf", neg = dark ? "#e66767" : "#c63c3b";
+  const t = Math.min(1, Math.abs(d) / lim);
+  return mix(mid, d >= 0 ? pos : neg, Math.round(t * 5) / 5);  // 5 steps per arm
+}
+function heatmap(host, {rows, cols, get, color, fmtv, rowName, colName, boldCol}) {
+  const labelW = 128, headH = 96, cellH = 22, padR = 104;  // padR: room for the last rotated column label
+  const avail = Math.max(host.clientWidth, 300) - labelW - padR;
+  const cellW = Math.max(44, Math.min(96, avail / cols.length));
+  const W = labelW + cellW * cols.length + padR, H = headH + cellH * rows.length + 4;
+  const svg = sv("svg", {width: W, height: H, role: "img"});
+  cols.forEach((c, j) => {
+    const cx = labelW + j * cellW + cellW / 2, cy = headH - 8;
+    sv("text", {x: cx, y: cy, transform: `rotate(-40 ${cx} ${cy})`, "font-size": 11.5,
+                "font-weight": boldCol && boldCol(c) ? 600 : 400,
+                style: {fill: boldCol && boldCol(c) ? "var(--text-primary)" : "var(--text-secondary)"}, text: colName(c)}, svg);
+  });
+  rows.forEach((r, i) => {
+    const y = headH + i * cellH;
+    sv("text", {x: labelW - 8, y: y + cellH / 2 + 4, "text-anchor": "end", "font-size": 12,
+                style: {fill: "var(--text-secondary)"}, text: rowName(r)}, svg);
+    cols.forEach((c, j) => {
+      const v = get(r, c), x = labelW + j * cellW;
+      if (v == null) {
+        sv("text", {x: x + cellW / 2, y: y + cellH / 2 + 4, "text-anchor": "middle", "font-size": 11,
+                    style: {fill: "var(--text-muted)"}, text: "—"}, svg);
+        return;
+      }
+      const col = color(v);
+      const rect = sv("rect", {x: x + 1, y: y + 1, width: cellW - 2, height: cellH - 2, rx: 3, style: {fill: col}}, svg);
+      sv("text", {x: x + cellW / 2, y: y + cellH / 2 + 4, "text-anchor": "middle", "font-size": 11,
+                  style: {fill: inkOn(col), pointerEvents: "none", fontVariantNumeric: "tabular-nums"}, text: fmtv(v)}, svg);
+      bindTip(rect, `${rowName(r)} · ${colName(c)}`, [{value: fmtv(v)}],
+              on => { rect.style.stroke = on ? "var(--text-primary)" : "none"; rect.style.strokeWidth = 1.5; });
+    });
+  });
+  host.replaceChildren(svg);
+}
+
+// ---- scatter ---------------------------------------------------------------------------------------------------
+function scatter(host, pts, xd, yd, xTitle, yTitle) {
+  const W = Math.max(host.clientWidth, 300), H = 300, L = 50, R = 16, T = 10, B = 44;
+  const x = v => L + (v - xd[0]) / (xd[1] - xd[0]) * (W - L - R), y = v => H - B - (v - yd[0]) / (yd[1] - yd[0]) * (H - T - B);
+  const svg = sv("svg", {width: W, height: H, role: "img", "aria-label": yTitle + " theo " + xTitle});
+  xTicks(svg, xd, x, T, H - B);
+  for (let t = yd[0]; t <= yd[1] + 1e-9; t += yd[2]) {
+    sv("line", {x1: L, x2: W - R, y1: y(t), y2: y(t), style: {stroke: "var(--grid)", strokeWidth: 1}}, svg);
+    sv("text", {x: L - 8, y: y(t) + 4, "text-anchor": "end", "font-size": 11, style: {fill: "var(--text-muted)"}, text: t}, svg);
+  }
+  sv("text", {x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle", "font-size": 12, style: {fill: "var(--text-secondary)"}, text: xTitle}, svg);
+  sv("text", {x: 12, y: (T + H - B) / 2, transform: `rotate(-90 12 ${(T + H - B) / 2})`, "text-anchor": "middle",
+              "font-size": 12, style: {fill: "var(--text-secondary)"}, text: yTitle}, svg);
+  for (const p of pts) {
+    const cx = x(p.x), cy = y(p.y);
+    const dot = sv("circle", {cx, cy, r: 5, style: {fill: p.color, stroke: "var(--surface-1)", strokeWidth: 2}}, svg);
+    if (p.direct) sv("text", {x: cx + 10, y: cy + 4, "font-size": 12, "font-weight": 600, style: {fill: "var(--text-primary)"}, text: p.label}, svg);
+    const hit = sv("circle", {cx, cy, r: 12, tabindex: 0, style: {fill: "transparent"}}, svg);
+    bindTip(hit, p.label, [{value: p.y.toFixed(2), label: "mIoU BDD test"}, {value: p.x.toFixed(1) + " ms", label: "mỗi ảnh"}],
+            on => dot.setAttribute("r", on ? 7 : 5));
+  }
+  host.replaceChildren(svg);
+}
+
+// ---- line chart with crosshair ---------------------------------------------------------------------------------
+function lineChart(host, series, xd, yd) {
+  const W = Math.max(host.clientWidth, 300), H = 290, L = 44, R = 16, T = 10, B = 30;
+  const x = v => L + (v - xd[0]) / (xd[1] - xd[0]) * (W - L - R), y = v => H - B - (v - yd[0]) / (yd[1] - yd[0]) * (H - T - B);
+  const svg = sv("svg", {width: W, height: H, role: "img", "aria-label": "mIoU minival theo iter"});
+  xTicks(svg, xd, x, T, H - B, t => (t / 1000) + "k");
+  for (let t = yd[0]; t <= yd[1] + 1e-9; t += yd[2]) {
+    sv("line", {x1: L, x2: W - R, y1: y(t), y2: y(t), style: {stroke: "var(--grid)", strokeWidth: 1}}, svg);
+    sv("text", {x: L - 8, y: y(t) + 4, "text-anchor": "end", "font-size": 11, style: {fill: "var(--text-muted)"}, text: t}, svg);
+  }
+  for (const s of series)
+    sv("path", {d: s.pts.map((p, i) => (i ? "L" : "M") + x(p[0]) + " " + y(p[1])).join(" "),
+                style: {fill: "none", stroke: s.color, strokeWidth: 2, strokeLinejoin: "round", strokeLinecap: "round"}}, svg);
+  const iters = [...new Set(series.flatMap(s => s.pts.map(p => p[0])))].sort((a, b) => a - b);
+  const vline = sv("line", {y1: T, y2: H - B, style: {stroke: "var(--axis)", strokeWidth: 1, visibility: "hidden"}}, svg);
+  const dots = series.map(s => sv("circle", {r: 4, style: {fill: s.color, stroke: "var(--surface-1)", strokeWidth: 2, visibility: "hidden"}}, svg));
+  const ov = sv("rect", {x: L, y: T, width: W - L - R, height: H - T - B, tabindex: 0, style: {fill: "transparent"}}, svg);
+  let cur = iters.length - 1;
+  const show = (k, cx, cy) => {
+    cur = k; const it = iters[k];
+    vline.setAttribute("x1", x(it)); vline.setAttribute("x2", x(it)); vline.style.visibility = "visible";
+    series.forEach((s, j) => {
+      const p = s.pts.find(q => q[0] === it);
+      dots[j].style.visibility = p ? "visible" : "hidden";
+      if (p) { dots[j].setAttribute("cx", x(p[0])); dots[j].setAttribute("cy", y(p[1])); }
+    });
+    fillTip(`iter ${it}`, series.map(s => { const p = s.pts.find(q => q[0] === it); return {color: s.color, label: s.name, value: p ? p[1].toFixed(2) : "—"}; }));
+    placeTip(cx, cy);
+  };
+  const hide = () => { tip.hidden = true; vline.style.visibility = "hidden"; dots.forEach(d => d.style.visibility = "hidden"); };
+  ov.addEventListener("pointermove", e => {
+    const b = ov.getBoundingClientRect(), v = xd[0] + (e.clientX - b.left) / b.width * (xd[1] - xd[0]);
+    let k = 0; iters.forEach((it, i) => { if (Math.abs(it - v) < Math.abs(iters[k] - v)) k = i; });
+    show(k, e.clientX, e.clientY);
+  });
+  ov.addEventListener("pointerleave", hide);
+  ov.addEventListener("focus", () => { const b = ov.getBoundingClientRect(); show(cur, b.right - 160, b.top); });
+  ov.addEventListener("blur", hide);
+  ov.addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault(); const b = ov.getBoundingClientRect();
+    show(Math.max(0, Math.min(iters.length - 1, cur + (e.key === "ArrowRight" ? 1 : -1))), b.right - 160, b.top);
+  });
+  host.replaceChildren(svg);
+}
+
+// ---- sections --------------------------------------------------------------------------------------------------
+function withHeaders(list) {
+  const out = []; let fam = null;
+  for (const r of list) { if (r.family !== fam) { fam = r.family; out.push({header: fam}); } out.push(r); }
+  return out;
+}
+function tiles() {
+  const p = byId[PICK], ref = byId[REF], host = document.getElementById("tiles");
+  host.replaceChildren();
+  const items = [
+    ["BDD test mIoU", p.test, ref.test], ["BDD test + TTA", p.test_tta, ref.test_tta],
+    ["bonus_test mIoU", p.bonus_test, ref.bonus_test], ["Gộp test (BDD + bonus)", p.pool_test, ref.pool_test],
+    ["Ca tối (bonus_test)", shiftOf(p, "bonus_test", "toi"), shiftOf(ref, "bonus_test", "toi")],
+  ];
+  for (const [lab, v, r] of items) {
+    if (v == null || r == null) continue;
+    const t = h("div", {class: "tile"}, host);
+    h("div", {class: "lab", text: lab}, t);
+    h("div", {class: "val", text: fmt(v)}, t);
+    const d = h("div", {class: "delta"}, t), dv = v - r;
+    h("span", {class: dv >= 0 ? "up" : "down", text: (dv >= 0 ? "▲ +" : "▼ ") + dv.toFixed(2)}, d);
+    d.append(" so với B2 PHU");
+  }
+  const t = h("div", {class: "tile"}, host);
+  h("div", {class: "lab", text: "Tốc độ (RTX 3060)"}, t);
+  h("div", {class: "val", text: p.latency.toFixed(0) + " ms"}, t);
+  h("div", {class: "delta", text: `${p.fps.toFixed(0)} FPS · ${p.params.toFixed(1)}M tham số`}, t);
+}
+function coverage() {
+  const n = runs.length, bonus = runs.filter(r => r.bonus_test != null).map(r => r.label);
+  const noBonus = runs.filter(r => r.bonus_test == null).map(r => r.label);
+  let s = `Có. Cả ${n} model (kể cả zero-shot và ensemble) đều đã chấm BDD test (1000 ảnh); model train xong chấm thêm BDD test + TTA. ` +
+          `bonus_test (996 ảnh của team) đã chấm cho ${bonus.length} model: ${bonus.join(", ")}. ` +
+          `Chưa chấm bonus_test: ${noBonus.join(", ")}.`;
+  if (DATA.pending.length) s += ` Đang train, chưa có kết quả: ${DATA.pending.join(", ")}.`;
+  document.getElementById("coverage").textContent = s;
+}
+function chartA() {
+  const series = [{name: "BDD test", color: S1}, {name: "BDD test + TTA", color: S2}];
+  legend(document.getElementById("lgA"), series);
+  const rows = withHeaders(runs).map(r => r.header ? r : {label: nameOf(r), pick: r.id === PICK, vals: [r.test, r.test_tta]});
+  dotPlot(document.getElementById("chA"), rows, series, niceDomain(runs.flatMap(r => [r.test, r.test_tta])));
+}
+function chartB() {
+  const list = runs.filter(r => r.bonus_test != null);
+  const s1 = [{name: "BDD minival", color: S1}, {name: "bonus_val", color: S2}];
+  const s2 = [{name: "BDD test", color: S1}, {name: "bonus_test", color: S2}];
+  const dom = niceDomain(list.flatMap(r => [r.minival, r.bonus_val, r.test, r.bonus_test]));
+  legend(document.getElementById("lgB1"), s1); legend(document.getElementById("lgB2"), s2);
+  const row = (r, a, b) => ({label: nameOf(r), pick: r.id === PICK, vals: [a, b]});
+  dotPlot(document.getElementById("chB1"), list.map(r => row(r, r.minival, r.bonus_val)), s1, dom);
+  dotPlot(document.getElementById("chB2"), list.map(r => row(r, r.test, r.bonus_test)), s2, dom);
+}
+const total = o => Object.values(o).reduce((a, b) => a + b, 0);
+const SPLIT_NAME = {bonus_test: "bonus_test", bonus_val: "bonus_val (validation)"};
+function noData(host) { host.replaceChildren(); h("p", {class: "sub", text: "Chưa có số liệu theo từng ảnh (python _reports/groups/per_image.py <run>)."}, host); }
+function chartC() {
+  const split = document.getElementById("selShiftSplit").value, host = document.getElementById("chC");
+  const n = DATA.counts[split];
+  document.getElementById("subC").textContent =
+    `mIoU (%) theo ca trên ${SPLIT_NAME[split]}: sáng ${total(n.sang)}, chiều ${total(n.chieu)}, tối ${total(n.toi)} ảnh. ` +
+    (split === "bonus_test" ? `"BDD tối" là 42 ảnh BDD test có độ sáng trung bình < 60 (BDD không có nhãn ca). `
+                            : "Validation ít ảnh (chiều chỉ 23) nên dao động mạnh hơn test. ") + "Cùng thang đo giữa các ô.";
+  const list = runs.filter(r => r.groups[split]);
+  if (!list.length) return noData(host);
+  const panels = [["sang", "Sáng"], ["chieu", "Chiều"], ["toi", "Tối"]];
+  if (split === "bonus_test") panels.push(["bdd_dark", "BDD tối (< 60)"]);
+  const get = (r, k) => k === "bdd_dark" ? r.bdd_dark : r.groups[split][k].all;
+  const dom = niceDomain(list.flatMap(r => panels.map(([k]) => get(r, k))));
+  host.replaceChildren();
+  const hosts = panels.map(([k, title]) => {  // lay out every panel before measuring widths
+    const wrap = h("div", {}, host);
+    h("div", {class: "panel-title", text: title}, wrap);
+    return [k, title, h("div", {class: "chart"}, wrap)];
+  });
+  for (const [k, title, ch] of hosts)
+    dotPlot(ch, list.map(r => ({label: nameOf(r), pick: r.id === PICK, vals: [get(r, k)]})), [{name: title + " mIoU", color: S1}], dom);
+}
+const shadeText = () => isDark() ? "Ô càng sáng = càng cao." : "Ô càng đậm = càng cao.";
+function chartD() {
+  document.querySelectorAll(".shade").forEach(e => { e.textContent = shadeText(); });
+  const split = document.getElementById("selSrcSplit").value, sh = document.getElementById("selSrcShift").value;
+  const list = runs.filter(r => r.groups[split]);
+  if (!list.length) { noData(document.getElementById("chD")); return noData(document.getElementById("chD2")); }
+  const n = DATA.counts[split][sh];
+  const cols = Object.keys(n).sort((a, b) => n[b] - n[a]).map(s => [s, `${s} (${n[s]})`]);
+  cols.push(["all", `Cả ca (${total(n)})`]);
+  const get = (r, c) => r.groups[split][sh][c[0]] ?? null;
+  const vals = list.flatMap(r => cols.map(c => get(r, c))).filter(v => v != null);
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  heatmap(document.getElementById("chD"), {rows: list, cols, get, color: v => seqColor(v, lo, hi), fmtv: v => v.toFixed(1),
+          rowName: nameOf, colName: c => c[1]});
+  const nm = ["sang", "chieu", "toi"].reduce((a, s) => a + (DATA.counts[split][s].Mapillary || 0), 0);
+  const nAll = ["sang", "chieu", "toi"].reduce((a, s) => a + total(DATA.counts[split][s]), 0);
+  const mc = [["mapillary", `Ảnh mapillary (${nm})`], ["non_mapillary", `Ảnh khác (${nAll - nm})`]];
+  const gm = (r, c) => r.groups[split].mapillary[c[0]];
+  const mv = list.flatMap(r => mc.map(c => gm(r, c))).filter(v => v != null);
+  heatmap(document.getElementById("chD2"), {rows: list, cols: mc, get: gm,
+          color: v => seqColor(v, Math.min(...mv), Math.max(...mv)), fmtv: v => v.toFixed(1), rowName: nameOf, colName: c => c[1]});
+}
+function chartE() {
+  const split = document.getElementById("selSplit").value, view = document.getElementById("selView").value;
+  const ref = byId[REF].per_class[split];
+  const cols = runs.filter(r => r.per_class[split] && (view === "iou" || r.id !== REF));
+  const classes = Object.keys(ref);
+  const get = (c, r) => {
+    const v = r.per_class[split][c];
+    if (v == null) return null;
+    return view === "iou" ? v : (ref[c] == null ? null : v - ref[c]);
+  };
+  const color = view === "iou" ? v => seqColor(v, 0, 100) : v => divColor(v, 10);
+  const pooledNote = split.startsWith("pool")
+    ? " Gộp = cộng ma trận nhầm lẫn của BDD100K gốc và data của team rồi mới tính IoU (lớp nhiều pixel nặng ký hơn)." : "";
+  document.getElementById("subE").textContent = (view === "iou"
+    ? `IoU (%) mỗi lớp. ${shadeText()} Rê chuột vào ô để xem tên model và lớp.`
+    : "IoU của model trừ IoU của B2 PHU (điểm). Xanh = tốt hơn, đỏ = kém hơn, màu bão hòa ở ±10.") + pooledNote;
+  heatmap(document.getElementById("chE"), {rows: classes, cols, get, color,
+          fmtv: v => view === "iou" ? v.toFixed(1) : (v > 0 ? "+" : "") + v.toFixed(1),
+          rowName: c => c, colName: r => nameOf(r), boldCol: r => r.id === PICK});
+}
+function chartF() {
+  const fams = [["B1", S1], ["B2", S2]];
+  legend(document.getElementById("lgF"), fams.map(([n, c]) => ({name: "SegFormer-" + n, color: c})));
+  const pts = runs.filter(r => r.latency != null && (r.family === "B1" || r.family === "B2"))
+    .map(r => ({x: r.latency, y: r.test, label: nameOf(r), color: r.family === "B1" ? S1 : S2, direct: r.id === PICK}));
+  const xmax = Math.ceil(Math.max(...pts.map(p => p.x)) * 1.15 / 10) * 10;
+  scatter(document.getElementById("chF"), pts, [0, xmax, 10], niceDomain(pts.map(p => p.y)), "ms mỗi ảnh", "mIoU BDD test (%)");
+}
+function chartG() {
+  const pick = [["segformer_b1__gpu_12g__PHUOH", S1], [REF, S2], [PICK, S3]].filter(([id]) => byId[id]);
+  const series = pick.map(([id, c]) => ({name: nameOf(byId[id]), color: c, pts: byId[id].curve.filter(p => p[0] <= 20000)}));
+  legend(document.getElementById("lgG"), series, true);
+  lineChart(document.getElementById("chG"), series, [0, 20000, 4000], niceDomain(series.flatMap(s => s.pts.map(p => p[1])), 0.5));
+}
+function table() {
+  const t = document.getElementById("tbl"); t.replaceChildren();
+  const cols = [["Model", r => nameOf(r), "l"], ["Thay đổi", r => r.note, "l"], ["minival", r => fmt(r.minival)],
+    ["BDD test", r => fmt(r.test)], ["test TTA", r => fmt(r.test_tta)], ["mAP test", r => fmt(r.map_test)],
+    ["bonus_val", r => fmt(r.bonus_val)], ["bonus_test", r => fmt(r.bonus_test)], ["mAP bonus", r => fmt(r.map_bonus)],
+    ["Gộp val", r => fmt(r.pool_val)], ["Gộp test", r => fmt(r.pool_test)], ["Điểm chọn", r => fmt(sel(r))],
+    ["Sáng", r => fmt(shiftOf(r, "bonus_test", "sang"), 1)], ["Chiều", r => fmt(shiftOf(r, "bonus_test", "chieu"), 1)],
+    ["Tối", r => fmt(shiftOf(r, "bonus_test", "toi"), 1)], ["ms/ảnh", r => fmt(r.latency, 1)], ["Tham số (M)", r => fmt(r.params, 1)],
+    ["Train (h)", r => fmt(r.train_h, 2)]];
+  const hr = h("tr", {}, h("thead", {}, t));
+  for (const [n, , a] of cols) h("th", {class: a || "", text: n}, hr);
+  const tb = h("tbody", {}, t);
+  for (const r of withHeaders(runs)) {
+    const tr = h("tr", {class: r.id === PICK ? "pick" : ""}, tb);
+    if (r.header) { h("td", {class: "l grp", colspan: cols.length, text: r.header}, tr); continue; }
+    for (const [, f, a] of cols) h("td", {class: a || "", text: f(r)}, tr);
+  }
+}
+function renderAll() {
+  tiles(); coverage(); chartA(); chartB(); chartC(); chartD(); chartE(); chartF(); chartG(); table();
+}
+document.getElementById("gen").textContent =
+  `Cập nhật ${DATA.generated} · ${runs.length} model · số liệu từ results/ và eval nhóm trong _reports/groups/`;
+document.getElementById("selSplit").addEventListener("change", chartE);
+document.getElementById("selShiftSplit").addEventListener("change", chartC);
+document.getElementById("selSrcSplit").addEventListener("change", chartD);
+document.getElementById("selSrcShift").addEventListener("change", chartD);
+document.getElementById("selView").addEventListener("change", chartE);
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(renderAll, 150); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+renderAll();
+</script>
+</body>
+</html>

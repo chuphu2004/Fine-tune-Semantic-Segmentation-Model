@@ -1,0 +1,11 @@
+run,dataset,steps,best_step,minival_plain_pct,minival_selected_pct,test_plain_pct,test_selected_pct
+Zero-shot,BDD100K v0,,,49.3671,,56.1476,
+SegMAN-S v1,BDD100K v0,10500,8000,57.3375,,64.2534,
+Zero-shot,Trước QC,,,50.9560,,57.8520,
+CE trước QC,Trước QC,7000,7000,60.9762,,65.3877,
+Zero-shot,QC1211,,,50.9600,,57.5500,
+Run 1,QC1211,7000,7000,59.6965,61.5816,65.2234,67.1385
+Run 2,QC1211,8064,8064,60.8085,,,
+Run 3,QC1211,11520,9216,61.4328,62.7019,,
+Run 4,QC1211,11520,11520,61.9426,62.9991,,67.8396
+Run 5,QC1211,11520,10368,61.8551,63.0420,,67.9214

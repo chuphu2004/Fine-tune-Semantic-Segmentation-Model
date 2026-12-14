@@ -1,0 +1,17 @@
+# Cấu hình v5 Stage 2 (Mức 1):
+# - Fine-tune ngắn (4 epoch) trên BDD100K gốc với CE + Lovász-Softmax (0.5/0.5)
+#   để tối ưu trực tiếp IoU ở biên các lớp nhầm (wall<->building, truck<->car, rider<->2-bánh)
+# - Giữ EMA (0.999) + LR thấp Cosine
+arch: segformer
+name: segformer_b0
+init: cityscapes
+hf_id: nvidia/segformer-b0-finetuned-cityscapes-1024-1024
+lr: 0.000015
+weight_decay: 0.01
+head_lr_mult: 4
+loss: ce_lovasz
+lovasz_weight: 0.50
+lr_schedule: cosine
+min_lr_ratio: 0.10
+warmup_iters: 200
+ema_decay: 0.999

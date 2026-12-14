@@ -1,0 +1,16 @@
+# Cấu hình Stage 2 (v6/v7):
+# - Quay về 0.75 CE + 0.25 Soft Dice + EMA (0.999) thay cho Lovász 0.50
+#   để giữ trọn nhóm lớp 2-bánh/người (bicycle, rider, motorcycle, person) trong khi adapt về BDD100K gốc
+arch: segformer
+name: segformer_b0
+init: cityscapes
+hf_id: nvidia/segformer-b0-finetuned-cityscapes-1024-1024
+lr: 0.000015
+weight_decay: 0.01
+head_lr_mult: 4
+loss: ce_dice
+dice_weight: 0.25
+lr_schedule: cosine
+min_lr_ratio: 0.10
+warmup_iters: 200
+ema_decay: 0.999

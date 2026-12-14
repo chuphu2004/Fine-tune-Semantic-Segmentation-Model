@@ -1,0 +1,12 @@
+# data_v2: data_v1 (8.900 ảnh) + ảnh Active Learning (SAM + v2 prelabel) từ BDD100K 100K.
+# minival (500), test (1.000) và vis_ids (24) giữ nguyên 100% của data_v0.
+data_root: bdd100k_seg/bdd100k/seg
+extra_data_root: external_data/external_v2
+img_dir: images
+mask_dir: labels
+mask_suffix: _train_id.png
+splits_dir: splits
+train_split: train_v2
+orig_size: [720, 1280]   # H, W
+mean: [0.485, 0.456, 0.406]
+std: [0.229, 0.224, 0.225]

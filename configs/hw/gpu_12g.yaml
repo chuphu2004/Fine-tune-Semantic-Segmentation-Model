@@ -1,0 +1,13 @@
+# pipeline.md §3, profile gpu_12g (RTX 3060 12 GB: Ampere -> bf16)
+name: gpu_12g
+precision: bf16                 # bf16 | fp16 (GradScaler) | fp32
+base_short: 512
+eval_short: null                # null = base_short
+crop_size: [512, 1024]          # H, W
+batch_size: 4
+accum: 2                        # effective batch 8 for everyone
+num_workers: 4
+time_budget_hours: 10
+max_iters: 20000
+eval_interval: 2000
+ckpt_root: checkpoints          # local, gitignored; upload best.pt to the shared Drive when done

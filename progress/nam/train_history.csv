@@ -1,0 +1,2 @@
+date,run_name,commit,model,data_version,change_vs_prev,total_iters,train_hours,miou_minival,miou_test,miou_test_tta,map_test,delta_vs_baseline,status
+2026-12-06,segman_s__colab_t4__NAM,7f16f9e39119789af496110f1a0e1cb730f9b6c7,segman_s,data_v0,"SegMAN-S Cityscapes fine-tune on BDD100K data_v0, CE and FP16 on Tesla T4",10500,4.95,0.5734,0.6425,,0.8006,+0.0810,done

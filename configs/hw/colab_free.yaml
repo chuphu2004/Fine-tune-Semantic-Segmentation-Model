@@ -1,0 +1,12 @@
+name: colab_free
+precision: fp16
+base_short: 512
+crop_size: [512, 512]
+batch_size: 4
+accum: 2
+eval_batch_size: 2
+num_workers: 2
+epochs: 10  # Đổi thành 20 nếu muốn train 20 epoch cho mỗi cấu hình.
+max_iters: 20000  # Trần khi bỏ epochs và để code ước lượng theo ngân sách giờ.
+time_budget_hours: 6
+eval_interval: 2500

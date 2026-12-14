@@ -1,0 +1,16 @@
+# Tinh chỉnh v2 trên data_v1:
+# - Hàm loss CE + Multi-class Soft Dice (0.75 CE + 0.25 Dice trên các lớp hiện diện)
+# - Giảm head_lr_mult xuống 4 để giữ trọng số pretrained 19 lớp Cityscapes (không đè âm lớp hiếm)
+# - Lịch giảm LR Cosine mượt hơn Linear ở cuối chu kỳ train
+arch: segformer
+name: segformer_b0
+init: cityscapes
+hf_id: nvidia/segformer-b0-finetuned-cityscapes-1024-1024
+lr: 0.00006
+weight_decay: 0.01
+head_lr_mult: 4
+loss: ce_dice
+dice_weight: 0.25
+lr_schedule: cosine
+min_lr_ratio: 0.05
+warmup_iters: 1000

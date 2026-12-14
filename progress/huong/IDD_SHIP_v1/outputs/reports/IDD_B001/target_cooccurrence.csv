@@ -1,0 +1,5 @@
+class,traffic_light,rider,motorcycle,bicycle
+traffic_light,10,9,9,1
+rider,9,38,37,10
+motorcycle,9,37,38,10
+bicycle,1,10,10,11

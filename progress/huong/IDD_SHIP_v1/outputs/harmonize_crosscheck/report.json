@@ -1,0 +1,427 @@
+[
+  {
+    "annotation": "396183_gtFine_polygons.json",
+    "size": [
+      1280,
+      964
+    ],
+    "strict_native_eq_official_id": true,
+    "strict_bdd_eq_official_csTrainId": true,
+    "production_vs_official_diff_px": 0,
+    "production_diff_by_official_label": {},
+    "ambiguous_pixel_fraction": 0.085,
+    "skips": {},
+    "unknown_labels": {},
+    "out_image": [
+      1280,
+      720
+    ],
+    "out_mask": [
+      1280,
+      720
+    ],
+    "mask_values": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      17,
+      255
+    ],
+    "values_valid": true,
+    "letterbox": {
+      "scale": 0.7468879668049793,
+      "new_size": [
+        956,
+        720
+      ],
+      "pad_ltrb": [
+        162,
+        0,
+        162,
+        0
+      ],
+      "vanished_train_ids": [],
+      "new_train_ids": []
+    }
+  },
+  {
+    "annotation": "855363_gtFine_polygons.json",
+    "size": [
+      1280,
+      964
+    ],
+    "strict_native_eq_official_id": true,
+    "strict_bdd_eq_official_csTrainId": true,
+    "production_vs_official_diff_px": 0,
+    "production_diff_by_official_label": {},
+    "ambiguous_pixel_fraction": 0.121,
+    "skips": {},
+    "unknown_labels": {},
+    "out_image": [
+      1280,
+      720
+    ],
+    "out_mask": [
+      1280,
+      720
+    ],
+    "mask_values": [
+      0,
+      3,
+      5,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      17,
+      255
+    ],
+    "values_valid": true,
+    "letterbox": {
+      "scale": 0.7468879668049793,
+      "new_size": [
+        956,
+        720
+      ],
+      "pad_ltrb": [
+        162,
+        0,
+        162,
+        0
+      ],
+      "vanished_train_ids": [],
+      "new_train_ids": []
+    }
+  },
+  {
+    "annotation": "115984_gtFine_polygons.json",
+    "size": [
+      1920,
+      1080
+    ],
+    "strict_native_eq_official_id": true,
+    "strict_bdd_eq_official_csTrainId": true,
+    "production_vs_official_diff_px": 0,
+    "production_diff_by_official_label": {},
+    "ambiguous_pixel_fraction": 0.0195,
+    "skips": {},
+    "unknown_labels": {},
+    "out_image": [
+      1280,
+      720
+    ],
+    "out_mask": [
+      1280,
+      720
+    ],
+    "mask_values": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      255
+    ],
+    "values_valid": true,
+    "letterbox": {
+      "scale": 0.6666666666666666,
+      "new_size": [
+        1280,
+        720
+      ],
+      "pad_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "vanished_train_ids": [],
+      "new_train_ids": []
+    }
+  },
+  {
+    "annotation": "007208_gtFine_polygons.json",
+    "size": [
+      1280,
+      720
+    ],
+    "strict_native_eq_official_id": true,
+    "strict_bdd_eq_official_csTrainId": true,
+    "production_vs_official_diff_px": 0,
+    "production_diff_by_official_label": {},
+    "ambiguous_pixel_fraction": 0.1154,
+    "skips": {},
+    "unknown_labels": {},
+    "out_image": [
+      1280,
+      720
+    ],
+    "out_mask": [
+      1280,
+      720
+    ],
+    "mask_values": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      8,
+      10,
+      11,
+      12,
+      13,
+      15,
+      17,
+      255
+    ],
+    "values_valid": true,
+    "letterbox": {
+      "scale": 1.0,
+      "new_size": [
+        1280,
+        720
+      ],
+      "pad_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "vanished_train_ids": [],
+      "new_train_ids": []
+    }
+  },
+  {
+    "annotation": "346341_gtFine_polygons.json",
+    "size": [
+      1920,
+      1080
+    ],
+    "strict_native_eq_official_id": true,
+    "strict_bdd_eq_official_csTrainId": true,
+    "production_vs_official_diff_px": 0,
+    "production_diff_by_official_label": {},
+    "ambiguous_pixel_fraction": 0.2142,
+    "skips": {},
+    "unknown_labels": {},
+    "out_image": [
+      1280,
+      720
+    ],
+    "out_mask": [
+      1280,
+      720
+    ],
+    "mask_values": [
+      0,
+      2,
+      5,
+      6,
+      7,
+      8,
+      10,
+      12,
+      13,
+      14,
+      15,
+      17,
+      255
+    ],
+    "values_valid": true,
+    "letterbox": {
+      "scale": 0.6666666666666666,
+      "new_size": [
+        1280,
+        720
+      ],
+      "pad_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "vanished_train_ids": [],
+      "new_train_ids": []
+    }
+  },
+  {
+    "annotation": "795865_gtFine_polygons.json",
+    "size": [
+      1920,
+      1080
+    ],
+    "strict_native_eq_official_id": true,
+    "strict_bdd_eq_official_csTrainId": true,
+    "production_vs_official_diff_px": 0,
+    "production_diff_by_official_label": {},
+    "ambiguous_pixel_fraction": 0.2726,
+    "skips": {},
+    "unknown_labels": {},
+    "out_image": [
+      1280,
+      720
+    ],
+    "out_mask": [
+      1280,
+      720
+    ],
+    "mask_values": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      8,
+      10,
+      11,
+      12,
+      13,
+      15,
+      17,
+      255
+    ],
+    "values_valid": true,
+    "letterbox": {
+      "scale": 0.6666666666666666,
+      "new_size": [
+        1280,
+        720
+      ],
+      "pad_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "vanished_train_ids": [],
+      "new_train_ids": []
+    }
+  },
+  {
+    "annotation": "124156_gtFine_polygons.json",
+    "size": [
+      1920,
+      1080
+    ],
+    "strict_native_eq_official_id": true,
+    "strict_bdd_eq_official_csTrainId": true,
+    "production_vs_official_diff_px": 0,
+    "production_diff_by_official_label": {},
+    "ambiguous_pixel_fraction": 0.5719,
+    "skips": {},
+    "unknown_labels": {},
+    "out_image": [
+      1280,
+      720
+    ],
+    "out_mask": [
+      1280,
+      720
+    ],
+    "mask_values": [
+      2,
+      3,
+      5,
+      8,
+      10,
+      11,
+      13,
+      17,
+      18,
+      255
+    ],
+    "values_valid": true,
+    "letterbox": {
+      "scale": 0.6666666666666666,
+      "new_size": [
+        1280,
+        720
+      ],
+      "pad_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "vanished_train_ids": [],
+      "new_train_ids": []
+    }
+  },
+  {
+    "annotation": "475862_gtFine_polygons.json",
+    "size": [
+      1920,
+      1080
+    ],
+    "strict_native_eq_official_id": true,
+    "strict_bdd_eq_official_csTrainId": true,
+    "production_vs_official_diff_px": 0,
+    "production_diff_by_official_label": {},
+    "ambiguous_pixel_fraction": 0.0747,
+    "skips": {},
+    "unknown_labels": {},
+    "out_image": [
+      1280,
+      720
+    ],
+    "out_mask": [
+      1280,
+      720
+    ],
+    "mask_values": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      15,
+      17,
+      255
+    ],
+    "values_valid": true,
+    "letterbox": {
+      "scale": 0.6666666666666666,
+      "new_size": [
+        1280,
+        720
+      ],
+      "pad_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "vanished_train_ids": [],
+      "new_train_ids": []
+    }
+  }
+]

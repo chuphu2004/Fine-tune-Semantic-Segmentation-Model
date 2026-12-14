@@ -1,0 +1,37 @@
+{
+  "baseline_source": "results/segformer_b1__zeroshot",
+  "baseline_metrics_git_commit": "09d6200536bbae4badfe12599b45f65c7e1fc33c",
+  "baseline_inference_rerun": false,
+  "metrics_recomputed_from_saved_confusion_and_ap_histogram": true,
+  "gt_pixel_counts_match_attachment_for_19_of_19_minival_classes": true,
+  "frozen_split_sha256_lf": {
+    "train": "0d17349eb7f41835a0cf2f7073849a748a8957a27c7120f15b191a185ba1477f",
+    "minival": "4a1796091673343a0356c7b1d8aa42ee0a7e5df0574a1873675bca290ca06f5a",
+    "test": "eab0cc40f24ed0957fdee113c464118bdb5b34a331007b9d9b09833f8b60691f"
+  },
+  "input_zip_sha256": "81fd6c6a71b6e938f723f44f9d14e6d5660e9139cdb3088c50ef0139311a5190",
+  "local_mask_availability": {
+    "train": {
+      "from_frozen_split": 6500,
+      "available": 6497,
+      "missing": [
+        "ff1e4d6d-f4d85cfd",
+        "ff3d3536-04986e25",
+        "ff3da814-c3463a43"
+      ],
+      "local_valid_pixels": 4870759993,
+      "archive_valid_pixels": 4873265856
+    },
+    "minival": {
+      "from_frozen_split": 500,
+      "available": 499,
+      "missing": [
+        "fee92217-63b3f87f"
+      ],
+      "local_valid_pixels": 369319422,
+      "archive_valid_pixels": 370240482
+    }
+  },
+  "all_pilot_images_decoded": true,
+  "all_pilot_masks_have_valid_train_ids_and_expected_pixel_count": true
+}

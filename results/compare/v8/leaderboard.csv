@@ -1,0 +1,4 @@
+run_name,model,init,hw,loss,total_iters,train_images,miou_minival,miou_test,delta_vs_baseline,train_hours,miou_test_tta,map_test,owner
+segformer_b0__kaggle_zeroshot,segformer_b0,cityscapes,colab_free,,0,0,0.36953922968459685,0.44312004928505916,0.0,,,0.5935285336457026,VANH
+segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2,segformer_b0,cityscapes,kaggle_t4_v8,ce_dice,26078,8017,0.5324650203564932,0.5926423228478369,0.14952227356277775,3.9065884006733333,0.5982311641521337,0.7583917972635162,VANH
+segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2__adapt_blv_e5,segformer_b0,cityscapes,kaggle_t4_v8,ce_dice,4065,6500,0.5323074714611141,0.5965716388237865,0.15345158953872734,0.5995152091911228,0.6020488627683075,0.7595082266115304,VANH

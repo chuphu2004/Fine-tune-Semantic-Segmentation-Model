@@ -1,0 +1,58 @@
+source_id: idd_segmentation
+name: IDD Segmentation
+output_id: idd
+archive: ../../idd-segmentation.tar.gz
+extracted_root: null
+format: cityscapes_polygon_json
+splits:
+  train:
+    images: IDD_Segmentation/leftImg8bit/train
+    annotations: IDD_Segmentation/gtFine/train
+  val:
+    images: IDD_Segmentation/leftImg8bit/val
+    annotations: IDD_Segmentation/gtFine/val
+  test:
+    images: IDD_Segmentation/leftImg8bit/test
+    annotations: null
+pairing:
+  image_suffix: _leftImg8bit.png
+  annotation_suffix: _gtFine_polygons.json
+annotation:
+  object_path: objects
+  class_field: label
+  polygon_field: polygon
+  deleted_field: deleted
+  exclude_if_deleted: true
+  verified_field: verified
+  draw_field: draw
+  exclude_if_not_drawable: true
+  note: >-
+    Annotation-level profiling (polygon_annotation) is supported without rasterization.
+    Polygon rasterization and overlap precedence must be specified before any pixel-level
+    profiling or mask generation (D-008).
+target_mapping:
+  traffic_light:
+    source_label: traffic light
+    source_numeric_id: null
+    bdd_reference_train_id: 6
+  rider:
+    source_label: rider
+    source_numeric_id: null
+    bdd_reference_train_id: 12
+  motorcycle:
+    source_label: motorcycle
+    source_numeric_id: null
+    bdd_reference_train_id: 17
+  bicycle:
+    source_label: bicycle
+    source_numeric_id: null
+    bdd_reference_train_id: 18
+policy:
+  source_immutable: true
+  profile_splits: [train]
+  val_test_requires_approval: true
+  use_ground_truth_only: true
+  safe_extract_required: true
+license:
+  status: unresolved
+  note: No license metadata found in archive; obtain authoritative terms before use.

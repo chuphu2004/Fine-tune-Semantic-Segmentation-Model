@@ -1,0 +1,42 @@
+{
+  "miou": 0.5852244852314342,
+  "pixel_acc": 0.8876381874554028,
+  "macc": 0.6842787398036704,
+  "per_class": {
+    "road": 0.8803493890212756,
+    "sidewalk": 0.43876093812530975,
+    "building": 0.7947866846756407,
+    "wall": 0.34352352787748747,
+    "fence": 0.3769447413309678,
+    "pole": 0.4671080136307151,
+    "traffic light": 0.5868404529031815,
+    "traffic sign": 0.411723113797711,
+    "vegetation": 0.8338378632891977,
+    "terrain": 0.4636231440850387,
+    "sky": 0.9112257540280724,
+    "person": 0.5235745148966037,
+    "rider": 0.586618318602767,
+    "car": 0.8108096529697008,
+    "truck": 0.4387992192191112,
+    "bus": 0.5727571839445136,
+    "train": 0.549889940703732,
+    "motorcycle": 0.5149605579650104,
+    "bicycle": 0.6131322083312146
+  },
+  "nan_classes": [],
+  "n_images": 888,
+  "eval_res": [
+    720,
+    1280
+  ],
+  "tta": false,
+  "scales": [
+    1.0
+  ],
+  "eval_set": "bonus_test_clean",
+  "split_sha256": "a6602f6f7c07d4abe8a2b46aaf73481466e42d123280042b4e7e8ad17263976c",
+  "ckpt": "best.pt",
+  "iter": 26078,
+  "device": "RTX 4050 Laptop, fp16, local",
+  "excluded": "108 phu_dark/phu_night images redrawn from BDD100K train"
+}

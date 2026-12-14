@@ -1,0 +1,11 @@
+{
+  "written_at": "2026-12-13T00:51:04.093426+00:00",
+  "criterion": "minival mIoU, chosen before any V8 test evaluation",
+  "v8_minival": {
+    "segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2": 0.5324650203564932,
+    "segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2__adapt_blv_e5": 0.5323074714611141
+  },
+  "v8_best_run": "segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2",
+  "v6_s2_minival": 0.5282828116757159,
+  "submit": "segformer_b0__kaggle_vanh_v8_blv_e26_b4_a2"
+}

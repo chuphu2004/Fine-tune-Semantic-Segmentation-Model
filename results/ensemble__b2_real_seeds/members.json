@@ -1,0 +1,81 @@
+{
+ "members": {
+  "runs": [
+   "segformer_b2__gpu_12g__PHUBNREAL",
+   "segformer_b2__gpu_12g__PHUBNREALS2",
+   "segformer_b2__gpu_12g__PHUBNREALS3"
+  ],
+  "weights_equal": [
+   0.3333333333333333,
+   0.3333333333333333,
+   0.3333333333333333
+  ],
+  "weights_tuned": [
+   0.4,
+   0.4,
+   0.2
+  ],
+  "tune": {
+   "split": "minival",
+   "images": 200,
+   "res": [
+    360,
+    640
+   ],
+   "method": "grid simplex step 0.1 (66 candidates)",
+   "miou": 0.5815693413380024
+  }
+ },
+ "leave_one_out_test": {
+  "segformer_b2__gpu_12g__PHUBNREAL": {
+   "weights": [
+    0.0,
+    0.6666666666666666,
+    0.3333333333333333
+   ],
+   "miou": 0.6265657987753817
+  },
+  "segformer_b2__gpu_12g__PHUBNREALS2": {
+   "weights": [
+    0.6666666666666666,
+    0.0,
+    0.3333333333333333
+   ],
+   "miou": 0.6328974797763807
+  },
+  "segformer_b2__gpu_12g__PHUBNREALS3": {
+   "weights": [
+    0.5,
+    0.5,
+    0.0
+   ],
+   "miou": 0.6325472017090811
+  }
+ },
+ "leave_one_out_bonus_test": {
+  "segformer_b2__gpu_12g__PHUBNREAL": {
+   "weights": [
+    0.0,
+    0.6666666666666666,
+    0.3333333333333333
+   ],
+   "miou": 0.6344948464249033
+  },
+  "segformer_b2__gpu_12g__PHUBNREALS2": {
+   "weights": [
+    0.6666666666666666,
+    0.0,
+    0.3333333333333333
+   ],
+   "miou": 0.6454651893455847
+  },
+  "segformer_b2__gpu_12g__PHUBNREALS3": {
+   "weights": [
+    0.5,
+    0.5,
+    0.0
+   ],
+   "miou": 0.6433667035444328
+  }
+ }
+}

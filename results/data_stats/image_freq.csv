@@ -1,0 +1,20 @@
+class,images,percent_of_images
+road,6387,98.26
+sidewalk,4339,66.75
+building,5750,88.46
+wall,998,15.35
+fence,2002,30.8
+pole,6172,94.95
+traffic light,3071,47.25
+traffic sign,4904,75.45
+vegetation,5967,91.8
+terrain,2370,36.46
+sky,6173,94.97
+person,2272,34.95
+rider,335,5.15
+car,6336,97.48
+truck,1975,30.38
+bus,987,15.18
+train,45,0.69
+motorcycle,246,3.78
+bicycle,419,6.45

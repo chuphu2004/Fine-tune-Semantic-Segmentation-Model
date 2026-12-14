@@ -1,0 +1,18 @@
+# Cấu hình v7 Stage 1 (OHEM CE + Soft Dice + EMA):
+# - OHEM CE (thresh=0.7, min_kept=100k pixel khó/batch) tập trung gradient vào biên wall/building, truck/car, pole/building
+# - Kết hợp 0.25 Soft Dice + EMA 0.999 + Cosine LR
+arch: segformer
+name: segformer_b0
+init: cityscapes
+hf_id: nvidia/segformer-b0-finetuned-cityscapes-1024-1024
+lr: 0.00006
+weight_decay: 0.01
+head_lr_mult: 4
+loss: ohem_ce_dice
+dice_weight: 0.25
+ohem_thresh: 0.7
+ohem_min_kept: 100000
+lr_schedule: cosine
+min_lr_ratio: 0.05
+warmup_iters: 1000
+ema_decay: 0.999

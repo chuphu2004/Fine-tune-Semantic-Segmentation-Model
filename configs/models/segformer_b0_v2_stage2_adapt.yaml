@@ -1,0 +1,14 @@
+# Fine-tune giai đoạn 2 (Domain Adaptation) cho cấu hình v2:
+# Chạy 4 epoch trên BDD100K gốc với CE + Soft Dice, LR thấp (1.5e-5, head×4) và Cosine decay.
+arch: segformer
+name: segformer_b0
+init: cityscapes
+hf_id: nvidia/segformer-b0-finetuned-cityscapes-1024-1024
+lr: 0.000015
+weight_decay: 0.01
+head_lr_mult: 4
+loss: ce_dice
+dice_weight: 0.25
+lr_schedule: cosine
+min_lr_ratio: 0.10
+warmup_iters: 200

@@ -1,0 +1,21 @@
+{
+  "road": 1.0,
+  "sidewalk": 1.0,
+  "building": 1.0,
+  "wall": 1.0,
+  "fence": 1.0,
+  "pole": 1.0,
+  "traffic light": 2.5,
+  "traffic sign": 1.0,
+  "vegetation": 1.0,
+  "terrain": 1.0,
+  "sky": 1.0,
+  "person": 1.0,
+  "rider": 2.0,
+  "car": 1.0,
+  "truck": 1.0,
+  "bus": 1.0,
+  "train": 3.0,
+  "motorcycle": 1.5,
+  "bicycle": 2.0
+}

@@ -1,0 +1,17 @@
+{
+ "scanned": 123287,
+ "rej_nd_license": 39836,
+ "rej_not_street": 41864,
+ "rej_not_landscape_or_small": 33851,
+ "candidate": 5669,
+ "rej_no_target": 1447,
+ "rej_labeled<60%": 620,
+ "post_staged": 240,
+ "post_staged_nightcap": 144,
+ "post_staged_night_confirmed": 106,
+ "post_rej_grayscale": 7,
+ "post_rej_upscale>2.25": 3,
+ "post_rej_near_dup": 1,
+ "post_skip_nightcap_quota": 138,
+ "picked_for_download": 466
+}

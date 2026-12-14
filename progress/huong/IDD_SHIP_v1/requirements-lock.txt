@@ -1,0 +1,21 @@
+# Exact versions installed in the interpreter documented as the one used to generate
+# IDD_B001 and IDD_B002: CPython 3.12.4, macOS 14.8.7 arm64.
+# The batch metadata does NOT record versions; evidence and certainty level: ENVIRONMENT.md section 2.
+#
+# Scope: runtime dependency closure of numpy, Pillow, PyYAML and matplotlib only
+# (matplotlib is needed for charts only). Unrelated packages in the source venv are omitted.
+# Wheel hashes were not captured, so --require-hashes is not used.
+#
+# Install: python3.12 -m venv .venv && .venv/bin/pip install -r requirements-lock.txt
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+numpy==2.5.5
+packaging==26.4
+pillow==13.0.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+PyYAML==6.0.4
+tzdata==2026.6
