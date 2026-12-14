@@ -33,6 +33,23 @@ def main():
         if not (d / "config.yaml").exists():
             continue
         cfg = load_yaml(d / "config.yaml")
+        # Vanh's B0 runs store total_iters at the top level and wall time in JSON.
+        if "model_key" not in cfg and cfg["model"].get("name") == "segformer_b0":
+            summary = d / "train_summary.json"
+            hours = 0 if cfg.get("pretrained_only") else ""
+            if summary.exists():
+                seconds = json.loads(summary.read_text(encoding="utf-8")).get("train_seconds")
+                if seconds is not None:
+                    hours = round(seconds / 3600, 2)
+            rows.append({
+                "run_name": d.name, "model": cfg["model"]["name"], "init": cfg["model"].get("init", ""),
+                "hw": "-" if cfg.get("pretrained_only") else cfg["hw"]["name"],
+                "total_iters": cfg.get("total_iters") or 0, "train_hours": hours,
+                "miou_minival": miou(d, "minival"), "miou_test": miou(d, "test"),
+                "miou_test_tta": miou(d, "test_tta"), "map_test": miou(d, "test", "map"),
+                "owner": "VANH",
+            })
+            continue
         parts = d.name.split("__")
         rows.append({"run_name": d.name, "model": cfg["model_key"], "init": cfg["model"].get("init", ""),
                      "hw": "-" if cfg.get("pretrained_only") or cfg.get("ensemble") else cfg["hw"]["name"],
@@ -44,7 +61,7 @@ def main():
     for r in rows:
         r["delta_vs_baseline"] = round(r["miou_test"] - base, 4) if r["miou_test"] != "" and base != "" else ""
     with open(ROOT / "results/leaderboard.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, COLUMNS)
+        w = csv.DictWriter(f, COLUMNS, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     for r in rows:

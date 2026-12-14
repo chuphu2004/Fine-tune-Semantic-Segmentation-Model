@@ -1,0 +1,7 @@
+# Colab đã có PyTorch CUDA. Dùng torch >= 2.6 để mở checkpoint NVIDIA dạng .bin.
+transformers==4.57.6
+numpy>=1.26,<3
+Pillow>=10,<13
+PyYAML>=6,<7
+matplotlib>=3.8,<4
+ijson>=3.2,<4

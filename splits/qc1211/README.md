@@ -20,3 +20,7 @@ Phần bổ sung đã đồng bộ theo Phú ngày 11/12. Cả 3.929 mask trong 
 - Các tệp `../train.txt`, `../minival.txt` và `../test.txt` giữ nguyên danh sách BDD100K gốc.
 - Với QC1211, lọc `dataset_pairs.csv` theo cột `split`. Cột `source` cho biết nguồn của từng cặp. Dùng `image_path` và `mask_path` trong cùng một dòng.
 - Tách theo `time_group` trên 996 ảnh test bổ sung để đối chiếu [kết quả theo buổi](../../progress/nam/runs/run5/test_by_time.csv). Mỗi buổi có 332 ảnh.
+
+## Đối chiếu với tệp trong kho
+
+[Tra cứu 3.929 cặp bổ sung](bonus_sources.csv) theo `id`. Hai cột đường dẫn ở bảng này tính từ gốc kho Git. Dùng giá trị SHA-256 để đối chiếu nội dung với ZIP, kể cả 1.199 cặp train trong `data_bonus/toi/`. Cột `qc1211_split` dùng `val` cho phần bổ sung thuộc `minival` trong `dataset_pairs.csv`. Mỗi ID chỉ dùng một lần.

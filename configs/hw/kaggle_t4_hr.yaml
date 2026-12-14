@@ -1,0 +1,17 @@
+# Cấu hình GPU Tesla T4 (15GB VRAM) nâng độ phân giải cho cấu hình v2:
+# - Train base_short 640, crop 640×640 + rare_crop (ưu tiên train > moto/rider/bike > đèn/biển/xe buýt...)
+# - Eval ở độ phân giải gốc 720p (720×1280) để không làm nát vật thể nhỏ ở xa
+name: kaggle_t4_hr
+precision: fp16
+base_short: 640
+eval_short: 720
+crop_size: [640, 640]
+rare_crop: true
+batch_size: 4
+accum: 2
+eval_batch_size: 2
+num_workers: 2
+epochs: 20
+max_iters: 25000
+time_budget_hours: 6
+eval_interval: 2500

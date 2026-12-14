@@ -17,6 +17,18 @@ Mở [index.html](index.html) trong trình duyệt để xem các báo cáo và 
 
 Các thư mục `data_bonus/`, `data_bn_fn1/` và `checkpoints/` giữ đường dẫn cũ để các công cụ hiện tại tiếp tục chạy. Khi tái lập Run 5, dùng đúng manifest QC1211 ở trên. Các bảng tiến độ ghi ngày bên dưới lưu tình trạng tại thời điểm viết.
 
+## Chạy lại các mô hình
+
+| Mô hình | Hướng dẫn và kết quả | Điểm vào |
+|---|---|---|
+| SegFormer-B2 | [Báo cáo của Phú](progress/phu/model_report_2026-12-13.html) · [Benchmark](progress/phu/benchmark.md) | `python -m src.train --help` và `python -m src.evaluate --help` |
+| SegFormer-B0 | [Hướng dẫn của Việt Anh](progress/vietanh/README.md) · [Báo cáo](progress/vietanh/MODEL_REPORT.html) | `python -m src.segformer_b0.train --help` và `python -m src.segformer_b0.evaluate --help` |
+| SegMAN-S | [Báo cáo của Nam](progress/nam/model_report_nam.html) · [Kết quả Run 5](progress/nam/runs/run5/metrics_test.json) | [Notebook Run 5](progress/nam/runs/run5/Run5.ipynb) và [manifest QC1211](splits/qc1211/README.md) |
+
+B0 dùng [requirements-vanh.txt](requirements-vanh.txt) trong môi trường riêng do khác phiên bản Transformers với B2. SegMAN-S có bước thiết lập riêng trong notebook. Xem thêm [dữ liệu IDD của Hương](progress/huong/IDD_SHIP_v1/README.md), [kiểm tra nhãn](qc_validator.py) và [các đợt bổ sung dữ liệu của Thư](progress/thu/domain_adaptation/README.md).
+
+Chạy `python scripts/update_leaderboard.py` để tổng hợp các lượt trong `results/`. Cột `delta_vs_baseline` dùng SegFormer-B1 zero-shot trên BDD100K (mIoU 46,77%). Báo cáo riêng của B0 dùng B0 zero-shot (44,31%). Run 5 của SegMAN-S đánh giá trên 1.996 ảnh gồm 1.000 ảnh BDD100K và 996 ảnh bổ sung. Chỉ so sánh trực tiếp các lượt có cùng tập test và cùng chế độ suy luận.
+
 ## Thông tin đề tài
 
 | Mục | Nội dung |

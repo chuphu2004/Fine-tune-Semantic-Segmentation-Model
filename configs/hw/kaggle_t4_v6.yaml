@@ -1,0 +1,30 @@
+# Cấu hình phần cứng v6/v7 (Tesla T4 15GB VRAM):
+# - Giữ base_short=720, crop 640x640 (giúp pole, wall, truck tăng rõ ở v5)
+# - Cân bằng lại rare_crop_weights: kéo lại bicycle/motorcycle/rider/person ngang hàng với wall/truck/pole
+name: kaggle_t4_v6
+precision: fp16
+base_short: 720
+eval_short: 720
+crop_size: [640, 640]
+rare_crop: true
+rare_crop_weights:
+  wall: 8.0
+  truck: 8.0
+  rider: 8.0
+  bicycle: 8.0
+  motorcycle: 8.0
+  pole: 6.0
+  terrain: 6.0
+  fence: 5.0
+  traffic light: 5.0
+  traffic sign: 4.0
+  person: 4.0
+  bus: 3.0
+batch_size: 4
+accum: 2
+eval_batch_size: 2
+num_workers: 2
+epochs: 26
+max_iters: 35000
+time_budget_hours: 6
+eval_interval: 2500

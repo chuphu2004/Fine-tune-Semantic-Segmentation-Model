@@ -1,0 +1,53 @@
+run_name: segformer_b0__kaggle_vanh_v1_ce_light_crop_e20_b4_a2__adapt_e4
+model:
+  arch: segformer
+  name: segformer_b0
+  init: cityscapes
+  hf_id: nvidia/segformer-b0-finetuned-cityscapes-1024-1024
+  lr: 1.5e-05
+  weight_decay: 0.01
+  head_lr_mult: 10
+  loss: ce
+  warmup_iters: 200
+hw:
+  accum: 2
+  base_short: 512
+  batch_size: 4
+  crop_size:
+  - 512
+  - 512
+  eval_batch_size: 2
+  eval_each_epoch: true
+  eval_interval: 2500
+  light_crop: true
+  max_iters: 20000
+  name: kaggle_gpu
+  num_workers: 2
+  precision: fp16
+  time_budget_hours: 6
+data:
+  data_root: /tmp/m33-kaggle-seg
+  img_dir: images
+  mask_dir: labels
+  mask_suffix: _train_id.png
+  splits_dir: splits
+  orig_size:
+  - 720
+  - 1280
+  mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  std:
+  - 0.229
+  - 0.224
+  - 0.225
+pretrained_only: false
+seed: 42
+total_iters: 3252
+target_epochs: 4
+timing_seconds: 0.0
+init_from: segformer_b0__kaggle_vanh_v1_ce_light_crop_e20_b4_a2
+code_commit: N/A
+train_images: 6500
+train_sha256: 2ab7619334c413d6801fa1959d4b5af1e464c2dd655fe197986ced874c9599b7
